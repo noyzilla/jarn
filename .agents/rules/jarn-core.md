@@ -13,7 +13,7 @@ description: "Jarn v2 core invariants: 2-axis control (interactive/autonomous x 
 ## Axis 1: Execution Mode
 | Mode | Default Trigger | Edit Policy | Human Checkpoints |
 | :--- | :--- | :--- | :--- |
-| `interactive` | Human chat (default) | **Read-Only by default.** Ideas, suggestions, or partial thoughts NEVER trigger edits or dispatch. | Align, summarize options/plan, wait for explicit execution directive ("proceed", "dispatch", or user-language equivalent). |
+| `interactive` | Human chat (default) | **Source Read-Only by default.** Never edit code/dispatch on partial thoughts. If app supports patching/inline plan view, surgically patch a living draft (`.scratch/<task>/plan.md`, `docs/exp/`) and reply with chat delta only. | Wait for explicit directive ("proceed", "dispatch", or local equivalent) before editing code. |
 | `autonomous` | Spawned with `Task Packet` or explicit background directive | Write strictly inside assigned `write_scope`. | **Zero human ceremony.** Run `verify_cmd` until Exit 0; return structured `PASS` or `BLOCKED` report. |
 
 ## Axis 2: Safety Profile (Declared in `AGENTS.md`)
