@@ -1,30 +1,25 @@
 ---
 id: "adr-0000"
-title: [Decision Title]
-status: proposed
-# superseded_by: "adr-XXXX" # Set when status transitions to superseded
-tags: [architecture, template]
+title: "[Decision Title]"
+status: active
+tags: [adr]
 synapses: ["ARCHITECTURE.md"]
 ---
 
 # adr-0000: [Decision Title]
 
 - **Date**: [YYYY-MM-DD]
-<!-- If superseded, uncomment and point to replacement:
-> [!WARNING]
-> This decision has been superseded by [adr-XXXX](XXXX-slug.md).
--->
+- **Status**: Active
 
-## Context & Problem Statement
-Describe the architectural context, business drivers, performance requirements, and technical forces necessitating this decision.
+## Context
+[2-4 sentences: problem, constraints, and why this decision is needed now.]
 
 ## Decision
-State clearly the chosen architectural approach, technology, or pattern adopted.
+[Clear statement of the chosen approach.]
 
-## Consequences
-- **Positive Consequences**: Capabilities enabled, developer velocity improvements, architectural simplicity, or scalability gains.
-- **Negative Consequences**: Technical trade-offs, added operational complexity, migration overhead, or tooling constraints.
+## Do-Not-Undo Invariants
+- **Never [prohibited refactor/change]:** [Why — prevents stateless subagents from regressing this decision.]
 
-## Alternatives Evaluated & Trade-offs
-- **[Alternative Option 1]**: Evaluated capabilities, benchmark results, and rationale for rejection.
-- **[Alternative Option 2]**: Evaluated capabilities, benchmark results, and rationale for rejection.
+## Trade-offs & Rejected Alternatives
+- **Gains / Costs**: [Concise pros vs cons]
+- **Rejected**: `[Option X]` — [1-line reason]

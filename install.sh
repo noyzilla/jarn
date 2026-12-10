@@ -1,160 +1,292 @@
 #!/bin/sh
-# Initialize or adopt the Jarn AI-Driven Software Development Blueprint.
-# Pure basic shell (POSIX sh) with zero external runtime dependencies.
+# Initialize, adopt, or globally sync the Jarn v2 Swarm-Native AI Blueprint.
+# Pure POSIX sh with zero external runtime dependencies.
 # Usage:
-#   Public / HTTP (Default):
-#     curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
-#     curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- <project-directory>
-#   Private / GitHub CLI (gh):
-#     gh api repos/noyzilla/jarn/contents/install.sh -H "Accept: application/vnd.github.raw+json" | sh -s -- gh
-#     gh api repos/noyzilla/jarn/contents/install.sh -H "Accept: application/vnd.github.raw+json" | sh -s -- gh <project-directory>
+#   Local (Team / CI repo — default):
+#     install.sh [--local] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]
+#   Global (Native tool-home skill sync — zero cross-folder permission prompts):
+#     install.sh --global [--targets gemini,claude,cursor] [--init <target-dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]
 
 set -eu
 
 REPO="${JARN_REPO:-noyzilla/jarn}"
 VERSION="${JARN_VERSION:-latest}"
-
 METHOD="${JARN_METHOD:-curl}"
+
+INSTALL_SCOPE="local"
+SAFETY_MODE="safe"
+CREATE_SHIMS=false
+TARGETS=""
+INIT_DIR=""
 TARGET_DIR="."
+FROM_LOCAL=""
 
-if [ "${1:-}" = "gh" ] || [ "${1:-}" = "--gh" ]; then
-  METHOD="gh"
-  TARGET_DIR="${2:-.}"
-elif [ -n "${1:-}" ]; then
-  TARGET_DIR="${1}"
-fi
-
-if [ "${METHOD}" = "curl" ]; then
-  HTTP_STATUS=$(curl -o /dev/null -s -w "%{http_code}" "https://api.github.com/repos/${REPO}" || echo "000")
-  if [ "${HTTP_STATUS}" != "200" ] && command -v gh >/dev/null 2>&1; then
-    METHOD="gh"
-  fi
-fi
-
-if [ "${VERSION}" = "latest" ]; then
-  if [ "${METHOD}" = "gh" ]; then
-    VERSION=$(gh api "repos/${REPO}/releases/latest" -q '.tag_name' 2>/dev/null || echo "")
-  else
-    VERSION=$(curl -s "https://api.github.com/repos/${REPO}/releases/latest" | grep '"tag_name":' | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/' || true)
-  fi
-  
-  if [ -z "${VERSION}" ] || [ "${VERSION}" = "null" ]; then
-    echo "Error: Could not resolve latest tag for ${REPO}." >&2
-    echo "  Ensure that the repository has at least one Git tag (release)." >&2
-    exit 1
-  else
-    echo "Resolved latest tag: ${VERSION}"
-  fi
-fi
-
-mkdir -p "${TARGET_DIR}"
-TARGET_ABS_DIR=$(cd "${TARGET_DIR}" && pwd)
-
-# Save previous version for scenario detection
-OLD_VERSION=""
-if [ -f "${TARGET_ABS_DIR}/.agents/.jarn-version" ]; then
-  OLD_VERSION=$(cat "${TARGET_ABS_DIR}/.agents/.jarn-version")
-fi
-
-echo "Initializing Jarn blueprint from ${REPO}@${VERSION} into ${TARGET_DIR}..."
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --global) INSTALL_SCOPE="global"; shift 1 ;;
+    --local) INSTALL_SCOPE="local"; shift 1 ;;
+    --shims) CREATE_SHIMS=true; shift 1 ;;
+    --mode)
+      SAFETY_MODE="${2:-safe}"
+      if [ "$SAFETY_MODE" != "safe" ] && [ "$SAFETY_MODE" != "fast" ]; then
+        echo "Error: --mode must be 'safe' or 'fast'." >&2
+        exit 2
+      fi
+      shift 2
+      ;;
+    --targets) TARGETS="${2:-}"; shift 2 ;;
+    --init) INIT_DIR="${2:-.}"; shift 2 ;;
+    --from-local) FROM_LOCAL="${2:-}"; shift 2 ;;
+    gh|--gh) METHOD="gh"; shift 1 ;;
+    -h|--help)
+      echo "Usage: install.sh [--global|--local] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
+      exit 0
+      ;;
+    -*) echo "Error: Unknown option '$1'" >&2; exit 2 ;;
+    *) TARGET_DIR="$1"; shift 1 ;;
+  esac
+done
 
 TMP_DIR=$(mktemp -d)
 RECORD_DIR=$(mktemp -d)
 trap 'rm -rf "${TMP_DIR}" "${RECORD_DIR}"' EXIT INT TERM
 
-DOWNLOADED=false
-
-if [ "${METHOD}" = "gh" ]; then
-  if ! command -v gh >/dev/null 2>&1; then
-    echo "Error: GitHub CLI 'gh' is required for gh mode but is not installed or not in PATH." >&2
+# Resolve source package (either --from-local or GitHub release/tarball)
+if [ -n "${FROM_LOCAL}" ]; then
+  if [ ! -d "${FROM_LOCAL}/.agents" ] || [ ! -d "${FROM_LOCAL}/templates" ]; then
+    echo "Error: --from-local '${FROM_LOCAL}' must contain .agents/ and templates/." >&2
     exit 1
   fi
-
-  echo "Downloading Jarn blueprint package via GitHub CLI..."
-  if gh release download "${VERSION}" --repo "${REPO}" --pattern "jarn.tar.gz" --dir "${TMP_DIR}" 2>/dev/null && [ -s "${TMP_DIR}/jarn.tar.gz" ]; then
-    tar -xzf "${TMP_DIR}/jarn.tar.gz" -C "${TMP_DIR}"
-    rm -f "${TMP_DIR}/jarn.tar.gz"
-    DOWNLOADED=true
-  else
-    echo "Notice: Blueprint release asset not found; falling back to repository tarball..."
-    gh api "repos/${REPO}/tarball/${VERSION}" | tar -xz -C "${TMP_DIR}" --strip-components 1 || true
-    if [ -d "${TMP_DIR}/.agents" ]; then
-      DOWNLOADED=true
-    fi
-  fi
+  VERSION="local"
+  cp -R "${FROM_LOCAL}/.agents" "${TMP_DIR}/.agents"
+  cp -R "${FROM_LOCAL}/templates" "${TMP_DIR}/templates"
 else
-  echo "Downloading Jarn blueprint package via HTTP (curl)..."
-  ASSET_URL="https://github.com/${REPO}/releases/download/${VERSION}/jarn.tar.gz"
-  if curl -fsSL "${ASSET_URL}" -o "${TMP_DIR}/jarn.tar.gz" 2>/dev/null && [ -s "${TMP_DIR}/jarn.tar.gz" ]; then
-    tar -xzf "${TMP_DIR}/jarn.tar.gz" -C "${TMP_DIR}"
-    rm -f "${TMP_DIR}/jarn.tar.gz"
-    DOWNLOADED=true
-  else
-    echo "Notice: Blueprint release asset not found; falling back to repository tarball..."
-    TARBALL_URL="https://github.com/${REPO}/tarball/${VERSION}"
-    curl -fsSL "${TARBALL_URL}" | tar -xz -C "${TMP_DIR}" --strip-components 1 || true
-    if [ -d "${TMP_DIR}/.agents" ]; then
-      DOWNLOADED=true
+  if [ "${METHOD}" = "curl" ]; then
+    HTTP_STATUS=$(curl -o /dev/null -s -w "%{http_code}" "https://api.github.com/repos/${REPO}" || echo "000")
+    if [ "${HTTP_STATUS}" != "200" ] && command -v gh >/dev/null 2>&1; then
+      METHOD="gh"
     fi
+  fi
+
+  if [ "${VERSION}" = "latest" ]; then
+    if [ "${METHOD}" = "gh" ]; then
+      VERSION=$(gh api "repos/${REPO}/releases/latest" -q '.tag_name' 2>/dev/null || echo "")
+    else
+      VERSION=$(curl -s "https://api.github.com/repos/${REPO}/releases/latest" | grep '"tag_name":' | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/' || true)
+    fi
+    if [ -z "${VERSION}" ] || [ "${VERSION}" = "null" ]; then
+      echo "Error: Could not resolve latest tag for ${REPO}." >&2
+      exit 1
+    fi
+    echo "Resolved latest tag: ${VERSION}"
+  fi
+
+  DOWNLOADED=false
+  if [ "${METHOD}" = "gh" ]; then
+    if ! command -v gh >/dev/null 2>&1; then
+      echo "Error: GitHub CLI 'gh' is required for --gh mode." >&2
+      exit 1
+    fi
+    if gh release download "${VERSION}" --repo "${REPO}" --pattern "jarn.tar.gz" --dir "${TMP_DIR}" 2>/dev/null && [ -s "${TMP_DIR}/jarn.tar.gz" ]; then
+      tar -xzf "${TMP_DIR}/jarn.tar.gz" -C "${TMP_DIR}"
+      rm -f "${TMP_DIR}/jarn.tar.gz"
+      DOWNLOADED=true
+    else
+      gh api "repos/${REPO}/tarball/${VERSION}" | tar -xz -C "${TMP_DIR}" --strip-components 1 || true
+      [ -d "${TMP_DIR}/.agents" ] && DOWNLOADED=true
+    fi
+  else
+    ASSET_URL="https://github.com/${REPO}/releases/download/${VERSION}/jarn.tar.gz"
+    if curl -fsSL "${ASSET_URL}" -o "${TMP_DIR}/jarn.tar.gz" 2>/dev/null && [ -s "${TMP_DIR}/jarn.tar.gz" ]; then
+      tar -xzf "${TMP_DIR}/jarn.tar.gz" -C "${TMP_DIR}"
+      rm -f "${TMP_DIR}/jarn.tar.gz"
+      DOWNLOADED=true
+    else
+      TARBALL_URL="https://github.com/${REPO}/tarball/${VERSION}"
+      curl -fsSL "${TARBALL_URL}" | tar -xz -C "${TMP_DIR}" --strip-components 1 || true
+      [ -d "${TMP_DIR}/.agents" ] && DOWNLOADED=true
+    fi
+  fi
+
+  if [ "${DOWNLOADED}" != "true" ] || [ ! -d "${TMP_DIR}/.agents" ]; then
+    echo "Error: Failed to download Jarn blueprint from '${REPO}@${VERSION}'." >&2
+    exit 1
   fi
 fi
 
-if [ "${DOWNLOADED}" != "true" ] || [ ! -d "${TMP_DIR}/.agents" ]; then
-  echo "Error: Failed to download Jarn blueprint from '${REPO}'." >&2
-  echo "  If '${REPO}' is a private repository, run with GitHub CLI (gh) mode:" >&2
-  echo "    gh api repos/${REPO}/contents/install.sh -H \"Accept: application/vnd.github.raw+json\" | sh -s -- gh" >&2
-  exit 1
+# Helper: apply selected Safety Profile to a newly created AGENTS.md
+apply_mode_to_agents() {
+  agents_file="$1"
+  if [ "${SAFETY_MODE}" = "fast" ] && [ -f "${agents_file}" ]; then
+    sed 's/Safety Profile\*\*: `safe`/Safety Profile**: `fast`/' "${agents_file}" > "${agents_file}.tmp"
+    mv "${agents_file}.tmp" "${agents_file}"
+  fi
+}
+
+# Helper: create opt-in tool pointer shims without overwriting existing files
+seed_shims() {
+  dest_root="$1"
+  SHIM_CREATED=""
+  SHIM_SKIPPED=""
+
+  if [ ! -f "${dest_root}/CLAUDE.md" ]; then
+    printf '# Claude Code Entrypoint\n\nRead and follow `AGENTS.md` at the repository root as the single source of truth.\n' > "${dest_root}/CLAUDE.md"
+    SHIM_CREATED="${SHIM_CREATED} CLAUDE.md"
+  else
+    SHIM_SKIPPED="${SHIM_SKIPPED} CLAUDE.md"
+  fi
+
+  if [ ! -f "${dest_root}/GEMINI.md" ]; then
+    printf '# Gemini Entrypoint\n\nRead and follow `AGENTS.md` at the repository root as the single source of truth.\n' > "${dest_root}/GEMINI.md"
+    SHIM_CREATED="${SHIM_CREATED} GEMINI.md"
+  else
+    SHIM_SKIPPED="${SHIM_SKIPPED} GEMINI.md"
+  fi
+
+  if [ ! -f "${dest_root}/.cursor/rules/jarn.mdc" ]; then
+    mkdir -p "${dest_root}/.cursor/rules"
+    printf -- '---\ndescription: "Jarn v2 entrypoint pointer"\nalwaysApply: true\n---\n\nRead and follow `AGENTS.md` at the repository root as the single source of truth.\n' > "${dest_root}/.cursor/rules/jarn.mdc"
+    SHIM_CREATED="${SHIM_CREATED} .cursor/rules/jarn.mdc"
+  else
+    SHIM_SKIPPED="${SHIM_SKIPPED} .cursor/rules/jarn.mdc"
+  fi
+
+  [ -n "${SHIM_CREATED}" ] && echo "  Shims created:  ${SHIM_CREATED}"
+  [ -n "${SHIM_SKIPPED}" ] && echo "  Shims skipped (existing):${SHIM_SKIPPED}"
+}
+
+# Helper: sync skills into a specific native skills directory
+sync_skills_to_dir() {
+  skills_dest="$1"
+  mkdir -p "${skills_dest}"
+  rm -rf "${skills_dest}/jarn-"* 2>/dev/null || true
+  for skill_dir in "${TMP_DIR}/.agents/skills/jarn-"*; do
+    if [ -d "${skill_dir}" ]; then
+      skill_name="${skill_dir##*/}"
+      mkdir -p "${skills_dest}/${skill_name}"
+      cp -R "${skill_dir}/." "${skills_dest}/${skill_name}/"
+    fi
+  done
+}
+
+# ======================================================================
+# GLOBAL MODE: Sync on-demand skills into native AI tool homes
+# ======================================================================
+if [ "${INSTALL_SCOPE}" = "global" ]; then
+  if [ -z "${TARGETS}" ]; then
+    DETECTED=""
+    [ -d "${HOME}/.gemini" ] && DETECTED="${DETECTED},gemini"
+    [ -d "${HOME}/.claude" ] && DETECTED="${DETECTED},claude"
+    [ -d "${HOME}/.cursor" ] && DETECTED="${DETECTED},cursor"
+    TARGETS="${DETECTED#,}"
+    [ -z "${TARGETS}" ] && TARGETS="gemini"
+  fi
+
+  SYNCED_DIRS=""
+  OLD_IFS="$IFS"
+  IFS=','
+  for tool in ${TARGETS}; do
+    IFS="$OLD_IFS"
+    case "${tool}" in
+      gemini)
+        sync_skills_to_dir "${HOME}/.gemini/skills"
+        SYNCED_DIRS="${SYNCED_DIRS} ~/.gemini/skills"
+        if [ -d "${HOME}/.gemini/antigravity" ]; then
+          sync_skills_to_dir "${HOME}/.gemini/antigravity/skills"
+          SYNCED_DIRS="${SYNCED_DIRS} ~/.gemini/antigravity/skills"
+        fi
+        ;;
+      claude)
+        sync_skills_to_dir "${HOME}/.claude/skills"
+        SYNCED_DIRS="${SYNCED_DIRS} ~/.claude/skills"
+        ;;
+      cursor)
+        sync_skills_to_dir "${HOME}/.cursor/skills"
+        SYNCED_DIRS="${SYNCED_DIRS} ~/.cursor/skills"
+        ;;
+      *)
+        echo "Warning: Unknown target '${tool}' skipped (supported: gemini, claude, cursor)." >&2
+        ;;
+    esac
+  done
+  IFS="$OLD_IFS"
+
+  echo "======================================================================"
+  echo "  Jarn v2 Global Skill Sync Complete (${VERSION})"
+  echo "======================================================================"
+  echo "  Synced native skill homes:${SYNCED_DIRS}"
+  echo "  Note: Global GEMINI.md / CLAUDE.md files were NOT modified."
+
+  # Optional: seed thin self-contained AGENTS.md into a project without .agents/
+  if [ -n "${INIT_DIR}" ]; then
+    mkdir -p "${INIT_DIR}"
+    INIT_ABS=$(cd "${INIT_DIR}" && pwd)
+    if [ ! -f "${INIT_ABS}/AGENTS.md" ]; then
+      cp "${TMP_DIR}/templates/AGENTS.md" "${INIT_ABS}/AGENTS.md"
+      apply_mode_to_agents "${INIT_ABS}/AGENTS.md"
+      echo "  Seeded thin AGENTS.md into: ${INIT_ABS}/AGENTS.md (mode=${SAFETY_MODE})"
+    else
+      echo "  Preserved existing AGENTS.md in: ${INIT_ABS}/AGENTS.md (not overwritten)"
+    fi
+    if [ "${CREATE_SHIMS}" = "true" ]; then
+      seed_shims "${INIT_ABS}"
+    fi
+  fi
+  echo "======================================================================"
+  exit 0
 fi
 
-# Clean up legacy and current Jarn-owned files before syncing to prevent orphaned garbage
+# ======================================================================
+# LOCAL MODE: Sync .agents/ + Shadow Templates + Zero-Conflict Seeding
+# ======================================================================
+mkdir -p "${TARGET_DIR}"
+TARGET_ABS_DIR=$(cd "${TARGET_DIR}" && pwd)
+
+OLD_VERSION=""
+if [ -f "${TARGET_ABS_DIR}/.agents/.jarn-version" ]; then
+  OLD_VERSION=$(cat "${TARGET_ABS_DIR}/.agents/.jarn-version")
+fi
+
+# Clean up legacy v1 and current Jarn-owned files before syncing
 rm -rf "${TARGET_ABS_DIR}/.agents/rules/jarn" 2>/dev/null || true
 rm -f "${TARGET_ABS_DIR}/.agents/rules/jarn-"* 2>/dev/null || true
 rm -rf "${TARGET_ABS_DIR}/.agents/skills/jarn-"* 2>/dev/null || true
 rm -rf "${TARGET_ABS_DIR}/.agents/templates" 2>/dev/null || true
-rm -f "${TARGET_ABS_DIR}/.agents/scripts/jarn-framework-update.sh" 2>/dev/null || true
-rm -f "${TARGET_ABS_DIR}/scratch/issues/0000-template.md" "${TARGET_ABS_DIR}/scratch/plan.md" 2>/dev/null || true
-rm -f "${TARGET_ABS_DIR}/.scratch/issues/0000-template.md" "${TARGET_ABS_DIR}/.scratch/plan.md" 2>/dev/null || true
-rmdir "${TARGET_ABS_DIR}/scratch/issues" "${TARGET_ABS_DIR}/scratch" 2>/dev/null || true
-rmdir "${TARGET_ABS_DIR}/.scratch/issues" 2>/dev/null || true
+rm -f "${TARGET_ABS_DIR}/.agents/hooks.json" 2>/dev/null || true
+rm -f "${TARGET_ABS_DIR}/.agents/scripts/hook-guard.sh" "${TARGET_ABS_DIR}/.agents/scripts/jarn-verify.sh" "${TARGET_ABS_DIR}/.agents/scripts/jarn-framework-update.sh" 2>/dev/null || true
 
-# Synchronize core .agents/ directory (rules, skills, templates)
-mkdir -p "${TARGET_ABS_DIR}/.agents/rules"
+# Sync rules, skills, scripts, templates
+mkdir -p "${TARGET_ABS_DIR}/.agents/rules" "${TARGET_ABS_DIR}/.agents/scripts"
 for rule_file in "${TMP_DIR}/.agents/rules/jarn-"*; do
-  if [ -f "${rule_file}" ]; then
-    cp "${rule_file}" "${TARGET_ABS_DIR}/.agents/rules/"
-  fi
+  [ -f "${rule_file}" ] && cp "${rule_file}" "${TARGET_ABS_DIR}/.agents/rules/"
 done
 
-for skill_dir in "${TMP_DIR}/.agents/skills/jarn-"*; do
-  if [ -d "${skill_dir}" ]; then
-    skill_name="${skill_dir##*/}"
-    mkdir -p "${TARGET_ABS_DIR}/.agents/skills/${skill_name}"
-    cp -R "${skill_dir}/." "${TARGET_ABS_DIR}/.agents/skills/${skill_name}/"
-  fi
-done
+sync_skills_to_dir "${TARGET_ABS_DIR}/.agents/skills"
+
+if [ -f "${TMP_DIR}/.agents/scripts/jarn-verify.sh" ]; then
+  cp "${TMP_DIR}/.agents/scripts/jarn-verify.sh" "${TARGET_ABS_DIR}/.agents/scripts/jarn-verify.sh"
+  chmod +x "${TARGET_ABS_DIR}/.agents/scripts/jarn-verify.sh"
+fi
 
 if [ -d "${TMP_DIR}/.agents/templates" ]; then
   mkdir -p "${TARGET_ABS_DIR}/.agents/templates"
   cp -R "${TMP_DIR}/.agents/templates/." "${TARGET_ABS_DIR}/.agents/templates/"
 fi
 
-# Synchronize Shadow Templates
+# Sync Shadow Templates
 SHADOW_DIR="${TARGET_ABS_DIR}/.agents/.jarn-templates"
 mkdir -p "${SHADOW_DIR}"
-
 if [ -d "${TMP_DIR}/templates" ]; then
-  # Clean existing shadow templates before syncing new ones to avoid stale files
   rm -rf "${SHADOW_DIR:?}"/* "${SHADOW_DIR:?}"/.[!.]* 2>/dev/null || true
   cp -R "${TMP_DIR}/templates/." "${SHADOW_DIR}/"
 fi
 
-# Ensure .agents/.gitignore ignores the shadow templates
 GITIGNORE_FILE="${TARGET_ABS_DIR}/.agents/.gitignore"
 if [ ! -f "${GITIGNORE_FILE}" ] || ! grep -q "^.jarn-templates/" "${GITIGNORE_FILE}"; then
   echo ".jarn-templates/" >> "${GITIGNORE_FILE}"
 fi
 
-# Process template files (Zero-Conflict Seeding)
+# Zero-Conflict Seeding
 CREATED_RECORD="${RECORD_DIR}/created.list"
 PRESERVED_RECORD="${RECORD_DIR}/preserved.list"
 touch "${CREATED_RECORD}" "${PRESERVED_RECORD}"
@@ -167,10 +299,10 @@ if [ -d "${SHADOW_DIR}" ]; then
     rel_path="${file_path#./}"
     dest_file="${TARGET_ABS_DIR}/${rel_path}"
     dest_dir=$(dirname "${dest_file}")
-
     if [ ! -f "${dest_file}" ]; then
       mkdir -p "${dest_dir}"
       cp "${SHADOW_DIR}/${rel_path}" "${dest_file}"
+      [ "${rel_path}" = "AGENTS.md" ] && apply_mode_to_agents "${dest_file}"
       echo "${rel_path}" >> "${CREATED_RECORD}"
     else
       echo "${rel_path}" >> "${PRESERVED_RECORD}"
@@ -178,119 +310,34 @@ if [ -d "${SHADOW_DIR}" ]; then
   done
 fi
 
-# Optional Git initialization if target is not a Git repo
 if command -v git >/dev/null 2>&1 && [ ! -d "${TARGET_ABS_DIR}/.git" ]; then
   (cd "${TARGET_ABS_DIR}" && git init -q)
-  echo "Initialized empty Git repository in ${TARGET_ABS_DIR}/.git/"
 fi
 
-# Scenario detection
-PRESERVED_COUNT=0
-if [ -s "${PRESERVED_RECORD}" ]; then
-  PRESERVED_COUNT=$(wc -l < "${PRESERVED_RECORD}" | tr -d ' ')
-fi
-
+PRESERVED_COUNT=$(wc -l < "${PRESERVED_RECORD}" | tr -d ' ')
 if [ -z "${OLD_VERSION}" ]; then
-  if [ "${PRESERVED_COUNT}" -eq 0 ]; then
-    SCENARIO="greenfield"
-  else
-    SCENARIO="brownfield"
-  fi
+  if [ "${PRESERVED_COUNT}" -eq 0 ]; then SCENARIO="greenfield"; else SCENARIO="brownfield"; fi
+elif [ "${OLD_VERSION}" = "${VERSION}" ]; then
+  SCENARIO="update-same"
 else
-  if [ "${OLD_VERSION}" = "${VERSION}" ]; then
-    SCENARIO="update-same"
-  else
-    SCENARIO="update-upgrade"
-  fi
+  SCENARIO="update-upgrade"
 fi
 
-# Scenario-aware output
 echo ""
 echo "======================================================================"
+echo "  Jarn v2 Local Sync (${SCENARIO} | ${VERSION} | mode=${SAFETY_MODE})"
+echo "======================================================================"
+if [ -s "${CREATED_RECORD}" ]; then
+  echo "  Seeded:"
+  while IFS= read -r item; do echo "    + ${item}"; done < "${CREATED_RECORD}"
+fi
+if [ -s "${PRESERVED_RECORD}" ]; then
+  echo "  Preserved (not overwritten — compare with .agents/.jarn-templates/):"
+  while IFS= read -r item; do echo "    = ${item}"; done < "${PRESERVED_RECORD}"
+fi
+if [ "${CREATE_SHIMS}" = "true" ]; then
+  seed_shims "${TARGET_ABS_DIR}"
+fi
+echo "======================================================================"
 
-case "${SCENARIO}" in
-  greenfield)
-    echo "  Jarn Blueprint Initialized (Greenfield)"
-    echo "======================================================================"
-    echo "  Version: ${VERSION}"
-    echo "  All blueprint files seeded. No conflicts."
-    echo ""
-    echo "----------------------------------------------------------------------"
-    echo "  NEXT STEPS:"
-    echo "    - Configure AGENTS.md with your language presets and test commands"
-    echo "    - Update README.md with your project identity"
-    echo "    - Update CONTEXT.md with your domain glossary"
-    echo "----------------------------------------------------------------------"
-    ;;
-  brownfield)
-    echo "  Jarn Blueprint Adopted (Brownfield)"
-    echo "======================================================================"
-    echo "  Version: ${VERSION}"
-    echo "  Core standards synchronized: .agents/ (rules, skills)"
-    echo "  Shadow templates stored in:  .agents/.jarn-templates/"
-    if [ -s "${PRESERVED_RECORD}" ]; then
-      echo ""
-      echo "  Pre-existing files preserved (not overwritten):"
-      while IFS= read -r item; do
-        echo "    = ${item}"
-      done < "${PRESERVED_RECORD}"
-    fi
-    if [ -s "${CREATED_RECORD}" ]; then
-      echo ""
-      echo "  New blueprint files seeded:"
-      while IFS= read -r item; do
-        echo "    + ${item}"
-      done < "${CREATED_RECORD}"
-    fi
-    echo ""
-    echo "----------------------------------------------------------------------"
-    echo "  [AI] ADOPTION DIRECTIVE (Copy & paste to your AI coding agent):"
-    echo "----------------------------------------------------------------------"
-    echo "  Please compare the files in '.agents/.jarn-templates/' with the root"
-    echo "  project files. Carefully merge any missing standards, architectural"
-    echo "  updates, or new configurations into the project files without"
-    echo "  disrupting existing domain logic or active commands."
-    echo "  Do not run commands that overwrite data unprompted."
-    echo "  Present a merge plan first."
-    echo "----------------------------------------------------------------------"
-    ;;
-  update-upgrade)
-    echo "  Jarn Blueprint Updated: ${OLD_VERSION} -> ${VERSION}"
-    echo "======================================================================"
-    echo "  Rules and skills synchronized."
-    if [ -s "${CREATED_RECORD}" ]; then
-      echo ""
-      echo "  New blueprint files seeded:"
-      while IFS= read -r item; do
-        echo "    + ${item}"
-      done < "${CREATED_RECORD}"
-    fi
-    echo ""
-    echo "  Changelog: https://github.com/${REPO}/blob/main/CHANGELOG.md"
-    echo ""
-    echo "----------------------------------------------------------------------"
-    echo "  NEXT STEPS:"
-    echo "    - Review CHANGELOG.md for breaking changes between versions"
-    echo "    - Compare .agents/.jarn-templates/ with root project files"
-    echo "      for any new or updated standards to merge"
-    echo "----------------------------------------------------------------------"
-    ;;
-  update-same)
-    echo "  Jarn Blueprint Re-synchronized (${VERSION})"
-    echo "======================================================================"
-    echo "  Rules and skills refreshed. No version change."
-    if [ -s "${CREATED_RECORD}" ]; then
-      echo ""
-      echo "  Recovered blueprint files:"
-      while IFS= read -r item; do
-        echo "    + ${item}"
-      done < "${CREATED_RECORD}"
-    fi
-    echo "----------------------------------------------------------------------"
-    ;;
-esac
-
-# Record version
 echo "${VERSION}" > "${TARGET_ABS_DIR}/.agents/.jarn-version"
-
-echo ""

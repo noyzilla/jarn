@@ -1,25 +1,20 @@
 # System Architecture
 
 ## Overview
-This document provides the high-level architecture, module boundaries, and design principles of the system.
+High-level system topology, module boundaries, and design principles.
 
 ## Architectural Principles
-- **Contract-First Design**: Define interfaces, data schemas, and API contracts before implementation.
-- **Linear Version Lifecycle**: Development proceeds forward on a single canonical line (`main`). A new release supersedes the previous release; parallel version branches are not maintained unless explicitly required by an external compatibility obligation.
-- **Minimizing Concurrent State**: Limit work-in-progress by executing tasks serially by default. Concurrency is permitted strictly when proven orthogonal via the Dependency & Blast-Radius Matrix.
-- **Separation of Concerns**: Isolate domain logic, operational orchestration, and external I/O into modular components.
-- **Explicit Over Implicit**: Favor clear, observable code structures over hidden side effects or implicit magic.
-- **Progressive Disclosure**: Keep high-level maps here at the root; extract deep-dive specifications into `docs/architecture/`.
+- **Contract-First Design**: Lock data schemas and interface contracts in `docs/specs/<subsystem>.md` before implementation.
+- **Parallel-by-Contract**: Isolate subsystems with disjoint `write_scope` so multiple engineers or AI subagents can work concurrently without collisions.
+- **Domain Isolation**: Keep pure domain logic independent of HTTP, DB, or UI frameworks.
+- **Automated Verification**: Every subsystem defines a deterministic `verify_cmd` proving correctness (Exit Code 0).
 
-## Core Modules
-- **Core Engine**: Implements the primary business logic and domain entities.
-- **Interface Adapters**: Translates external requests (CLI, HTTP, RPC) into internal domain operations.
-- **Data & Persistence**: Manages storage abstractions and external service integrations.
+## Subsystems
+Mirror the Subsystem Ownership Registry in [AGENTS.md](AGENTS.md):
+- `<subsystem>`: Brief responsibility and link to `docs/specs/<subsystem>.md`.
 
-## System Documentation & Deep-Dives
-In accordance with the Mirror Index Pattern and system documentation taxonomy in [docs/README.md](docs/README.md):
-- **Living Specifications** (`docs/specs/`) - Feature and subsystem contracts combining domain rules, API schemas, and dependency blast-radius matrices (template: [.agents/templates/docs/spec.md](.agents/templates/docs/spec.md)).
-- **Architectural Decisions** (`docs/adr/`) - Strategic architectural decision records (ADR) with explicit `.deprecated.md` and `.superseded.md` lifecycle naming (template: [.agents/templates/docs/adr.md](.agents/templates/docs/adr.md)).
-- **Architecture Deep-Dives** (`docs/architecture/`) - Subsystem topologies, component interaction diagrams, and system data flows (template: [.agents/templates/docs/architecture.md](.agents/templates/docs/architecture.md)).
-- **Design Specifications** (`docs/design/`) - Reusable component tokens, form styling, and accessibility standards (template: [.agents/templates/docs/design.md](.agents/templates/docs/design.md)).
-- **How-to Guides & Operations Wiki** (`docs/howto/`) - Developer onboarding, local environment setup, deployment and operational playbooks, migration runbooks, troubleshooting, and maintenance procedures (template: [.agents/templates/docs/howto.md](.agents/templates/docs/howto.md)).
+## Deep-Dive Documentation
+See [docs/README.md](docs/README.md):
+- `docs/specs/` — Scoped Subsystem Specs & Ownership Matrix
+- `docs/adr/` — Lightweight ADRs (`Do-Not-Undo Invariants`)
+- `docs/howto/` — Setup guides and operational runbooks
