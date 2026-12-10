@@ -114,13 +114,20 @@ else
   fi
 fi
 
-# Helper: apply selected Safety Profile to a newly created AGENTS.md
+# Helper: apply selected Safety Profile and resolved version to a newly created AGENTS.md
 apply_mode_to_agents() {
   agents_file="$1"
-  if [ "${SAFETY_MODE}" = "fast" ] && [ -f "${agents_file}" ]; then
+  [ -f "${agents_file}" ] || return 0
+  if [ "${SAFETY_MODE}" = "fast" ]; then
     sed 's/Safety Profile\*\*: `safe`/Safety Profile**: `fast`/' "${agents_file}" > "${agents_file}.tmp"
     mv "${agents_file}.tmp" "${agents_file}"
   fi
+  case "${VERSION}" in
+    v[0-9]*)
+      sed 's/Jarn\*\*: `v[0-9][^`]*`/Jarn**: `'"${VERSION}"'`/' "${agents_file}" > "${agents_file}.tmp"
+      mv "${agents_file}.tmp" "${agents_file}"
+      ;;
+  esac
 }
 
 # Helper: create opt-in tool pointer shims without overwriting existing files
@@ -155,7 +162,7 @@ seed_shims() {
   [ -n "${SHIM_SKIPPED}" ] && echo "  Shims skipped (existing):${SHIM_SKIPPED}"
 }
 
-# Helper: sync skills into a specific native skills directory
+# Helper: sync skills into a specific native skills directory and bundle version/migration assets
 sync_skills_to_dir() {
   skills_dest="$1"
   mkdir -p "${skills_dest}"
@@ -167,6 +174,23 @@ sync_skills_to_dir() {
       cp -R "${skill_dir}/." "${skills_dest}/${skill_name}/"
     fi
   done
+
+  # Bundle VERSION + reference templates inside jarn-framework-update/assets/ for global & local migrations
+  update_assets="${skills_dest}/jarn-framework-update/assets"
+  if [ -d "${skills_dest}/jarn-framework-update" ]; then
+    mkdir -p "${update_assets}/templates"
+    ASSET_VER="${VERSION}"
+    if [ "${ASSET_VER}" = "local" ] && [ -f "${TMP_DIR}/templates/AGENTS.md" ]; then
+      ASSET_VER=$(sed -nE 's/.*Jarn\*\*: `([^`]+)`.*/\1/p' "${TMP_DIR}/templates/AGENTS.md" | head -n 1)
+      ASSET_VER="${ASSET_VER:-local}"
+    fi
+    printf '%s\n' "${ASSET_VER}" > "${update_assets}/VERSION"
+    [ -f "${TMP_DIR}/templates/AGENTS.md" ] && cp "${TMP_DIR}/templates/AGENTS.md" "${update_assets}/templates/AGENTS.md"
+    [ -f "${TMP_DIR}/templates/ARCHITECTURE.md" ] && cp "${TMP_DIR}/templates/ARCHITECTURE.md" "${update_assets}/templates/ARCHITECTURE.md"
+    [ -f "${TMP_DIR}/templates/docs/README.md" ] && cp "${TMP_DIR}/templates/docs/README.md" "${update_assets}/templates/docs-README.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/spec.md" ] && cp "${TMP_DIR}/.agents/templates/docs/spec.md" "${update_assets}/templates/spec.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/adr.md" ] && cp "${TMP_DIR}/.agents/templates/docs/adr.md" "${update_assets}/templates/adr.md"
+  fi
 }
 
 # ======================================================================
