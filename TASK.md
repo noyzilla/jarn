@@ -10,4 +10,4 @@ Project-level roadmap only. Active branch/swarm work lives in `.scratch/<task>/p
 - Add minimal runnable example repo/fixture demonstrating 2 parallel subagent `Task Packet` waves with disjoint `write_scope`.
 
 ## Completed Milestones
-- Upgraded Jarn to v2 Swarm-Native Blueprint (`feat/jarn-v2-swarm-native`).
+- None currently (Cleared after v2.0.0 release).

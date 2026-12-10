@@ -6,9 +6,13 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-10
+
 ### Added
 - **Jarn v2 Swarm-Native Architecture (`adr-0012`)**: Upgraded blueprint for Orchestrator + Subagents / AI Swarm workflows across Antigravity, Gemini CLI, Claude Code, and Cursor.
-- **Two-Axis Control (`interactive`/`autonomous` x `safe`/`fast`)**: Preserves Read-Only by Default during human chat (`interactive`) while removing human ceremony for dispatched `Task Packet` subagents (`autonomous`), paired with `safe` (production/swarm) vs `fast` (solo R&D/PoC) profiles.
+- **Two-Axis Control (`interactive`/`autonomous` x `safe`/`fast`)**: Preserves source-code Read-Only by Default during human chat (`interactive`) while removing human ceremony for dispatched `Task Packet` subagents (`autonomous`), paired with `safe` (production/swarm) vs `fast` (solo R&D/PoC) profiles.
+- **Capability-Aware Living Draft Surgical Patching**: In `interactive` mode, apps/IDEs supporting file patching or inline-commentable plan views iterate on a single living draft via targeted line patches and emit concise chat deltas instead of re-dumping full plans.
+- **Role-Agnostic AI Team Gates**: Supports human or independent AI agents across `Planner`, `Executor`, and `Reviewer` (`VERDICT: APPROVE | REQUEST_CHANGES`) roles.
 - **Tool-Agnostic Automated Verification (`.agents/scripts/jarn-verify.sh`)**: POSIX sh gate runner verifying branch/mode, secret safety, `write_scope` boundaries, diff hygiene, and agent file size/language budgets.
 - **Swarm Task Packet Template (`.agents/templates/scratch/task-packet.md`)** and Parallel Waves `plan.md`.
 - **Native Tool-Home Global Skill Sync (`install.sh --global`)**: Syncs on-demand `jarn-*` skills directly into detected native homes (`~/.gemini/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`) without modifying global `GEMINI.md`/`CLAUDE.md`, alongside `--local`, `--shims`, `--mode`, and `--from-local`.
