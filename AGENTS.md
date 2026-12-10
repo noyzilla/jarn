@@ -1,14 +1,14 @@
 # AGENTS.md (Jarn v2 — Swarm-Native)
 
 - **Project**: `jarn` | **Profile**: `safe` (`safe`=prod/swarm | `fast`=R&D) | **Lang**: `en-th` (`.agents/` `en`) | **Release**: `ci-release`
-- **Jarn**: `v2.1.1` (`interactive` only: verify `jarn-*` skills in native home or `.agents/`; warn `install.sh --global` if missing, or `jarn-framework-update` if `assets/VERSION` differs. `autonomous` skips.)
+- **Jarn**: `v2.1.2` (`interactive` only: verify `jarn-*` skills in native home or `.agents/`; warn `install.sh --global` if missing, or `jarn-framework-update` if `assets/VERSION` differs. `autonomous` skips.)
 
 ## Hard Invariants (L0)
 1. **Execution Modes**:
-   - `interactive` (human chat): **Source Read-Only by default.** Wait for explicit directive before editing/dispatching. If app/IDE supports patching/inline plan view, patch a living draft and reply with chat delta only.
-   - `autonomous` (`Task Packet` / background): Zero ceremony. Edit inside `write_scope`, run `verify_cmd` to Exit 0, return `PASS` or `BLOCKED`.
-2. **Branch & Worktrees (`safe`)**: Never edit/commit on `main` (except `chore(release)`). Isolate concurrent tasks/parallel subagents (`write_scope A ∩ B == ∅`) in `.scratch/worktrees/<slug>` (`git worktree add`); remove after merge.
-3. **Safety & ADRs**: Never touch `.env`/secrets or run destructive ops without approval. Respect `Do-Not-Undo Invariants` in active `docs/adr/*.md`.
+   - `interactive` (human chat): **Source Read-Only by default.** Wait for explicit directive before editing/dispatching. If IDE supports patching/inline plan view, patch a living draft and reply with chat delta only.
+   - `autonomous` (`Task Packet`, background, `/goal`, `/swarm`): Zero ceremony. Edit inside `write_scope`, run `verify_cmd` to Exit 0, return `PASS`/`BLOCKED`.
+2. **Branch & Worktrees (`safe`)**: Never edit/commit on `main` (except `chore(release)`). For concurrent tasks/subagents (`write_scope A ∩ B == ∅`), prefer tool-native worktree/isolation, else `.scratch/worktrees/<slug>`; remove after merge.
+3. **Safety & ADRs**: Never touch `.env`/secrets or destructive ops without approval. Respect `Do-Not-Undo` in active `docs/adr/*.md`.
 4. **Layered Loading**: L0 (`AGENTS.md` + `jarn-core.md`) -> L1 (`docs/specs/<subsystem>.md` + `task-packet.md`) -> L2 (active ADRs / on-demand rules).
 5. **Hygiene**: Zero emojis in code/commits/logs. Project-relative paths only.
 

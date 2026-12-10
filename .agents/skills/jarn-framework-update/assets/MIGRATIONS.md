@@ -15,3 +15,6 @@ Machine-dense checklist used by `jarn-framework-update` to migrate project docs 
 
 ## v2.1.0 -> v2.1.1 (Sandbox-Safe Auto-Worktree Isolation)
 - **AGENTS.md:** Update Invariant 2 to isolate concurrent tasks or parallel subagents in `.scratch/worktrees/<slug>` (`git worktree add` / `git worktree remove` after merge) and bump `- **Jarn**:` to `v2.1.1`.
+
+## v2.1.1 -> v2.1.2 (IDE Run Commands & Native Isolation Interop)
+- **AGENTS.md:** Recognize IDE execution commands (`/goal`, `/swarm`) as `autonomous` triggers, prefer tool-native worktree/isolation before `.scratch/worktrees/<slug>`, and bump `- **Jarn**:` to `v2.1.2`.
