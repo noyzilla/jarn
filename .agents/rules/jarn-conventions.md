@@ -10,7 +10,7 @@ description: "Git commits, naming, zero-token status postfixes, and machine-dens
 - **Types:** `feat:` (minor), `fix:` (patch), `feat!:`/`BREAKING CHANGE:` (major), `refactor:`, `perf:`, `test:`, `docs:`, `chore:`.
 - **Granularity:** Atomic logical commits; amend/squash fixup noise on local feature branches before merge.
 - **Autonomous Commits:** In `autonomous` mode, subagents commit verified changes on their assigned branch/worktree without waiting for human commit prompts.
-- **Parallel Worktrees (Sandbox-Safe):** Never run `git checkout` or concurrent `git commit` in a shared working directory. Isolate parallel tasks inside the git-ignored workspace root:
+- **Parallel Worktrees (Sandbox-Safe):** Never run `git checkout` or concurrent `git commit` in a shared working directory. Prefer the tool's native worktree/isolation if available (e.g. `/swarm` or subagent worktree); otherwise isolate inside the git-ignored workspace root:
   - Create: `git worktree add .scratch/worktrees/<slug> -b <type>/<slug>`
   - Cleanup after merge: `git worktree remove .scratch/worktrees/<slug>`
 
