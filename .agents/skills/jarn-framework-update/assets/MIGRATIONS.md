@@ -12,3 +12,6 @@ Machine-dense checklist used by `jarn-framework-update` to migrate project docs 
 ## v2.0.0 -> v2.1.0 (Global Version Check & Bundled Migration Assets)
 - **AGENTS.md:** Add `- **Jarn**: \`v2.1.0\` (\`interactive\` only: verify \`jarn-*\` skills exist in native home or \`.agents/\`; warn to run \`install.sh --global\` if missing, or suggest \`jarn-framework-update\` if \`assets/VERSION\` differs. \`autonomous\` subagents skip this check.)` at the top metadata block.
 - **No changes required** to existing `docs/specs/*.md` or `docs/adr/*.md` formats.
+
+## v2.1.0 -> v2.1.1 (Sandbox-Safe Auto-Worktree Isolation)
+- **AGENTS.md:** Update Invariant 2 to isolate concurrent tasks or parallel subagents in `.scratch/worktrees/<slug>` (`git worktree add` / `git worktree remove` after merge) and bump `- **Jarn**:` to `v2.1.1`.

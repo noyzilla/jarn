@@ -6,6 +6,9 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+- **Sandbox-Safe Auto-Worktree Isolation**: Mandated isolating concurrent tasks and parallel subagents inside `.scratch/worktrees/<slug>` (`git worktree add` / `git worktree remove`) in `AGENTS.md`, `templates/AGENTS.md`, `jarn-core.md`, and `jarn-conventions.md` so sandboxed agents never collide on a shared working tree or hit out-of-workspace permission blocks.
+
 ## [2.1.0] - 2026-12-10
 
 ### Added
