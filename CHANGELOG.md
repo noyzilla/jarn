@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-10
+
 ### Fixed
 - **IDE Swarm & Goal Interop**: Explicitly recognized IDE execution commands (`/goal`, `/swarm`) as `autonomous` triggers and prioritized tool-native worktree/isolation before falling back to `.scratch/worktrees/<slug>` across `AGENTS.md`, `templates/AGENTS.md`, `jarn-core.md`, and `jarn-conventions.md`.
 
