@@ -1,25 +1,25 @@
 ---
-title: [Branch / Task Name] Implementation Plan
+title: "[Task Name] Swarm Plan"
 status: in_progress
-task_slug: [task-slug]
-synapses: []
+task_slug: "[task-slug]"
+profile: safe
 ---
 
-# Implementation Plan: [Branch / Task Name]
+# Swarm Plan: [Task Name]
 
-- **Branch**: `feat/[task-slug]` | `fix/[task-slug]`
-- **Primary Living Spec**: [docs/specs/...](../../docs/specs/subsystem.md)
+- **Objective**: [Concrete outcome and out-of-scope boundary]
+- **Integration Branch**: `feat/[task-slug]`
 
-## Objective & Mission Bounds
-Concise summary of what this branch delivers, the core user/system problem it solves, and explicit out-of-scope boundaries.
+## Parallel Waves (Disjoint `write_scope` Required per Wave)
 
-## Issue Queue & Dependency Manifest (DAG)
-Sequential list of discrete issue files residing in `issues/`:
+### Wave 1 (Parallel)
+- [ ] `packets/0001-<sub-a>.md` — `write_scope: src/a/**`
+- [ ] `packets/0002-<sub-b>.md` — `write_scope: src/b/**`
 
-- [ ] `0001-[issue-slug].md` — Primary domain model / schema definition (depends: none)
-- [ ] `0002-[issue-slug].md` — Core service implementation (depends: 0001)
-- [ ] `0003-[issue-slug].md` — API routing / integration layer (depends: 0002)
+### Wave 2 (Depends on Wave 1)
+- [ ] `packets/0003-<integration>.md` — `write_scope: src/api/**` (depends: 0001, 0002)
 
-## Discovered & Deferred Backlog
-Items discovered mid-flight that are outside current branch scope (to be promoted to root `TASK.md` upon completion):
-- [Item 1]: Brief description and target future epic
+## Integration Verification
+```sh
+# Cross-subsystem integration/contract command run by Orchestrator after merging waves
+```

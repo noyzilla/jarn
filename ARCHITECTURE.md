@@ -1,26 +1,26 @@
-# System Architecture
+# System Architecture (Jarn v2)
 
 ## Overview
-This document provides the high-level architecture, module boundaries, and design principles of the system.
+Jarn v2 is a **Swarm-Native, Tool-Agnostic AI Development Blueprint** designed for Orchestrator + Subagents workflows across multiple AI tools (Antigravity, Gemini CLI, Claude Code, Cursor).
 
 ## Architectural Principles
-- **Contract-First Design**: Define interfaces, data schemas, and API contracts before implementation.
-- **Linear Version Lifecycle**: Development proceeds forward on a single canonical line (`main`). A new release supersedes the previous release; Jarn does not maintain parallel version branches unless explicitly required by an external compatibility obligation ([ADR-0006](docs/adr/0006-linear-version-lifecycle.md)).
-- **Minimizing Concurrent State**: Limit work-in-progress by executing tasks serially by default. Concurrency is permitted strictly when proven orthogonal ($\text{BlastRadius}(A) \cap \text{BlastRadius}(B) = \emptyset$) via the Dependency & Blast-Radius Matrix.
-- **Separation of Concerns**: Isolate domain logic, operational orchestration, and external I/O into modular components.
-- **Explicit Over Implicit**: Favor clear, observable code structures over hidden side effects or implicit magic.
-- **Progressive Disclosure**: Keep high-level maps here at the root; extract deep-dive specifications into `docs/architecture/`.
+- **Layered Context Loading (L0/L1/L2)**: Keep L0 (`AGENTS.md` + `jarn-core.md`) under ~1,200 tokens; load subsystem specs (`L1`) and active ADRs/rules (`L2`) strictly on demand ([adr-0012](docs/adr/0012-swarm-native-v2-architecture.md)).
+- **Two-Axis Control**: Separate **Execution Mode** (`interactive` read-only alignment vs `autonomous` background execution) from **Safety Profile** (`safe` production/swarm vs `fast` R&D/PoC).
+- **Parallel-by-Contract (Disjoint Ownership)**: Enable safe concurrent subagent execution whenever subsystem `write_scope` boundaries are disjoint (`write_scope(A) ∩ write_scope(B) == ∅`).
+- **Automated Verification Gates**: Replace manual human ceremonies with machine-verifiable checks (`jarn-verify.sh`, subsystem `verify_cmd`, Exit Code 0).
+- **Hybrid Distribution**: Self-contained L0 Hard Invariants live in each repo's thin `AGENTS.md`, while on-demand skills sync globally to native tool homes (`~/.gemini/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`) or locally into `.agents/` for team/CI repos.
+- **Linear Version Lifecycle**: Forward development on `main` with SemVer tags ([adr-0006](docs/adr/0006-linear-version-lifecycle.md)).
 
 ## Core Modules
-- **Unified Installer**: `install.sh` handles both greenfield initialization and brownfield adoption, including version resolution, blueprint package download, Zero-Conflict Seeding, and Shadow Template synchronization.
-- **Agent Rules Engine**: The `.agents/rules/` directory houses universal constraints for LLM agent operations, acting as the system's policy layer.
-- **Skill Registry**: Modular, pluggable expert behaviors defined in `.agents/skills/` that extend the default capabilities of the AI agents.
-- **Template System**: `templates/` houses generic markdown files (`README.md`, `CONTEXT.md`, etc.) that bootstrap downstream projects without leaking Jarn-specific metadata.
+- **Thin Root Entry (`AGENTS.md`)**: Self-contained L0 invariants, Safety Profile, Subsystem Ownership Registry, and core verify commands.
+- **Layered Rules (`.agents/rules/`)**: One `always_on` core rule (`jarn-core.md`) + three compact on-demand rules (`jarn-gates.md`, `jarn-conventions.md`, `jarn-architecture.md`).
+- **On-Demand Skills (`.agents/skills/`)**: Machine-dense runbooks (`jarn-spec`, `jarn-review`, `jarn-decisions`, `jarn-diagnostics`, `jarn-release`, `jarn-framework-update`, `jarn-consult`, `jarn-summary`).
+- **Tool-Agnostic Verifier (`.agents/scripts/jarn-verify.sh`)**: POSIX sh automated gate runner validating branch/mode, secret safety, `write_scope`, diff hygiene, and agent file size budgets.
+- **Unified Installer (`install.sh`)**: POSIX sh installer supporting `--global` (native tool-home skill sync), `--local` (vendored `.agents/` + Shadow Templates), `--shims` (opt-in IDE pointers), and `--mode safe|fast`.
 
-## System Documentation & Deep-Dives
-In accordance with the Mirror Index Pattern and system documentation taxonomy in [docs/README.md](docs/README.md):
-- **Living Specifications** (`docs/specs/`) - Feature and subsystem contracts combining domain rules, API schemas, and dependency blast-radius matrices (template: [.agents/templates/docs/spec.md](.agents/templates/docs/spec.md)).
-- **Architectural Decisions** (`docs/adr/`) - Strategic architectural decision records (ADR) with explicit `.deprecated.md` and `.superseded.md` lifecycle naming (template: [.agents/templates/docs/adr.md](.agents/templates/docs/adr.md)).
-- **Architecture Deep-Dives** (`docs/architecture/`) - Subsystem topologies, component interaction diagrams, and system data flows (template: [.agents/templates/docs/architecture.md](.agents/templates/docs/architecture.md)).
-- **Design Specifications** (`docs/design/`) - Reusable component tokens, form styling, and accessibility standards (template: [.agents/templates/docs/design.md](.agents/templates/docs/design.md)).
-- **How-to Guides & Operations Wiki** (`docs/howto/`) - Developer onboarding, local environment setup, deployment and operational playbooks, migration runbooks, troubleshooting, and maintenance procedures (template: [.agents/templates/docs/howto.md](.agents/templates/docs/howto.md)).
+## System Documentation
+See [docs/README.md](docs/README.md) for taxonomy:
+- `docs/specs/` — Scoped Subsystem Specs & Ownership Matrix
+- `docs/adr/` — Lightweight ADRs with `Do-Not-Undo Invariants`
+- `docs/howto/` — Operational runbooks and stack presets
+- `docs/exp/` — Optional technical spikes

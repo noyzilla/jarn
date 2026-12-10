@@ -6,6 +6,22 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+- **Jarn v2 Swarm-Native Architecture (`adr-0012`)**: Upgraded blueprint for Orchestrator + Subagents / AI Swarm workflows across Antigravity, Gemini CLI, Claude Code, and Cursor.
+- **Two-Axis Control (`interactive`/`autonomous` x `safe`/`fast`)**: Preserves Read-Only by Default during human chat (`interactive`) while removing human ceremony for dispatched `Task Packet` subagents (`autonomous`), paired with `safe` (production/swarm) vs `fast` (solo R&D/PoC) profiles.
+- **Tool-Agnostic Automated Verification (`.agents/scripts/jarn-verify.sh`)**: POSIX sh gate runner verifying branch/mode, secret safety, `write_scope` boundaries, diff hygiene, and agent file size/language budgets.
+- **Swarm Task Packet Template (`.agents/templates/scratch/task-packet.md`)** and Parallel Waves `plan.md`.
+- **Native Tool-Home Global Skill Sync (`install.sh --global`)**: Syncs on-demand `jarn-*` skills directly into detected native homes (`~/.gemini/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`) without modifying global `GEMINI.md`/`CLAUDE.md`, alongside `--local`, `--shims`, `--mode`, and `--from-local`.
+
+### Changed
+- **Machine-Dense Token Budgets (>90% L0 Reduction)**: Compressed `AGENTS.md` (<= 2,500 chars) and single `always_on` `.agents/rules/jarn-core.md` (<= 2,500 chars); consolidated remaining rules into 3 compact on-demand files (`jarn-gates.md`, `jarn-conventions.md`, `jarn-architecture.md`) and slimmed all 8 skills under 3,500 chars.
+- **Scoped Subsystem Specs & Lightweight ADRs**: Upgraded `spec.md` with `write_scope`/`read_only`/`interface_contract`/`verify_cmd` Ownership Matrix and `adr.md` with `Do-Not-Undo Invariants`.
+- **Extracted Stack Presets**: Moved language verification presets out of `AGENTS.md` into `docs/howto/language-presets.md`.
+
+### Removed
+- **IDE-Specific Hook & Legacy Ceremony**: Removed `.agents/hooks.json`, `.agents/scripts/hook-guard.sh`, 7 legacy v1 rule files, and default seeding of `REVIEW.md` / `DESIGN.md`.
+
+
 ## [0.17.0] - 2026-10-14
 
 ### Features
