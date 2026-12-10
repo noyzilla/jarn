@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+- **Interactive-Only Jarn Version & Presence Check**: Added `- **Jarn**: \`v2.1.0\`` metadata to `AGENTS.md` requiring `interactive` agents to verify `jarn-*` skill availability and detect version drift against `assets/VERSION`, while `autonomous` subagents skip the check completely.
+- **Bundled Global Migration Assets (`jarn-framework-update/assets/`)**: `install.sh` now bundles `VERSION`, `MIGRATIONS.md`, and reference templates directly inside `jarn-framework-update/assets/` across all synced native tool homes so global-mode repos can run Shadow Merge and doc migrations without a local `.agents/` directory.
+
 ## [2.0.0] - 2026-12-10
 
 ### Added
