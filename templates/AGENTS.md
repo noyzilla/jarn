@@ -1,9 +1,9 @@
 # AGENTS.md (Jarn v2 — Swarm-Native Entrypoint)
 
 - **Project**: `<project_name>` (`<primary_language_or_stack>`)
-- **Jarn**: `v2.1.2` (`interactive` only: verify `jarn-*` skills exist in native home or `.agents/`; warn to run `install.sh --global` if missing, or suggest `jarn-framework-update` if `assets/VERSION` differs. `autonomous` subagents skip this check.)
+- **Jarn**: `v2.1.2` <!-- x-release-please-version --> (`interactive` only: verify `jarn-*` skills exist in native home or `.agents/`; warn to run `install.sh --global` if missing, or suggest `jarn-framework-update` if `assets/VERSION` differs. `autonomous` subagents skip this check.)
 - **Safety Profile**: `safe` (`safe` = production/swarm | `fast` = solo R&D/PoC)
-- **Doc Language**: `en` (`en` | `th` | `en-th`; `.agents/` strictly `en`) | **Release Mode**: `<tag-only | host-release | ci-release>`
+- **Doc Language**: `en` (`en` | `th` | `en-th`; `.agents/` strictly `en`) | **Release Mode**: `<tag-only | host-release | ci-release | release-please>`
 
 ## Hard Invariants (Self-Contained L0)
 1. **Execution Modes**:
