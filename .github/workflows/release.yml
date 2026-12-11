@@ -1,48 +1,45 @@
-name: Release Blueprint Package
+name: Release Please & Blueprint Package
 
 on:
   push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
 
 jobs:
-  release:
+  release-please:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-
     steps:
-      - name: Checkout repository
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Checkout Released Tag
+        if: ${{ steps.release.outputs.release_created }}
         uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.release.outputs.tag_name }}
 
       - name: Package Blueprint Asset
+        if: ${{ steps.release.outputs.release_created }}
         run: |
           mkdir -p dist
           COPYFILE_DISABLE=1 tar --exclude='.DS_Store' --exclude='*/.DS_Store' -czf dist/jarn.tar.gz .agents templates
+          (cd dist && sha256sum jarn.tar.gz > checksums.txt)
 
-      - name: Generate Checksums
-        working-directory: dist
-        run: |
-          sha256sum jarn.tar.gz > checksums.txt
-
-      - name: Extract Release Notes
+      - name: Upload Release Assets
+        if: ${{ steps.release.outputs.release_created }}
         env:
-          TAG_NAME: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="${TAG_NAME#v}"
-          awk -v ver="$VERSION" '
-            /^## \[/ { if (found) exit; if (index($0, "## [" ver "]") == 1) { found = 1; next } }
-            found { print }
-          ' CHANGELOG.md > dist/release-notes.md
-          if [ ! -s dist/release-notes.md ]; then
-            echo "No CHANGELOG section found for ${VERSION}" >&2
-            exit 1
-          fi
-
-      - name: Publish Release Assets
-        uses: softprops/action-gh-release@v2
-        with:
-          body_path: dist/release-notes.md
-          files: |
-            dist/jarn.tar.gz
-            dist/checksums.txt
+          gh release upload "${{ steps.release.outputs.tag_name }}" \
+            dist/jarn.tar.gz \
+            dist/checksums.txt \
+            --clobber

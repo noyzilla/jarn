@@ -1,7 +1,7 @@
 # AGENTS.md (Jarn v2 — Swarm-Native)
 
-- **Project**: `jarn` | **Profile**: `safe` (`safe`=prod/swarm | `fast`=R&D) | **Lang**: `en-th` (`.agents/` `en`) | **Release**: `ci-release`
-- **Jarn**: `v2.1.2` (`interactive` only: verify `jarn-*` skills in native home or `.agents/`; warn `install.sh --global` if missing, or `jarn-framework-update` if `assets/VERSION` differs. `autonomous` skips.)
+- **Project**: `jarn` | **Profile**: `safe` (`safe`=prod/swarm | `fast`=R&D) | **Lang**: `en-th` | **Release**: `release-please`
+- **Jarn**: `v2.1.2` <!-- x-release-please-version --> (`interactive`: check `jarn-*` in native home/`.agents/`, warn `install.sh --global` if missing, or `jarn-framework-update` if `assets/VERSION` differs; `autonomous` skips.)
 
 ## Hard Invariants (L0)
 1. **Execution Modes**:

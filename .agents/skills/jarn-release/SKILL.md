@@ -1,6 +1,6 @@
 ---
 name: jarn-release
-description: "Run SemVer release pipeline: pre-condition audit, CHANGELOG drafting, annotated tag, and host/CI release verification."
+description: "Run SemVer release pipeline: pre-condition audit, CHANGELOG drafting, annotated tag, and host/CI/release-please verification."
 ---
 
 # Skill: jarn-release
@@ -10,20 +10,20 @@ description: "Run SemVer release pipeline: pre-condition audit, CHANGELOG drafti
 - **`release --auto` / explicit finalization directive:** Execute full pipeline autonomously; halt on any gate failure.
 
 ## Procedure
-1. **Pre-Conditions:**
-   - Commit pending branch work if intended.
-   - If not on `main`: run `jarn-review` (must PASS), then merge to `main`.
+1. **Check Release Mode in `AGENTS.md`:**
+   - **`release-please`:** Do NOT manually edit `CHANGELOG.md`, commit `chore(release):`, or create tags on `main`. Run `jarn-review` (must PASS), merge/push feature branch to `main` (prefer squash-merge with Conventional Commit title), and let Release Please open/update the Release PR. Merging the Release PR tags and publishes automatically. (To force a version, push a commit with `Release-As: x.y.z` in body.)
+   - **Manual/CI modes (`tag-only`, `host-release`, `ci-release`):** Continue below.
+2. **Pre-Conditions:**
+   - Commit pending branch work if intended; if not on `main`, run `jarn-review` (PASS) and merge to `main`.
    - Verify clean `main`, remote configured, and `git log <last_tag>..HEAD --oneline` has non-chore commits.
-2. **SemVer Calculation:**
+3. **SemVer & Prepare on `main` (Step 0 exception):**
    - `git tag --sort=-v:refname | head -n 1` -> `<last_tag>`.
-   - `BREAKING CHANGE:` / `feat!:` -> MAJOR; `feat:` -> MINOR; otherwise -> PATCH.
-3. **Prepare on `main` (Step 0 exception):**
-   - Prepend `## [vX.Y.Z] - YYYY-MM-DD` section to `CHANGELOG.md` from commit log.
-   - Clear `Completed Milestones` in `TASK.md`.
+   - `BREAKING CHANGE:` / `feat!:` -> MAJOR; `feat:` -> MINOR; else PATCH.
+   - Prepend `## [X.Y.Z] - YYYY-MM-DD` to `CHANGELOG.md`; clear `Completed Milestones` in `TASK.md`.
    - Commit: `chore(release): vX.Y.Z`.
-4. **Tag & Publish (per `Release Mode` in `AGENTS.md`):**
+4. **Tag & Publish:**
    - `git tag -a vX.Y.Z -m "Release vX.Y.Z" && git push origin main vX.Y.Z`
-   - `tag-only`: Done when `git ls-remote --tags origin vX.Y.Z` confirms tag.
-   - `host-release`: Publish via host CLI (`gh release create`, `glab release create`, `tea releases create`) with notes in `.scratch/tmp/release-notes.md`. Never silently downgrade to `tag-only`.
-   - `ci-release`: Wait for CI release workflow; verify with `gh release view vX.Y.Z` (or host equivalent).
-5. **Report:** Version, tag, resolved release mode, and verification exit status.
+   - `tag-only`: verify `git ls-remote --tags origin vX.Y.Z`.
+   - `host-release`: publish via host CLI (`gh`/`glab`/`tea`) with notes in `.scratch/tmp/release-notes.md`.
+   - `ci-release`: wait for CI workflow; verify `gh release view vX.Y.Z`.
+5. **Report:** Version, tag/PR, resolved release mode, and verification status.
