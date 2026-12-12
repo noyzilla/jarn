@@ -16,7 +16,7 @@ description: "Run SemVer release pipeline: pre-condition audit, CHANGELOG drafti
 2. **Pre-Conditions:**
    - Commit pending branch work if intended; if not on `main`, run `jarn-review` (PASS) and merge to `main`.
    - Verify clean `main`, remote configured, and `git log <last_tag>..HEAD --oneline` has non-chore commits.
-3. **SemVer & Prepare on `main` (Step 0 exception):**
+3. **SemVer & Prepare on `main` (`safe`-mode `main` exception):**
    - `git tag --sort=-v:refname | head -n 1` -> `<last_tag>`.
    - `BREAKING CHANGE:` / `feat!:` -> MAJOR; `feat:` -> MINOR; else PATCH.
    - Prepend `## [X.Y.Z] - YYYY-MM-DD` to `CHANGELOG.md`; clear `Completed Milestones` in `TASK.md`.

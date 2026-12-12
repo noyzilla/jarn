@@ -3,7 +3,7 @@ id: "adr-0012"
 title: "Jarn v2 Swarm-Native Architecture"
 status: active
 tags: [architecture, swarm, multi-agent, v2, distribution]
-synapses: ["AGENTS.md", "ARCHITECTURE.md", "docs/adr/0004-consult-phase.superseded.md", "docs/adr/0007-two-tier-review-and-working-tree-loop.superseded.md", "docs/adr/0011-global-installation-architecture.rejected.md"]
+synapses: ["AGENTS.md", "ARCHITECTURE.md", "docs/adr/0004-consult-phase.superseded.md", "docs/adr/0005-event-driven-handoff.superseded.md", "docs/adr/0007-two-tier-review-and-working-tree-loop.superseded.md", "docs/adr/0011-global-installation-architecture.rejected.md"]
 ---
 
 # adr-0012: Jarn v2 Swarm-Native Architecture

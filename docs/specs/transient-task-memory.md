@@ -1,101 +1,74 @@
 ---
-title: Transient Task Memory and Scratch Workspace
+title: "Transient Task Memory and Scratch Handoff Workspace"
 status: active
-tags: [spec, scratch, tasks, issues, lifecycle, naming]
-synapses: ["docs/adr/0009-transient-task-memory-and-scratch-architecture.md", ".agents/rules/jarn-lifecycle.md", ".agents/rules/jarn-naming.md", ".agents/rules/jarn-governance.md"]
+owner: "task-memory"
+tags: [spec, scratch, packets, handoff, worktrees, v2]
+synapses: ["CONTEXT.md", "docs/adr/0009-transient-task-memory-and-scratch-architecture.md", "docs/adr/0012-swarm-native-v2-architecture.md", ".agents/rules/jarn-conventions.md", ".agents/rules/jarn-gates.md"]
 ---
 
-# Specification: Transient Task Memory and Scratch Workspace
+# Spec: Transient Task Memory and Scratch Handoff Workspace
 
-- **Status**: Active
-- **Last Verified**: 2026-10-02
-- **Target Audience**: Developers, Operators, and AI Coding Agents
+- **Last Verified**: 2026-12-13
 
-## Overview & Scope
-This specification defines the runtime structure, lifecycle postfix invariants, and workflow state machines for transient task execution workspaces residing under `.scratch/<task-slug>/`. It formalizes the discrete issue model, the Never Derail workflow, sandbox isolation for throwaway artifacts, and the zero-token filtering protocol for both CLI agents and GUI Kanban dashboards.
+## Ownership Matrix (Swarm Contract)
+- **`write_scope`**: `.agents/templates/scratch/*`, `TASK.md`, `docs/specs/transient-task-memory.md`
+- **`read_only`**: `AGENTS.md`, `CONTEXT.md`, `.agents/rules/jarn-core.md`, `.agents/rules/jarn-conventions.md`, `.agents/rules/jarn-gates.md`
+- **`interface_contract`**: `.scratch/<task-slug>/plan.md` and `.scratch/<task-slug>/packets/XXXX-<slug>.md` YAML schemas, `Decision Context` cross-agent handoff contract, `.scratch/worktrees/<slug>` isolation layout, and zero-token filename postfixes
+- **`verify_cmd`**: `git diff --check`
 
-## Domain Context & Ubiquitous Language
-- **Transient Memory**: Scratch space ignored from Git (`.gitignore`) dedicated to active in-flight task execution and temporary artifacts.
-- **Task Workspace**: A dedicated directory `.scratch/<task-slug>/` scoped 1:1 to the active Git branch.
-- **Branch-Scoped Sandbox**: Transient helper scripts and artifacts tied to a specific branch/task, located strictly in `.scratch/<task-slug>/tmp/`.
-- **Global Transient Sandbox**: Task-agnostic throwaway artifacts, located strictly in `.scratch/tmp/`.
-- **Issue Unit**: An isolated, vertical slice markdown file inside `issues/` containing explicit intent, target files, acceptance criteria, and targeted verification commands.
-- **Lifecycle Postfix**: A semantic extension appended before `.md` (`XXXX-<slug>.<postfix>.md`) indicating issue state for zero-token scanning.
-- **Zero Root Pollution**: A strict invariant prohibiting the creation of temporary scripts, mock payloads, or test runners directly in the repository root.
-- **Zero Loose Scratch Files**: A strict invariant prohibiting loose files directly under `.scratch/` or `.scratch/<task-slug>/` (except `plan.md`). All throwaway files must reside inside a `tmp/` directory.
+## Scope & Domain Rules
+- **Purpose**: Defines the git-ignored `.scratch/` runtime workspace for branch-scoped Swarm plans, autonomous `Task Packet` units, sandbox-safe Git worktrees, throwaway scratch artifacts, and Machine-Dense English cross-agent handoffs (`,,h` paired with git-tracked `,,e` `docs/exp/` cross-machine handoffs).
+- **Invariants**:
+  - **Git-Ignored Boundary**: `.scratch/` MUST remain ignored in `.gitignore` and leave zero untracked noise in `git status`.
+  - **Zero Root Pollution**: Temporary scripts, mock payloads, log dumps, or ad-hoc test runners are prohibited in the repository root.
+  - **Zero Loose Scratch Files**: No loose throwaway files directly under `.scratch/` or `.scratch/<task-slug>/` (only `plan.md` lives at `.scratch/<task-slug>/plan.md`). All throwaway scripts/logs/payloads MUST reside inside `.scratch/tmp/` (global) or `.scratch/<task-slug>/tmp/` (branch-scoped).
+  - **`packets/` Purity**: `.scratch/<task-slug>/packets/` contains strictly `.md` `Task Packet` files (`XXXX-<slug>.md`), never executable scripts or log dumps.
+  - **Machine-Dense English AI-to-AI Handoff**: Regardless of human consultation language (`en`, `th`, or `en-th`), all `.scratch/<task-slug>/plan.md` files, `packets/*.md` files, `docs/exp/` cross-machine handoffs, and trigger prompts MUST be written in **Machine-Dense English** (`en`) to cut subword token overhead (2-3.5x) and align directly with codebase identifiers and `CONTEXT.md`.
+  - **Decision Context Lock**: Every cross-agent `plan.md` MUST record `Settled` choices, `Rejected (Do Not Re-Propose)` alternatives, and `Watchpoints` so downstream executors never re-litigate ruled-out designs.
+  - **Anti-Cycle DAG & Max Block Depth = 2**: Packet dependencies MUST form a Directed Acyclic Graph. If a `blocked_by` chain exceeds depth 2, execution halts (`STATUS: BLOCKED`) and escalates back to `interactive` planning.
+  - **Never Derail Workflow**: Mid-flight defects or missing helpers discovered outside the immediate step are queued as a new `packets/XXXX-<slug>.md` file (or escalated as `STATUS: BLOCKED` if outside `write_scope`) rather than derailing active packet verification.
 
-## Architecture & Directory Topology
+## Directory Topology & State Machine
 
 ```text
 .scratch/
-├── tmp/                          # Task-agnostic throwaway scripts, mock payloads, and logs
-│   └── scratch-experiment.py
-└── <task-slug>/                  # Branch-scoped workspace (1:1 with active git branch)
-    ├── plan.md                   # Branch mission overview, scope bounds, and issue manifest
-    ├── issues/                   # Strictly discrete issue markdown files (XXXX-*.md)
-    │   ├── 0001-user-schema.done.md
-    │   ├── 0002-jwt-token.blocked.md
-    │   └── 0003-login-endpoint.md
-    └── tmp/                      # Strictly branch-specific throwaway scripts and artifacts
-        ├── repro.py
-        ├── mock-payload.json
-        └── trace.log
+├── tmp/                          # Task-agnostic throwaway scripts, release notes, and logs
+├── worktrees/                    # Sandbox-safe isolated git worktrees for parallel tasks/waves
+│   └── <slug>/
+└── <task-slug>/                  # Branch-scoped workspace (1:1 with feat/<task-slug>)
+    ├── plan.md                   # Swarm objective, Decision Context, target_runner, and wave manifest
+    ├── packets/                  # Self-contained Task Packets (from .agents/templates/scratch/task-packet.md)
+    │   ├── 0001-core-schema.done.md
+    │   ├── 0002-token-parser.blocked.md
+    │   └── 0003-cli-wiring.md
+    └── tmp/                      # Branch-specific throwaway scripts, fixtures, and trace logs
 ```
 
-## Business Rules & Logic Invariants
+### Zero-Token Filename Lifecycle Postfixes
+The leading 4-digit zero-padded index (`XXXX-`) is immutable across lifecycle transitions:
+- `[none]` (`.md`): **Ready / Pending** — active in wave queue for execution.
+- `.blocked.md`: **Blocked** — awaiting prerequisite or out-of-scope resolution (`blocked_by` declared).
+- `.done.md`: **Completed** — implemented within `write_scope` and verified (`verify_cmd` + `jarn-verify.sh` Exit `0`).
+- `.deferred.md`: **Deferred** — postponed to a future branch/milestone and logged in root `TASK.md`.
+- `.dropped.md`: **Dropped** — cancelled (YAGNI).
 
-### 1. Directory Structure Invariants
-- **`issues/` Invariant**: Contains strictly `.md` issue files. Scripts, JSON payloads, and logs are strictly prohibited inside `issues/`.
-- **`tmp/` Invariant (No Loose Files)**: All temporary helper scripts (`.py`, `.sh`), payloads (`.json`, `.sql`), and log dumps must reside inside a `tmp/` directory. Loose throwaway files placed directly in `.scratch/`, `.scratch/<task-slug>/`, or the repository root are strictly prohibited.
-- **Branch Sandbox Invariant**: When working within an active Git branch, all temporary scripts, mock data, and test artifacts created specifically for that branch's scope must reside strictly in `.scratch/<task-slug>/tmp/`.
-- **Root Cleanliness Invariant**: Zero temporary or scratch files permitted in the project root.
-- **Dynamic Scoping & Template Archetypes**: The `.scratch/<task-slug>/` directory is created dynamically during GATE 1. Static blueprints for plans and issues reside in `.agents/templates/scratch/plan.md` and `.agents/templates/scratch/issue.md`. No static template files reside inside `.scratch/`.
+### Cross-Environment Handoff Transports (`,,h` vs `,,e`)
+- **Shared Local Disk (`,,h` — `Gemini App` -> `agy`)**: Consultation agent writes `.scratch/<task-slug>/plan.md` + `packets/` directly in Machine-Dense English and emits a 1-line trigger (`resume .scratch/<task-slug>/plan.md` or `proceed .scratch/<task-slug>/plan.md`), leaving zero noise in Git history.
+- **Disconnected Local Consultation (`,,h` — `Mobile/Web` -> `agy`)**: Consultation agent emits a single **Self-Hydrating English Handoff Block** instructing `agy` to materialize `.scratch/<task-slug>/plan.md` and `packets/` before editing source files.
+- **Cross-Machine & Ephemeral Cloud Runner (`,,e` via Git `docs/exp/` or `,,h cloud`)**: For zero-`rsync` cross-machine handoffs (local workstation to rented Cloud VM or second machine), `,,e` writes Machine-Dense English context (`Evaluated Options`, `write_scope`, `verify_cmd`, `Next Action`) to `docs/exp/YYMM-<seq>-<slug>.md` on a non-`main` branch (`exp/<slug>` or `feat/<slug>`) so remote runners simply `git clone`/`git pull` and execute; delete the `docs/exp/` file via `git rm` once crystallized before merging to `main` (alternatively, `,,h cloud` packages `.scratch/<task-slug>/` packets for SSH/`rsync` dispatch).
 
-### 2. Filename Lifecycle Postfix Invariants (Zero-Token Scanning)
-The leading 4-digit zero-padded index (`XXXX-`) remains permanent and must not change during state transitions:
+## Interface & Data Contracts
 
-| Postfix | State | Description & Transition Rule |
-| :--- | :--- | :--- |
-| `[none]` (`.md`) | **Pending / Ready** | Active in queue, ready for implementation. |
-| `.blocked.md` | **Blocked** | Blocked by prerequisite issue; must declare `blocked_by: [...]` in frontmatter. |
-| `.done.md` | **Completed** | Code implemented, companion tests passing (Exit Code 0), and micro-committed. |
-| `.deferred.md` | **Deferred** | Scope postponed to a subsequent branch/epic; recorded in root `TASK.md`. |
-| `.dropped.md` | **Dropped / Won't Do** | Evaluated and cancelled (YAGNI). |
+### `plan.md` Frontmatter & Sections (`.agents/templates/scratch/plan.md`)
+- **Required Frontmatter**: `title`, `status` (`in_progress` | `ready_for_handoff` | `done`), `task_slug`, `target_runner` (`gemini-direct` | `agy-interactive` | `agy-swarm` | `cloud-autonomous`), `profile` (`safe` | `fast`).
+- **Required Sections**: `Decision Context (From Consult)` (`Settled`, `Rejected`, `Watchpoints`), `Parallel Waves` (disjoint `write_scope` per wave), and `Integration Verification`.
 
-### 3. Anti-Deadlock & Safety Invariants
-- **Anti-Cycle Invariant (DAG)**: Issue blocking relationships must form a Directed Acyclic Graph. Circular dependencies (`A -> B -> A`) are strictly invalid.
-- **Max Block Depth = 2**: If an issue blocking chain exceeds depth 2 (Blocker's Blocker blocked), it signals an architectural foundation failure. The agent MUST trigger a Stop & Ask escalation, halt execution, and reset to GATE 1.
+### `packets/XXXX-<slug>.md` Schema (`.agents/templates/scratch/task-packet.md`)
+- **Required Frontmatter**: `id`, `mode` (`autonomous` | `interactive`), `profile` (`safe` | `fast`), `subsystem`, `branch`, `write_scope` (list of globs), `read_only` (list of paths), `verify_cmd`.
+- **Optional Frontmatter**: `depends_on: []`, `blocked_by: []`.
+- **Outputs**: Structured `Executor Return Contract` (`STATUS: PASS | BLOCKED`, `BRANCH`, `FILES_CHANGED`, `VERIFICATION`, `SPEC_PARITY`, `BLOCKER`) per `.agents/rules/jarn-gates.md`.
 
-### 4. Never Derail Workflow
-- When unexpected defects, missing helpers, or in-scope sub-tasks emerge during development (GATE 2), the agent creates a new issue file (`XXXX-<slug>.md`) in `issues/` rather than derailing the active work.
-- The agent completes the current issue to clean `.done.md` before picking up the newly queued issue in sequence.
-
-## Interface & YAML Frontmatter Schema
-
-Each issue file in `.scratch/<task-slug>/issues/` must contain valid YAML frontmatter:
-
-```yaml
----
-id: "issue-0001"
-title: "Issue Title"
-status: ready               # ready | in_progress | blocked | done | deferred | dropped
-target_files:
-  - "src/domain/user.ts"
-  - "tests/domain/user.test.ts"
-depends_on: []
-blocked_by: []
-tags: [auth, schema]
-synapses: ["docs/specs/authentication.md"]
----
-```
-
-## Dependency & Blast-Radius Matrix
-
-- **Upstream Callers (Inbound)**: AI coding agents during GATE 1 (Plan Synthesis), GATE 2 (Execution), and GATE 3 (Knowledge Capture). Local Kanban dashboards and mission control tools.
-- **Downstream Dependencies (Outbound)**: Project-native test runners, linters, Git commit ceremonies.
-- **Bounded Blast Radius**: `.scratch/` is git-ignored and leaves zero traces in production code or Git history.
-
-## Targeted Verification & Acceptance Criteria
-
-- **Git-Ignored Verification**: Verify `git status` shows zero uncommitted entries when writing to `.scratch/`.
-- **Root Cleanliness Check**: `git status --short` must report no loose scratch files in the project root.
+## Acceptance & Verification
+- **Happy Path**: Writing `.scratch/<task-slug>/plan.md` and `packets/0001-*.md` produces zero entries in `git status --porcelain`, and blueprints in `.agents/templates/scratch/` match the schemas above.
+- **Edge / Error Path**: Any loose scratch file placed in repository root appears in `git status --short` and fails review hygiene; non-English characters in `.agents/` fail `jarn-verify.sh --check-sizes`.
+- **Automated Command**: Run `git diff --check`; MUST exit `0`.

@@ -1,14 +1,16 @@
 ---
+id: "adr-0005"
 title: Event-Driven Handoff Protocol
-status: accepted
+status: superseded
+superseded_by: "docs/adr/0012-swarm-native-v2-architecture.md"
 tags: [architecture, collaboration, workflow]
-synapses: ["AGENTS.md", "CONTRIBUTING.md"]
+synapses: ["docs/adr/0012-swarm-native-v2-architecture.md", ".agents/rules/jarn-gates.md"]
 ---
 
 # ADR 0005: Event-Driven Handoff Protocol
 
 - **Date**: 2026-09-23
-- **Status**: Accepted
+- **Status**: Superseded by `adr-0012` (Two-Axis Control + Task Packet & Automated Gate Contracts)
 
 ## Context & Problem Statement
 Open-source projects and AI-driven development workflows require flexible collaboration models. Traditional rigid "Solo" vs "Team" configurations fail to capture the fluid nature of decentralized contributions. When an AI agent or a solo developer works on a task, they should not be burdened with bureaucratic handoff steps. However, when a project requires specific quality gates (e.g., QA testing) or when a human contributor wishes to intervene, there must be a standardized mechanism to pause the flow and hand over the context.

@@ -1,38 +1,28 @@
 ---
-title: Adopt Jarn as AI-Driven Software Development Blueprint Identity
+id: "adr-0001"
+title: "Adopt Jarn as AI-Driven Software Development Blueprint Identity"
 status: active
-tags: [identity, branding, cli]
-synapses: []
+tags: [adr, identity, branding, cli]
+synapses: ["AGENTS.md", "README.md", "CONTEXT.md"]
 ---
 
-# ADR 0001: Adopt Jarn as AI-Driven Software Development Blueprint Identity
+# adr-0001: Adopt Jarn as AI-Driven Software Development Blueprint Identity
 
 - **Date**: 2026-09-18
-- **Status**: Accepted
+- **Status**: Active
 
-## Context & Problem Statement
-
-Building complex software with autonomous AI coding agents requires a shared, reproducible foundation — a blueprint project template that embeds development environments, agent rules, safety guardrails, living documentation, and targeted quality gates. 
-
-The baseline template needed a distinct identity and branding that reflects an approachable, knowledgeable, and street-smart AI-driven development environment for developers and AI agents.
+## Context
+Building complex software with AI coding agents and multi-agent swarms requires a shared, reproducible blueprint embedding execution invariants, safety guardrails, living specifications, and automated verification gates. The framework needed a distinct, memorable identity and short namespace prefix to avoid collisions in downstream repositories.
 
 ## Decision
+Adopt **Jarn (`jarn`)** as the official project identity, rule/skill namespace prefix, and blueprint identifier:
+- **Name**: Jarn (Thai: "จารย์" — an approachable, knowledgeable mentor identity).
+- **Namespace Prefix**: `jarn` (4-character lowercase identifier used across `.agents/rules/jarn-*`, `.agents/skills/jarn-*`, `.agents/scripts/jarn-verify.sh`, and `jarn.tar.gz`).
+- **Role**: Swarm-Native AI Software Development Blueprint (`noyzilla/jarn`).
 
-Adopt **Jarn (`jarn`)** as the official name, CLI identifier, and project blueprint identity.
+## Do-Not-Undo Invariants
+- **Never drop or rename the `jarn-` prefix on framework rules, skills, or scripts:** Downstream projects place their own custom rules and skills in `.agents/rules/` and `.agents/skills/`; the `jarn-` prefix prevents file collisions and lets `install.sh` safely clean/sync framework-owned files without touching user assets.
 
-- **Name**: Jarn (ภาษาไทย: "จารย์")
-- **CLI / Package Prefix**: `jarn` (4-character lowercase identifier)
-- **Role**: AI-Driven Software Development Blueprint & Baseline Environment (พิมพ์เขียวต้นแบบโปรเจคสำหรับการพัฒนาซอฟต์แวร์ด้วย AI)
-
-## Consequences
-
-- **Positive Consequences**:
-  - Establishes a friendly, accessible, and street-smart developer identity ("จารย์ช่วยด้วย!") that fosters high-integrity human-AI collaboration.
-  - 4-letter CLI identifier (`jarn init`, `jarn adopt`, `jarn audit`) provides clean command ergonomics.
-  - Clean visual separation in directory structures and skill prefixes (`.agents/skills/jarn-*`, `install.sh`).
-- **Negative Consequences**:
-  - Requires updating template baseline references and updater script names from legacy placeholders to `jarn`.
-
-## Alternatives Evaluated & Trade-offs
-
-- **Generic Baseline Template**: Rejected due to lack of distinct identity, making skill naming and CLI tooling generic and ambiguous.
+## Trade-offs & Rejected Alternatives
+- **Gains / Costs**: Distinct developer identity, compact 4-char prefix ergonomics, and deterministic ownership separation during `install.sh` updates; required one-time migration from legacy generic placeholders.
+- **Rejected**: `Generic Baseline Template` — lacked namespace isolation, making skill sync and framework updates collision-prone in brownfield repos.
