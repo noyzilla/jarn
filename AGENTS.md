@@ -1,7 +1,7 @@
 # AGENTS.md (Jarn v2 — Swarm-Native)
 
 - **Project**: `jarn` | **Profile**: `safe` (`safe`=prod/swarm | `fast`=R&D) | **Lang**: `en-th` | **Release**: `release-please`
-- **Jarn**: `v2.1.2` <!-- x-release-please-version --> (`interactive`: check `jarn-*` in home/`.agents/`; warn `install.sh --global` or `jarn-framework-update` on drift; `autonomous` skips.)
+- **Jarn**: `v2.1.2` <!-- x-release-please-version --> (`interactive`: check `jarn-*` in `.agents/`/home; warn `sh install.sh` if missing or `jarn-framework-update` on drift; `autonomous` skips.)
 
 ## Hard Invariants (L0)
 1. **Modes, Checkpoints & Hotkeys**:

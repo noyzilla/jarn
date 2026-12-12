@@ -1,7 +1,7 @@
 # AGENTS.md (Jarn v2 — Swarm-Native Entrypoint)
 
 - **Project**: `<project_name>` (`<primary_language_or_stack>`)
-- **Jarn**: `v2.1.2` <!-- x-release-please-version --> (`interactive`: check `jarn-*` in native home/`.agents/`, warn `install.sh --global` if missing, or `jarn-framework-update` if `assets/VERSION` differs; `autonomous` skips.)
+- **Jarn**: `v2.1.2` <!-- x-release-please-version --> (`interactive`: check `jarn-*` in `.agents/`/home; warn `sh install.sh` if missing, or `jarn-framework-update` on `VERSION` drift; `autonomous` skips.)
 - **Safety Profile**: `safe` (`safe` = prod/swarm | `fast` = solo R&D/PoC)
 - **Doc Language**: `en` (`en` | `th` | `en-th`; `.agents/` & handoffs strictly `en`) | **Release Mode**: `<tag-only | host-release | ci-release | release-please>`
 
@@ -21,4 +21,4 @@
 
 ## Core Verification Commands
 - **Setup**: `<setup_cmd>` | **Build**: `<build_cmd>` | **Tests**: `<test_cmd>` | **Lint**: `<lint_cmd>`
-- **Gate Script (if local)**: `sh .agents/scripts/jarn-verify.sh --mode safe --cmd "<test_cmd>"`
+- **Gate Script**: `sh .agents/scripts/jarn-verify.sh --mode safe --cmd "<test_cmd>"`

@@ -1,11 +1,12 @@
 #!/bin/sh
-# Initialize, adopt, or globally sync the Jarn v2 Swarm-Native AI Blueprint.
+# Initialize, adopt, update, or globally sync the Jarn v2 Swarm-Native AI Blueprint.
 # Pure POSIX sh with zero external runtime dependencies.
 # Usage:
-#   Local (Team / CI repo — default):
-#     install.sh [--local] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]
-#   Global (Native tool-home skill sync — zero cross-folder permission prompts):
-#     install.sh --global [--targets gemini,claude,cursor] [--init <target-dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]
+#   Local Project Install (Default — vendors .agents/ into target project, like `npm install`):
+#     curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
+#     sh install.sh [-l|--local] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]
+#   Global Skill Sync (-g — syncs jarn-* skills into ~/.gemini, ~/.claude, ~/.cursor, like `npm install -g`):
+#     sh install.sh -g [--targets gemini,claude,cursor] [--init <target-dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]
 
 set -eu
 
@@ -23,8 +24,8 @@ FROM_LOCAL=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --global) INSTALL_SCOPE="global"; shift 1 ;;
-    --local) INSTALL_SCOPE="local"; shift 1 ;;
+    -g|--global) INSTALL_SCOPE="global"; shift 1 ;;
+    -l|--local) INSTALL_SCOPE="local"; shift 1 ;;
     --shims) CREATE_SHIMS=true; shift 1 ;;
     --mode)
       SAFETY_MODE="${2:-safe}"
@@ -39,7 +40,7 @@ while [ $# -gt 0 ]; do
     --from-local) FROM_LOCAL="${2:-}"; shift 2 ;;
     gh|--gh) METHOD="gh"; shift 1 ;;
     -h|--help)
-      echo "Usage: install.sh [--global|--local] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
+      echo "Usage: install.sh [-l|--local|-g|--global] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
       exit 0
       ;;
     -*) echo "Error: Unknown option '$1'" >&2; exit 2 ;;
@@ -57,9 +58,10 @@ if [ -n "${FROM_LOCAL}" ]; then
     echo "Error: --from-local '${FROM_LOCAL}' must contain .agents/ and templates/." >&2
     exit 1
   fi
-  VERSION="local"
   cp -R "${FROM_LOCAL}/.agents" "${TMP_DIR}/.agents"
   cp -R "${FROM_LOCAL}/templates" "${TMP_DIR}/templates"
+  RESOLVED_VER=$(sed -nE 's/.*Jarn\*\*: `([^`]+)`.*/\1/p' "${TMP_DIR}/templates/AGENTS.md" | head -n 1)
+  VERSION="${RESOLVED_VER:-local}"
 else
   if [ "${METHOD}" = "curl" ]; then
     HTTP_STATUS=$(curl -o /dev/null -s -w "%{http_code}" "https://api.github.com/repos/${REPO}" || echo "000")
@@ -114,7 +116,14 @@ else
   fi
 fi
 
-# Helper: apply selected Safety Profile and resolved version to a newly created AGENTS.md
+# Helper: extract stamped Jarn version from an existing AGENTS.md (empty if absent/v1.x)
+read_agents_version() {
+  target_agents="$1"
+  [ -f "${target_agents}" ] || return 0
+  sed -nE 's/.*Jarn\*\*: `([^`]+)`.*/\1/p' "${target_agents}" | head -n 1
+}
+
+# Helper: apply selected Safety Profile and resolved version to a newly seeded AGENTS.md
 apply_mode_to_agents() {
   agents_file="$1"
   [ -f "${agents_file}" ] || return 0
@@ -162,7 +171,7 @@ seed_shims() {
   [ -n "${SHIM_SKIPPED}" ] && echo "  Shims skipped (existing):${SHIM_SKIPPED}"
 }
 
-# Helper: sync skills into a specific native skills directory and bundle version/migration assets
+# Helper: sync skills into a skills directory and bundle version/migration assets
 sync_skills_to_dir() {
   skills_dest="$1"
   mkdir -p "${skills_dest}"
@@ -175,16 +184,11 @@ sync_skills_to_dir() {
     fi
   done
 
-  # Bundle VERSION + reference templates inside jarn-framework-update/assets/ for global & local migrations
+  # Bundle VERSION + reference templates inside jarn-framework-update/assets/
   update_assets="${skills_dest}/jarn-framework-update/assets"
   if [ -d "${skills_dest}/jarn-framework-update" ]; then
     mkdir -p "${update_assets}/templates"
-    ASSET_VER="${VERSION}"
-    if [ "${ASSET_VER}" = "local" ] && [ -f "${TMP_DIR}/templates/AGENTS.md" ]; then
-      ASSET_VER=$(sed -nE 's/.*Jarn\*\*: `([^`]+)`.*/\1/p' "${TMP_DIR}/templates/AGENTS.md" | head -n 1)
-      ASSET_VER="${ASSET_VER:-local}"
-    fi
-    printf '%s\n' "${ASSET_VER}" > "${update_assets}/VERSION"
+    printf '%s\n' "${VERSION}" > "${update_assets}/VERSION"
     [ -f "${TMP_DIR}/templates/AGENTS.md" ] && cp "${TMP_DIR}/templates/AGENTS.md" "${update_assets}/templates/AGENTS.md"
     [ -f "${TMP_DIR}/templates/ARCHITECTURE.md" ] && cp "${TMP_DIR}/templates/ARCHITECTURE.md" "${update_assets}/templates/ARCHITECTURE.md"
     [ -f "${TMP_DIR}/templates/docs/README.md" ] && cp "${TMP_DIR}/templates/docs/README.md" "${update_assets}/templates/docs-README.md"
@@ -197,7 +201,7 @@ sync_skills_to_dir() {
 }
 
 # ======================================================================
-# GLOBAL MODE: Sync on-demand skills into native AI tool homes
+# GLOBAL MODE (-g / --global): Sync on-demand skills into native homes
 # ======================================================================
 if [ "${INSTALL_SCOPE}" = "global" ]; then
   if [ -z "${TARGETS}" ]; then
@@ -239,12 +243,11 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
   IFS="$OLD_IFS"
 
   echo "======================================================================"
-  echo "  Jarn v2 Global Skill Sync Complete (${VERSION})"
+  echo "  Jarn v2 Global Skill Sync Complete (-g | ${VERSION})"
   echo "======================================================================"
   echo "  Synced native skill homes:${SYNCED_DIRS}"
   echo "  Note: Global GEMINI.md / CLAUDE.md files were NOT modified."
 
-  # Optional: seed thin self-contained AGENTS.md into a project without .agents/
   if [ -n "${INIT_DIR}" ]; then
     mkdir -p "${INIT_DIR}"
     INIT_ABS=$(cd "${INIT_DIR}" && pwd)
@@ -253,7 +256,19 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
       apply_mode_to_agents "${INIT_ABS}/AGENTS.md"
       echo "  Seeded thin AGENTS.md into: ${INIT_ABS}/AGENTS.md (mode=${SAFETY_MODE})"
     else
-      echo "  Preserved existing AGENTS.md in: ${INIT_ABS}/AGENTS.md (not overwritten)"
+      INIT_AGENTS_VER=$(read_agents_version "${INIT_ABS}/AGENTS.md")
+      echo "  Preserved existing AGENTS.md in: ${INIT_ABS}/AGENTS.md (found=${INIT_AGENTS_VER:-v1.x/custom})"
+      if [ "${INIT_AGENTS_VER}" != "${VERSION}" ]; then
+        echo ""
+        echo "----------------------------------------------------------------------"
+        echo "  [AI DIRECTIVE — GLOBAL PROJECT ALIGNMENT]"
+        echo "----------------------------------------------------------------------"
+        echo "  Invoke skill 'jarn-framework-update': read bundled 'assets/MIGRATIONS.md'"
+        echo "  and diff 'assets/templates/AGENTS.md' against '${INIT_ABS}/AGENTS.md'."
+        echo "  Propose a surgical Migration Plan preserving project commands first"
+        echo "  via the Adaptive Checkpoint ([,,p] Proceed | [,,a] Auto)."
+        echo "----------------------------------------------------------------------"
+      fi
     fi
     if [ "${CREATE_SHIMS}" = "true" ]; then
       seed_shims "${INIT_ABS}"
@@ -264,7 +279,7 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
 fi
 
 # ======================================================================
-# LOCAL MODE: Sync .agents/ + Shadow Templates + Zero-Conflict Seeding
+# LOCAL MODE (Default): Sync .agents/ + Shadow Templates + Seeding
 # ======================================================================
 mkdir -p "${TARGET_DIR}"
 TARGET_ABS_DIR=$(cd "${TARGET_DIR}" && pwd)
@@ -273,6 +288,7 @@ OLD_VERSION=""
 if [ -f "${TARGET_ABS_DIR}/.agents/.jarn-version" ]; then
   OLD_VERSION=$(cat "${TARGET_ABS_DIR}/.agents/.jarn-version")
 fi
+PRIOR_AGENTS_VER=$(read_agents_version "${TARGET_ABS_DIR}/AGENTS.md")
 
 # Clean up legacy v1 and current Jarn-owned files before syncing
 rm -rf "${TARGET_ABS_DIR}/.agents/rules/jarn" 2>/dev/null || true
@@ -281,6 +297,9 @@ rm -rf "${TARGET_ABS_DIR}/.agents/skills/jarn-"* 2>/dev/null || true
 rm -rf "${TARGET_ABS_DIR}/.agents/templates" 2>/dev/null || true
 rm -f "${TARGET_ABS_DIR}/.agents/hooks.json" 2>/dev/null || true
 rm -f "${TARGET_ABS_DIR}/.agents/scripts/hook-guard.sh" "${TARGET_ABS_DIR}/.agents/scripts/jarn-verify.sh" "${TARGET_ABS_DIR}/.agents/scripts/jarn-framework-update.sh" 2>/dev/null || true
+rm -f "${TARGET_ABS_DIR}/scratch/issues/0000-template.md" "${TARGET_ABS_DIR}/scratch/plan.md" 2>/dev/null || true
+rm -f "${TARGET_ABS_DIR}/.scratch/issues/0000-template.md" "${TARGET_ABS_DIR}/.scratch/plan.md" 2>/dev/null || true
+rmdir "${TARGET_ABS_DIR}/scratch/issues" "${TARGET_ABS_DIR}/scratch" "${TARGET_ABS_DIR}/.scratch/issues" 2>/dev/null || true
 
 # Sync rules, skills, scripts, templates
 mkdir -p "${TARGET_ABS_DIR}/.agents/rules" "${TARGET_ABS_DIR}/.agents/scripts"
@@ -341,30 +360,110 @@ if command -v git >/dev/null 2>&1 && [ ! -d "${TARGET_ABS_DIR}/.git" ]; then
   (cd "${TARGET_ABS_DIR}" && git init -q)
 fi
 
+CURRENT_AGENTS_VER=$(read_agents_version "${TARGET_ABS_DIR}/AGENTS.md")
 PRESERVED_COUNT=$(wc -l < "${PRESERVED_RECORD}" | tr -d ' ')
+
 if [ -z "${OLD_VERSION}" ]; then
-  if [ "${PRESERVED_COUNT}" -eq 0 ]; then SCENARIO="greenfield"; else SCENARIO="brownfield"; fi
-elif [ "${OLD_VERSION}" = "${VERSION}" ]; then
-  SCENARIO="update-same"
-else
+  if [ "${PRESERVED_COUNT}" -eq 0 ]; then
+    SCENARIO="greenfield"
+  elif [ -n "${PRIOR_AGENTS_VER}" ] && [ "${PRIOR_AGENTS_VER}" != "${VERSION}" ]; then
+    SCENARIO="update-upgrade"
+  else
+    SCENARIO="brownfield"
+  fi
+elif [ "${OLD_VERSION}" != "${VERSION}" ] || [ "${CURRENT_AGENTS_VER}" != "${VERSION}" ]; then
   SCENARIO="update-upgrade"
+else
+  SCENARIO="update-same"
 fi
+
+echo "${VERSION}" > "${TARGET_ABS_DIR}/.agents/.jarn-version"
 
 echo ""
 echo "======================================================================"
-echo "  Jarn v2 Local Sync (${SCENARIO} | ${VERSION} | mode=${SAFETY_MODE})"
-echo "======================================================================"
-if [ -s "${CREATED_RECORD}" ]; then
-  echo "  Seeded:"
-  while IFS= read -r item; do echo "    + ${item}"; done < "${CREATED_RECORD}"
-fi
-if [ -s "${PRESERVED_RECORD}" ]; then
-  echo "  Preserved (not overwritten — compare with .agents/.jarn-templates/):"
-  while IFS= read -r item; do echo "    = ${item}"; done < "${PRESERVED_RECORD}"
-fi
-if [ "${CREATE_SHIMS}" = "true" ]; then
-  seed_shims "${TARGET_ABS_DIR}"
-fi
-echo "======================================================================"
-
-echo "${VERSION}" > "${TARGET_ABS_DIR}/.agents/.jarn-version"
+case "${SCENARIO}" in
+  greenfield)
+    echo "  Jarn v2 Initialized — Greenfield (${VERSION} | mode=${SAFETY_MODE})"
+    echo "======================================================================"
+    echo "  Seeded .agents/ (rules, skills, templates, jarn-verify.sh) and root docs."
+    [ "${CREATE_SHIMS}" = "true" ] && seed_shims "${TARGET_ABS_DIR}"
+    echo ""
+    echo "----------------------------------------------------------------------"
+    echo "  [AI DIRECTIVE — GREENFIELD SETUP (Execute or paste to AI agent)]"
+    echo "----------------------------------------------------------------------"
+    echo "  1. Inspect project stack/manifests and fill <project_name> plus Setup,"
+    echo "     Build, Tests, and Lint commands in 'AGENTS.md' (see"
+    echo "     'docs/howto/language-presets.md')."
+    echo "  2. Tailor 'README.md' and 'CONTEXT.md' without destructive edits."
+    echo "  3. Present a concise setup plan first via Adaptive Checkpoint"
+    echo "     ([,,p] Proceed | [,,a] Auto)."
+    echo "----------------------------------------------------------------------"
+    ;;
+  brownfield)
+    echo "  Jarn v2 Adopted — Brownfield (${VERSION} | mode=${SAFETY_MODE})"
+    echo "======================================================================"
+    echo "  Synchronized:     .agents/ (rules, skills, templates, jarn-verify.sh)"
+    echo "  Shadow templates: .agents/.jarn-templates/"
+    if [ -s "${PRESERVED_RECORD}" ]; then
+      echo "  Preserved existing files (not overwritten):"
+      while IFS= read -r item; do echo "    = ${item}"; done < "${PRESERVED_RECORD}"
+    fi
+    if [ -s "${CREATED_RECORD}" ]; then
+      echo "  Seeded missing blueprint files:"
+      while IFS= read -r item; do echo "    + ${item}"; done < "${CREATED_RECORD}"
+    fi
+    [ "${CREATE_SHIMS}" = "true" ] && seed_shims "${TARGET_ABS_DIR}"
+    echo ""
+    echo "----------------------------------------------------------------------"
+    echo "  [AI DIRECTIVE — BROWNFIELD ADOPTION (Execute or paste to AI agent)]"
+    echo "----------------------------------------------------------------------"
+    echo "  1. Load '.agents/skills/jarn-framework-update/SKILL.md' and compare"
+    echo "     '.agents/.jarn-templates/' with preserved project files ('AGENTS.md',"
+    echo "     'README.md', 'docs/specs/*', 'docs/adr/*')."
+    echo "  2. Merge Jarn v2 L0 invariants (<= 2,500 chars, 1-to-1 ,, hotkeys,"
+    echo "     Subsystem Ownership Registry) while strictly preserving existing"
+    echo "     project commands, domain logic, and configurations."
+    echo "  3. Do NOT overwrite files unprompted. Present a surgical Adoption Plan"
+    echo "     first via Adaptive Checkpoint ([,,p] Proceed | [,,a] Auto)."
+    echo "----------------------------------------------------------------------"
+    ;;
+  update-upgrade)
+    echo "  Jarn v2 Upgraded (${OLD_VERSION:-${PRIOR_AGENTS_VER:-v1.x}} -> ${VERSION} | mode=${SAFETY_MODE})"
+    echo "======================================================================"
+    echo "  Refreshed:        .agents/ (legacy v1 rules/hooks purged)"
+    echo "  Shadow templates: .agents/.jarn-templates/"
+    echo "  AGENTS.md stamp:  ${CURRENT_AGENTS_VER:-v1.x/unstamped} (target: ${VERSION})"
+    if [ -s "${CREATED_RECORD}" ]; then
+      echo "  Seeded new blueprint files:"
+      while IFS= read -r item; do echo "    + ${item}"; done < "${CREATED_RECORD}"
+    fi
+    [ "${CREATE_SHIMS}" = "true" ] && seed_shims "${TARGET_ABS_DIR}"
+    echo ""
+    printf '%s\n' \
+      "----------------------------------------------------------------------" \
+      "  [AI DIRECTIVE — FRAMEWORK UPGRADE (Execute or paste to AI agent)]" \
+      "----------------------------------------------------------------------" \
+      "  1. Load '.agents/skills/jarn-framework-update/SKILL.md' and read" \
+      "     '.agents/skills/jarn-framework-update/assets/MIGRATIONS.md' from" \
+      "     '${CURRENT_AGENTS_VER:-v1.x}' to '${VERSION}'." \
+      "  2. Diff '.agents/.jarn-templates/' against 'AGENTS.md', 'docs/specs/*'," \
+      "     and active 'docs/adr/*' (replace legacy backslash shortcuts with" \
+      "     1-to-1 ,, hotkeys, ensure Ownership Matrix & Do-Not-Undo Invariants," \
+      "     stamp Jarn ${VERSION}, keep AGENTS.md <= 2,500 chars) while" \
+      "     preserving project commands." \
+      "  3. Present a concise Migration Plan first via Adaptive Checkpoint" \
+      "     ([,,p] Proceed | [,,a] Auto), then verify with jarn-verify.sh." \
+      "----------------------------------------------------------------------"
+    ;;
+  update-same)
+    echo "  Jarn v2 Re-synchronized (${VERSION} | mode=${SAFETY_MODE})"
+    echo "======================================================================"
+    echo "  .agents/ and AGENTS.md (${CURRENT_AGENTS_VER}) are up to date."
+    if [ -s "${CREATED_RECORD}" ]; then
+      echo "  Recovered missing blueprint files:"
+      while IFS= read -r item; do echo "    + ${item}"; done < "${CREATED_RECORD}"
+    fi
+    [ "${CREATE_SHIMS}" = "true" ] && seed_shims "${TARGET_ABS_DIR}"
+    echo "======================================================================"
+    ;;
+esac
