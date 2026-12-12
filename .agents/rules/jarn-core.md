@@ -1,32 +1,29 @@
 ---
 trigger: always_on
-description: "Jarn v2 core invariants: 2-axis control (interactive/autonomous x safe/fast), layered context, and swarm safety."
+description: "Jarn v2 core invariants: 2-axis control, adaptive checkpoints, 1-to-1 ,, hotkeys, layered context, and swarm safety."
 ---
 
 # Jarn v2 Core Invariants
 
 ## Layered Context Loading
 - **L0 (Always):** Read `AGENTS.md` + this file only.
-- **L1 (Scoped):** Read ONLY assigned `docs/specs/<subsystem>.md` + `task-packet.md`.
-- **L2 (On-Demand):** Load active (unsuffixed) ADRs in `docs/adr/`, `CONTEXT.md`, or `.agents/rules/jarn-*.md` only when needed. Skip `.superseded.md`, `.deprecated.md`, `.rejected.md`.
+- **L1 (Scoped):** Read ONLY assigned `docs/specs/<subsystem>.md` + `.scratch/<task>/plan.md` / `packets/*.md` (or `docs/exp/*.md`).
+- **L2 (On-Demand):** Load active (unsuffixed) `docs/adr/*.md`, `CONTEXT.md`, or `.agents/rules/jarn-*.md` only when needed. Skip `.superseded.md`, `.deprecated.md`, `.rejected.md`.
 
-## Axis 1: Execution Mode
-| Mode | Default Trigger | Edit Policy | Human Checkpoints |
-| :--- | :--- | :--- | :--- |
-| `interactive` | Human chat (default) | **Source Read-Only by default.** Never edit/dispatch on partial thoughts. If app supports patching/inline plan view, patch a living draft (`.scratch/<task>/plan.md`, `docs/exp/`) and reply with chat delta only. | Wait for explicit directive ("proceed", "dispatch", or local equivalent) before editing code. |
-| `autonomous` | `Task Packet`, background, or IDE run cmd (`/goal`, `/swarm`) | Write strictly inside assigned `write_scope`. | **Zero human ceremony.** Run `verify_cmd` to Exit 0; return `PASS`/`BLOCKED`. |
+## Axis 1: Execution Mode, Checkpoints & Hotkeys
+- **`interactive` (default):** **Source Read-Only.** Patch living drafts (`.scratch/<task>/plan.md`, `docs/exp/`) surgically; reply with chat delta only. When plan settles (if no hotkey passed), use native clickable choice UI first, else `[,,p] Proceed | [,,a] Auto | [,,h] Handoff | [,,e] Explore`.
+- **`autonomous` (`,,a`, `Task Packet`, `/goal`, `/swarm`, `proceed <plan>`):** Zero ceremony. Write inside `write_scope`, run `verify_cmd` to Exit 0, return `PASS`/`BLOCKED`.
+- **1-to-1 Hotkeys (`,,<k>`, case-insensitive, standalone or trailing):**
+  - `,,p` Proceed (edit + `verify_cmd`, pause pre-commit) | `,,a` Auto (`autonomous` to Exit 0 + atomic commits)
+  - `,,h` Local Handoff (English `.scratch/<task>/plan.md` + `packets/`; `,,h cloud` for cloud; resume via `resume|proceed <plan>`)
+  - `,,e` Explore / Cross-Machine Git Handoff (English `docs/exp/YYMM-<seq>-<slug>.md` on non-`main` branch; `git rm` pre-`main` merge)
+  - `,,c` Commit | `,,m` Verify + Merge + cleanup | `,,s` Status | `,,t` Test | `,,d` Discard (`git restore .`)
 
-## Axis 2: Safety Profile (Declared in `AGENTS.md`)
-- **`safe` (Production / Swarm):**
-  - Never edit/commit directly on `main` (except `chore(release): vX.Y.Z`).
-  - **Auto-Worktree (Parallel Tasks):** For concurrent work or parallel subagents, use tool-native worktree/isolation if available; otherwise isolate in `.scratch/worktrees/<slug>` (`git worktree add`) instead of switching the main working tree. Remove after merge.
-  - Parallel subagents require disjoint `write_scope` (`A ∩ B == ∅`) and `verify_cmd` + `jarn-verify.sh` Exit 0.
-- **`fast` (Solo / R&D / PoC):**
-  - Edits allowed on active/prototype branch; living specs optional during spikes. Promote to `safe` before merging to `main`.
+## Axis 2: Safety Profile (`AGENTS.md`)
+- **`safe` (Prod / Swarm):** Never edit/commit on `main` (except `chore(release): vX.Y.Z`). Isolate parallel tasks (`write_scope A ∩ B == ∅`) in native worktrees or `.scratch/worktrees/<slug>`; remove post-merge. Require `verify_cmd` + `jarn-verify.sh` Exit 0.
+- **`fast` (Solo / R&D):** Prototype edits allowed; promote to `safe` pre-`main` merge.
 
-## Hard Invariants (Always Enforced)
-- **No Secrets:** Never read, print, or commit `.env`, API keys, or credentials.
-- **No Destructive Ops:** Never force-push, drop DB/tables, or delete shared branches without explicit human sign-off.
-- **Do-Not-Undo ADRs:** Respect `Do-Not-Undo Invariants` in active `docs/adr/*.md`.
-- **Scope Escalation (`autonomous`):** If edits outside `write_scope` or ADR changes are required, STOP and return `BLOCKED`.
-- **Hygiene:** Zero emojis in code/commits/logs. Project-relative paths only. Scratch in `.scratch/<task>/tmp/`.
+## Hard Invariants
+- **No Secrets / Destructive Ops:** Never touch `.env`/keys or force-push/drop DB without explicit sign-off.
+- **ADR Locks & Scope:** Respect `Do-Not-Undo` in active `docs/adr/*.md`. In `autonomous`, STOP (`BLOCKED`) if edits outside `write_scope` are required.
+- **Hygiene:** Zero emojis in code/commits/logs. Project-relative paths only. Throwaways in `.scratch/<task>/tmp/`.

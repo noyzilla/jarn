@@ -1,35 +1,26 @@
 ---
-title: Adopt docs/adr Taxonomy for Architectural Decision Records
-status: accepted
-tags: [architecture, adr, taxonomy, documentation, naming]
-synapses: ["ARCHITECTURE.md", "AGENTS.md", ".agents/rules/jarn-architecture.md", ".agents/rules/jarn-naming.md"]
+id: "adr-0008"
+title: "Adopt docs/adr Taxonomy for Architectural Decision Records"
+status: active
+tags: [adr, taxonomy, documentation, naming]
+synapses: ["ARCHITECTURE.md", "docs/README.md", ".agents/rules/jarn-conventions.md", ".agents/skills/jarn-decisions/SKILL.md"]
 ---
 
-# ADR 0008: Adopt docs/adr Taxonomy for Architectural Decision Records
+# adr-0008: Adopt docs/adr Taxonomy for Architectural Decision Records
 
 - **Date**: 2026-10-02
-- **Status**: Accepted
+- **Status**: Active
 
-## Context & Problem Statement
-Previously, Jarn organized architectural decision records under `docs/decisions/` to maintain explicit, fully written English names without acronyms.
-
-However, across the global software engineering community and agent ecosystem, **ADR (Architectural Decision Record)** is the ubiquitous, industry-standard acronym. The convention `docs/adr/` offers distinct practical advantages:
-1. **Industry Ubiquity**: Developers and AI agents immediately recognize `docs/adr/` without requiring explanation or onboarding overhead.
-2. **Path Ergonomics**: Shorter directory paths improve readability in CLI logs, agent prompt footprints, and IDE trees.
-3. **Ecosystem & Tooling Interoperability**: Compatible with standard ADR CLI tools, indexers, and community skills (such as `mattpocock/skills`).
+## Context
+Jarn originally stored decision records under `docs/decisions/`. However, `docs/adr/` is the ubiquitous convention across software engineering teams, AI coding agents, and ADR CLI tooling, offering shorter paths in token budgets and zero onboarding friction.
 
 ## Decision
-We adopt **`docs/adr/`** as the canonical taxonomy directory for Architectural Decision Records in Jarn, superseding `docs/decisions/`:
+Use **`docs/adr/`** (and `templates/docs/adr/`) as the canonical directory for Lightweight Architectural Decision Records (`XXXX-<slug>.md`), paired with zero-token filename status postfixes (`.superseded.md`, `.deprecated.md`, `.rejected.md`) so AI agents skip inactive records by directory listing alone without reading file contents.
 
-- Move `docs/decisions/` to `docs/adr/`.
-- Move template directory `templates/docs/decisions/` to `templates/docs/adr/`.
-- Retain the Zero-Token AI Filtering lifecycle invariant (`.superseded.md`, `.deprecated.md`).
-- Update all rules, skills (`jarn-decisions`), documentation indexes, and synaptic links across the project.
+## Do-Not-Undo Invariants
+- **Never rename `docs/adr/` back to `docs/decisions/` or split ADRs across multiple directories:** Skills (`jarn-decisions`, `jarn-review`) and `synapses` links rely on `docs/adr/XXXX-<slug>.md`.
+- **Never store inactive ADRs without a status postfix (`.superseded.md`, `.deprecated.md`, `.rejected.md`):** Unmarked obsolete ADRs pollute L2 context and mislead stateless subagents.
 
-## Consequences
-- **Positive Consequences**:
-  - Aligns Jarn documentation taxonomy with ubiquitous industry standards.
-  - Shorter, cleaner file paths across the repository.
-  - Enhanced compatibility with third-party agent skills and ADR tooling.
-- **Negative Consequences / Trade-offs**:
-  - Requires updating documentation links and synaptic references from `docs/decisions/` to `docs/adr/`.
+## Trade-offs & Rejected Alternatives
+- **Gains / Costs**: Immediate recognition by developers and AI models, shorter relative paths, and zero-token status filtering; required one-time path migration from `docs/decisions/`.
+- **Rejected**: `docs/decisions/` — longer paths and non-standard naming for third-party ADR tools and community skills.

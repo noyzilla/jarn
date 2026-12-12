@@ -1,22 +1,12 @@
-# How-to Guides & Operations Wiki
+# How-to Guides & Operational Presets (Jarn v2)
 
-Comprehensive operational manuals, procedural how-to guides, and runbooks across development, operations, and maintenance.
+Actionable runbooks, stack presets, and multi-agent execution procedures for Jarn v2.
 
 ## Navigation & Guidelines
-- Each guide is a focused, actionable procedure detailing exact prerequisites, commands, expected verification outputs, and rollback steps.
-- For isolated topics (1–2 guides), place files directly in this directory as `<slug>.md`.
-- When a topic expands (>= 3 guides), create a sub-directory `docs/howto/<subtopic>/` containing its own `README.md` as a sub-topic table of contents.
+- Keep each guide focused on prerequisites, exact commands, expected verification outputs (Exit Code 0), and rollback steps.
+- Place standalone guides directly in `docs/howto/<slug>.md`; group topics with 3 or more guides under `docs/howto/<subtopic>/README.md`.
 
 ## Table of Contents
 
-### Getting Started & Local Environment
-- [Local Development Setup](local-setup.md) — Toolchain installation, environment setup, and dependency management.
-
-### Database & Migrations
-- [Database Migration & Rollback](db-migration.md) — Running schema migrations, inspecting database state, and reverting failed changes.
-
-### Deployment & Environments
-- [Deployment Playbook](deployment.md) — Staging and production deployment procedures, smoke tests, and rollback routines.
-
-### Diagnostics & Incidents
-- [Incident Response & Troubleshooting](incident-response.md) — Triage workflows, log collection, and diagnostic procedures.
+### Stack & Verification Presets
+- [Language & Stack Verification Presets](language-presets.md) — Copy-ready `setup`, `test`, `lint`, and `build` commands for Go, Node.js/TypeScript, Python, Rust, and Java/Kotlin in `AGENTS.md`.

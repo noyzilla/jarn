@@ -27,7 +27,7 @@ done
 
 # Auto-detect mode from AGENTS.md if not provided
 if [ -z "$MODE" ] && [ -f "AGENTS.md" ]; then
-  if grep -Eq 'Safety Profile\*\*: *`fast`' AGENTS.md 2>/dev/null; then
+  if grep -Eq '(Safety )?Profile\*\*: *`fast`' AGENTS.md 2>/dev/null; then
     MODE="fast"
   else
     MODE="safe"

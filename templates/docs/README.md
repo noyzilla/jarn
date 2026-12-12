@@ -16,8 +16,8 @@ Keep documentation lean, current, and scoped for both humans and AI agents. Only
 - **`docs/howto/` (HOW — Runbooks & Presets)**:
   - Actionable operational procedures, setup guides, and stack presets (`<slug>.md`).
 
-- **`docs/exp/` (SPIKES — Optional Explorations)**:
-  - Temporary discovery notes (`YYMM-<seq>-<slug>.md`) during R&D/consultation before crystallizing into `docs/specs/` or `docs/adr/`.
+- **`docs/exp/` (SPIKES & GIT HANDOFFS — Explorations & Cross-Machine Context)**:
+  - Git-tracked Machine-Dense English notes (`YYMM-<seq>-<slug>.md`) for mid-consultation parking (`,,e`) or zero-`rsync` cross-machine / Cloud VM handoffs on non-`main` branches; crystallize into `docs/specs/` or `docs/adr/` and `git rm` before merging to `main`.
 
 ## Identifier & Zero-Token Status Dictionary
 
@@ -27,7 +27,7 @@ Keep documentation lean, current, and scoped for both humans and AI agents. Only
 | **ADRs** | `docs/adr/XXXX-<slug>.md` | `.superseded.md`, `.deprecated.md`, `.rejected.md` |
 | **How-to Guides** | `docs/howto/<slug>.md` | None |
 | **Explorations** | `docs/exp/YYMM-<seq>-<slug>.md` | Delete or archive once resolved |
-| **Swarm Task Packets** | `.scratch/<task>/packets/XXXX-<slug>.md` | `.done.md`, `.blocked.md`, `.dropped.md` |
+| **Swarm Task Packets** | `.scratch/<task>/packets/XXXX-<slug>.md` | `.done.md`, `.blocked.md`, `.deferred.md`, `.dropped.md` |
 
 ## Anti-Drift Rules
 - **Targeted Loading:** Subagents read ONLY their assigned `docs/specs/<subsystem>.md` and active (unsuffixed) ADRs referenced in `synapses`.

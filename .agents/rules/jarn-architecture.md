@@ -24,5 +24,6 @@ Every subsystem spec MUST define:
 - `docs/specs/<subsystem>.md` = current system truth + ownership matrix.
 - `docs/adr/XXXX-<slug>.md` = macro decisions + `Do-Not-Undo Invariants`.
 - `docs/howto/<slug>.md` = operational runbooks and stack presets.
-- `docs/exp/YYMM-<seq>-<slug>.md` = optional spikes/exploration before crystallization.
+- `docs/exp/YYMM-<seq>-<slug>.md` = git-tracked unfinished explorations (`,,e`) and cross-machine Git handoffs; crystallize into `docs/specs/` or `docs/adr/` and `git rm` before merging to `main`.
+- `.scratch/<task>/` = git-ignored local task plans, `Task Packet` waves (`,,h`), and throwaway `tmp/` artifacts.
 - Two-Pass Migration: When replacing a shared interface, add new + migrate callers first; delete legacy in a follow-up commit.

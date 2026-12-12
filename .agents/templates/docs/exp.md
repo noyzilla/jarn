@@ -1,46 +1,34 @@
 ---
-id: "exp-YYMM-1"
-title: "[Exploration / Discovery Title]"
+id: "exp-YYMM-01"
+title: "[Exploration or Cross-Machine Handoff Title]"
 status: active
-tags: [exploration, discovery, "domain-tag"]
+intent: consult_park # consult_park | cross_machine_execute
+branch: "exp/[slug]"
+write_scope:
+  - "src/[subsystem]/**"
+verify_cmd: "<targeted verify command or n/a>"
 crystallization:
-  target: undecided # spec | adr | runbook | rejected | undecided
-  # resolved_to: "docs/specs/subsystem.md" (Uncomment and point to final file when crystallizing)
+  target: undecided # spec | adr | howto | code_only | dropped | undecided
+  # resolved_to: "docs/specs/<subsystem>.md"
 synapses: []
 ---
 
-# exp-YYMM-1: [Exploration / Discovery Title]
+# exp-YYMM-01: [Exploration or Cross-Machine Handoff Title]
+
+<!-- Author in Machine-Dense English. Git-tracked for mid-consult parking (,,e) and zero-rsync cross-machine / Cloud VM handoffs. Delete via `git rm` once crystallized before merging to `main`. -->
 
 ## Problem & Context
-Describe the architectural question, technical unknown, or problem triggering this exploration.
+[Architectural question, constraint, or cross-machine objective.]
 
-## Motivation & Objectives
-Why explore this? What capabilities or clarity will the system gain once this question is resolved?
+## Evaluated Options & Decision State
+- `[*]` **Chosen**: [Option Name] — [Approach & locked constraints]
+- `[!]` **Rejected (Do Not Re-Propose)**: [Option Name] — [1-line rationale]
+- `[ ]` **Open Candidate**: [Option Name] — [Pending trade-off check]
 
-## Hypotheses & Evaluated Options
-Core concepts or alternatives evaluated on the table (update status as options are filtered):
-- `[ ]` **Option 1**: [Option Name / Concept] - Proposed approach.
-- `[!]` **Option 2**: [Option Name] - Evaluated and rejected (state trade-off reason).
-- `[*]` **Option 3**: [Option Name] - Chosen candidate for crystallization into formal Spec or ADR.
-
-## Discussion & Trade-offs
-Debate logs and evolving architectural reasoning (persistent memory):
-*(Note: Always use Timestamps as subheadings so AI and developers see progression over time)*
+## Findings & Session Log
 
 ### YYYY-MM-DD
-- Explored feasibility of...
-- Identified technical constraint regarding...
+- [Empirical finding, settled constraint, or watchpoint]
 
-### YYYY-MM-DD
-- Evaluated performance trade-offs...
-- Decided to proceed with Option X because...
-
-## Open Questions
-Unanswered questions or empirical verifications needed before a decision can be made:
-- [ ] ...
-- [ ] ...
-
-## Next Steps
-Actionable next steps to crystallize this exploration into a formal Spec, ADR, or Runbook:
-- [ ] ...
-- [ ] ...
+## Open Questions & Next Action
+- [ ] [Unresolved question to resume in consultation, OR concrete execution step within `write_scope` + `verify_cmd`]

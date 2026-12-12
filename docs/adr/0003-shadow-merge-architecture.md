@@ -1,42 +1,33 @@
 ---
-title: Shadow Merge Architecture
+id: "adr-0003"
+title: "Zero-Conflict Seeding and Shadow Merge Architecture"
 status: active
-tags: [architecture, deployment, ai-agent, zero-conflict]
-synapses: []
+tags: [adr, installer, deployment, zero-conflict, v2]
+synapses: ["install.sh", "docs/specs/installer-asset-distribution.md", ".agents/skills/jarn-framework-update/SKILL.md", "docs/adr/0012-swarm-native-v2-architecture.md"]
 ---
 
-# ADR 0003: Zero-Conflict Seeding and Shadow Merge Architecture
+# adr-0003: Zero-Conflict Seeding and Shadow Merge Architecture
 
 - **Date**: 2026-09-19
-- **Status**: Accepted
+- **Status**: Active
 
-## Context & Problem Statement
-Adopting a framework like Jarn into an existing project (Brownfield adoption) presents a significant risk of overwriting or destroying active user configurations, documentation (e.g., `README.md`), and custom scripts. 
-
-Previously, the framework relied on separate scripts (`init.sh` for new projects, and a local `.agents/scripts/jarn-framework-update.sh` for updates). When updating templates in an active project, older iterations relied on generating `.pending-merge` files in the project root to prevent direct overwrites. This led to repository clutter, user confusion over dangling files, and a fragmented installation experience.
+## Context
+Adopting or updating Jarn in an existing (brownfield) repository risks overwriting customized root documentation (`AGENTS.md`, `README.md`, `ARCHITECTURE.md`) and project commands. Legacy approaches using separate `init.sh` / updater scripts and `.pending-merge` files in the repository root caused file clutter, dangling merge artifacts, and fragmented bootstrap flows.
 
 ## Decision
-We implement a **Unified Installer with Zero-Conflict Seeding and AI-Driven Shadow Merge**:
+Implement a **Unified POSIX `sh` Installer (`install.sh`) with Zero-Conflict Seeding and AI-Driven Shadow Merge**:
+- **Unified Entrypoint**: `install.sh` handles greenfield seeding, brownfield adoption, local `.agents/` updates (`--local`), and native tool-home skill sync (`--global`, added in `adr-0012`).
+- **Zero-Conflict Seeding**: Root templates (`AGENTS.md`, `README.md`, `docs/`, etc.) are seeded ONLY when absent; existing project files are never overwritten by `install.sh`.
+- **Hidden Reference Baselines**: In `--local` mode, `install.sh` stages clean upstream templates into git-ignored `.agents/.jarn-templates/` (and in `--global` mode bundles core reference templates into `jarn-framework-update/assets/templates/`).
+- **AI-Driven Semantic Migration**: Structural doc upgrades are applied surgically by the `jarn-framework-update` skill comparing project docs against reference templates and `MIGRATIONS.md`, preserving project-specific commands and subsystem registries.
 
-- **Unified Installer (`install.sh`)**: A single script handles both Greenfield initialization and Brownfield adoption/updates.
-- **Zero-Conflict Seeding**: 
-  - If a core template (e.g., `AGENTS.md`) does not exist in the root, it is seeded natively.
-  - If it already exists, the script strictly bypasses the root file to prevent destruction.
-- **Shadow Templates**: Instead of polluting the root directory with `.pending-merge` files, the installer silently downloads the complete Jarn template payload into a hidden directory (`.agents/.jarn-templates/`).
-- **Git Invisibility**: The installer automatically generates `.agents/.gitignore` to ignore the `.jarn-templates/` directory, keeping the Git tree clean for the developer while remaining accessible to AI agents.
-- **AI-Driven Shadow Merge**: The responsibility of resolving differences is shifted from dumb bash scripts to the AI coding agent (via the `jarn-framework-update` skill), which performs a semantic diff between the Shadow Templates and the active project files.
+## Do-Not-Undo Invariants
+- **Never overwrite pre-existing root project files (`AGENTS.md`, `README.md`, `docs/*`) inside `install.sh`:** Destructive overwrites wipe out project-specific verification commands and subsystem ownership tables.
+- **Never reintroduce `.pending-merge` files into the project root:** Reference baselines belong strictly in git-ignored `.agents/.jarn-templates/` or skill `assets/`.
+- **Never add Python, Node.js, or compiled binary requirements to `install.sh`:** Bootstrap must remain pure POSIX `sh` (`curl`/`tar`/`gh`).
 
-## Consequences
-- **Positive Consequences**: 
-  - Eradicates `.pending-merge` file clutter entirely.
-  - Guarantees 100% safety for user data during adoption and updates (Zero-Conflict).
-  - Centralizes the installation logic into a single, highly maintainable remote script.
-  - Leverages the semantic reasoning capabilities of AI agents to merge rules without destroying active user commands.
-- **Negative Consequences**: 
-  - AI agents must be explicitly instructed to read the hidden `.jarn-templates/` directory to perform updates, placing reliance on the agent's ability to follow the `jarn-framework-update` skill correctly.
-  - Slightly increases disk footprint by keeping a persistent, hidden copy of the template baseline in `.agents/`.
-
-## Alternatives Evaluated & Trade-offs
-- **[Overwriting Files Directly]**: Rejected due to catastrophic data loss in brownfield projects.
-- **[.pending-merge Files in Root]**: The previous architecture. Rejected because it cluttered the root directory, frustrated developers, and forced users to manually clean up dangling files if the AI failed to merge them.
-- **[Dedicated CLI Tool]**: Rejected because it violates the "Zero Python/Node dependency" rule for the bootstrap phase. The POSIX basic shell script (`install.sh`) ensures universal compatibility out-of-the-box.
+## Trade-offs & Rejected Alternatives
+- **Gains / Costs**: 100% safety for existing user files, zero root clutter, and semantic AI-assisted migrations; keeps a small git-ignored template copy on disk and relies on `jarn-framework-update` for major doc schema migrations.
+- **Rejected**: `Direct File Overwrites` — causes data loss in brownfield projects.
+- **Rejected**: `Root .pending-merge Files` — pollutes `git status` and leaves dangling files when left unresolved.
+- **Rejected**: `Compiled / Python / Node CLI Installer` — breaks zero-dependency bootstrap on minimal hosts and ephemeral cloud VMs.

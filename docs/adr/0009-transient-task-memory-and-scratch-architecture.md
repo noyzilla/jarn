@@ -1,46 +1,37 @@
 ---
-title: Transient Task Memory and .scratch Directory Architecture
-status: accepted
-tags: [architecture, workflow, ai-agent, scratch, tasks, issues, naming]
-synapses: ["ARCHITECTURE.md", "AGENTS.md", ".agents/rules/jarn-lifecycle.md", ".agents/rules/jarn-governance.md", ".agents/rules/jarn-naming.md", "docs/specs/agent-file-standards.md"]
+id: "adr-0009"
+title: "Transient Task Memory and .scratch Directory Architecture"
+status: active
+tags: [adr, scratch, packets, handoff, worktrees, v2]
+synapses: ["ARCHITECTURE.md", "AGENTS.md", "docs/specs/transient-task-memory.md", ".agents/rules/jarn-conventions.md", "docs/adr/0012-swarm-native-v2-architecture.md"]
 ---
 
-# ADR 0009: Transient Task Memory and .scratch Directory Architecture
+# adr-0009: Transient Task Memory and .scratch Directory Architecture
 
 - **Date**: 2026-10-02
-- **Status**: Accepted
+- **Status**: Active
 
-## Context & Problem Statement
-In autonomous AI pair-programming and complex software engineering, three operational frictions frequently emerge:
-
-- **Monolithic Task Pollution**: Consolidating all tasks and sub-tasks into a single root `TASK.md` creates token-heavy markdown files, lacks granular acceptance criteria, and forces awkward pre-merge cleanup ceremonies.
-- **Root Directory Clutter**: AI coding agents habitually create temporary scratch files, mock JSON payloads, reproduction scripts, and debug logs directly in the project root, creating noise in `git status` and risking accidental commits.
-- **Derailment on Mid-flight Discoveries**: When unexpected bugs or new sub-requirements emerge during development, agents frequently lose focus on the active task, descending into recursive fixes without clear bounds.
+## Context
+Tracking active in-flight sub-tasks inside a single git-tracked root `TASK.md` or dropping temporary scripts, mock payloads, and cross-agent handoff notes in the repository root causes token bloat, git diff noise, pre-merge cleanup overhead, and mid-flight agent derailment.
 
 ## Decision
-We establish the **Transient Task Memory Architecture** using a Git-ignored `.scratch/<task-slug>/` directory scoped 1:1 per branch/task:
+Establish a git-ignored **Transient Task Memory Architecture** under `.scratch/`:
+- **Workspace Layout**:
+  - `.scratch/tmp/`: Task-agnostic throwaway scripts, release note drafts, and logs.
+  - `.scratch/worktrees/<slug>/`: Sandbox-safe isolated git worktrees for parallel tasks and Swarm waves (`safe` mode).
+  - `.scratch/<task-slug>/plan.md`: Branch mission objective, `Decision Context` (`Settled`, `Rejected`, `Watchpoints`), `target_runner`, and parallel wave manifest.
+  - `.scratch/<task-slug>/packets/XXXX-<slug>.md`: Self-contained `Task Packet` units with explicit `write_scope` and `verify_cmd`.
+  - `.scratch/<task-slug>/tmp/`: Branch-specific throwaway scripts, mock payloads, and trace logs.
+- **Machine-Dense English Handoffs (`,,h` vs `,,e`)**: Regardless of interactive chat language, `.scratch/<task-slug>/plan.md` and `packets/*.md` (`,,h` local handoffs) are authored strictly in Machine-Dense English (`en`) to minimize subword token usage and eliminate code-symbol drift across tools; cross-machine / Cloud VM handoffs pair with git-tracked `docs/exp/YYMM-<seq>-<slug>.md` (`,,e`, removed via `git rm` pre-`main` merge).
+- **Zero-Token Filename Lifecycle Postfixes**: `.md` (ready), `.done.md` (verified Exit `0`), `.blocked.md` (`blocked_by` declared; max block depth = 2, DAG only), `.deferred.md` (moved to root `TASK.md`), and `.dropped.md` (cancelled).
+- **Never Derail Workflow**: Mid-flight discoveries outside the active step are queued as new `packets/XXXX-<slug>.md` files rather than derailing current packet verification.
 
-- **Strict Task Workspace Layout**:
-  - `plan.md`: Mission objective, scope, and dependency manifest for the active branch.
-  - `issues/`: Discrete, vertical slice issue markdown files (`XXXX-<slug>.<postfix>.md`) with isolated context, acceptance criteria, and verification commands.
-  - `tmp/`: Dedicated sandbox for all temporary scripts (`.py`, `.sh`), mock payloads (`.json`, `.sql`), and diagnostic logs. Creating throwaway files in the project root is strictly prohibited.
-- **Zero-Token Filename Lifecycle Postfixes**:
-  - `[None]` (`.md`): Ready / Pending in queue.
-  - `.done.md`: Completed, self-verified (Exit Code 0), and committed.
-  - `.blocked.md`: Blocked by a prerequisite issue (explicitly declared via `blocked_by: [...]`).
-  - `.deferred.md`: Postponed to a subsequent branch/epic.
-  - `.dropped.md`: Cancelled or marked won't do (YAGNI).
-- **Safety Invariants & Anti-Deadlock**:
-  - **Anti-Cycle Invariant (DAG)**: Circular blocking relationships are strictly prohibited.
-  - **Max Block Depth = 2**: If an issue chain exceeds depth 2 (Blocker's Blocker blocked), it indicates architectural failure. The agent must halt (Stop & Ask Escalation) and reset to GATE 1.
-- **Never Derail Workflow**: Mid-flight discoveries are appended as new issue files in `issues/` rather than derailing the active work.
-- **Clean GATE 3 Knowledge Capture**: When all issues in `.scratch/<task-slug>/issues/` are `.done.md`, living specs in `docs/specs/` and `CHANGELOG.md` are updated, while `.scratch/` remains git-ignored with zero git cleanup ceremony.
+## Do-Not-Undo Invariants
+- **Never remove `.scratch/` from `.gitignore` or commit transient `.scratch/` files to Git:** Permanent contracts belong in `docs/specs/` and macro backlog items in root `TASK.md`.
+- **Never place temporary scripts, payloads, or logs in the project root or outside a `tmp/` subdirectory:** Enforces Zero Root Pollution and clean `git status`.
+- **Never author `.scratch/<task-slug>/` AI-to-AI handoff packets in non-English prose:** Preserves token efficiency and direct alignment with English codebase identifiers.
 
-## Consequences
-- **Positive Consequences**:
-  - Project root remains 100% pristine and free of temporary AI artifacts.
-  - Zero git diff pollution during task tracking and sub-task sequencing.
-  - Discrete issue files conserve AI context tokens and eliminate derailment.
-  - Deterministic status tracking enables local-first Kanban dashboards and multi-project mission control tools.
-- **Negative Consequences / Trade-offs**:
-  - Requires developers and AI agents to adhere strictly to `.scratch/<task-slug>/` layout rather than placing throwaway files arbitrarily.
+## Trade-offs & Rejected Alternatives
+- **Gains / Costs**: Pristine `git status`, zero cleanup commits before merge, deterministic local cross-agent handoffs (`,,h` between `Gemini App` and `agy`), and zero-token packet status scanning; cross-machine / Cloud VM handoffs use git-tracked `docs/exp/` (`,,e`, removed via `git rm` pre-`main` merge) or SSH/`rsync` (`,,h cloud`) without tracking `.scratch/` in Git.
+- **Rejected**: `Monolithic Git-Tracked Root TASK.md for Sub-Tasks` — causes diff churn, merge conflicts across waves, and pre-merge cleanup ceremonies.
+- **Rejected**: `Ad-Hoc Root Scratch Files` — pollutes working tree and risks committing throwaway scripts or mock credentials.
