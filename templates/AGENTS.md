@@ -1,6 +1,6 @@
 ---
 agents-dependencies:
-  jarn: "^2.1.2"
+  jarn: "^2.2.0"
 ---
 
 # AGENTS.md (Jarn v2 — Swarm-Native Entrypoint)
