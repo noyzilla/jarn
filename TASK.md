@@ -3,11 +3,10 @@
 Project-level roadmap only. Active branch/swarm work lives in `.scratch/<task>/plan.md` and `.scratch/<task>/packets/`.
 
 ## Current Mission
-- Ship **Jarn v2 (Swarm-Native Blueprint)** with 2-axis control (`interactive`/`autonomous` x `safe`/`fast`), machine-dense L0/L1/L2 context, automated verification gates, and native tool-home global skill sync.
+- Ship **Jarn v2 (Swarm-Native Blueprint)** with 2-axis control (`interactive`/`autonomous` x `safe`/`fast`), adaptive checkpoints & 1-to-1 `,,` hotkeys, zero-drift `,,h`/`,,e` handoffs, and safe v1->v2 project migration.
 
 ## Backlog
-- Add GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `sh .agents/scripts/jarn-verify.sh --check-sizes` and `shellcheck install.sh .agents/scripts/jarn-verify.sh` on push/PR.
 - Add minimal runnable example repo/fixture demonstrating 2 parallel subagent `Task Packet` waves with disjoint `write_scope`.
 
 ## Completed Milestones
-- None currently (Cleared after v2.0.0 release).
+- Added GitHub Actions CI workflow (`.github/workflows/ci.yml`) running `sh .agents/scripts/jarn-verify.sh --check-sizes` and `shellcheck` on push/PR, and hardened `release.yml` packaging.
