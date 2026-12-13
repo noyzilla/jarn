@@ -7,7 +7,6 @@ agents-dependencies:
 
 - **Preflight Guard (`interactive`):** Require `agents-dependencies` at compatible SemVer before working; if missing/outdated, STOP and ask user to install/upgrade (`autonomous` skips).
 - **Project**: `jarn` | **Profile**: `safe` (`safe`=prod/swarm | `fast`=R&D) | **Lang**: `en-th` | **Release**: `ci-release`
-- **Core Rules:** Follow global `jarn-core` invariants (3-phase `,,p`/`,,a`/`,,h`/`,,e`, `,,` hotkeys, `safe` branch/worktree isolation, `L0->L1->L2` loading).
 
 ## Subsystem Registry
 | Subsystem | Spec | `write_scope` | `verify_cmd` |
