@@ -29,6 +29,9 @@ profile: safe
 ### Wave 2 (Depends on Wave 1)
 - [ ] `packets/0003-<integration>.md` — `write_scope: src/api/**` (depends: `0001`, `0002`)
 
+## Discovered & Deferred Backlog
+- None (Orchestrator queues out-of-scope `DISCOVERED:` items reported by workers here without derailing active waves).
+
 ## Integration Verification
 ```sh
 # Cross-subsystem integration/contract command run by Orchestrator after merging waves
