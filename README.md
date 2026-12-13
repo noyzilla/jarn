@@ -13,26 +13,38 @@ Language-agnostic, tool-agnostic blueprint for **Orchestrator + Subagents / AI S
 - **Parallel-by-Contract (Disjoint Ownership):** Scoped specs in `docs/specs/<subsystem>.md` declare `write_scope`, `read_only`, `interface_contract`, and `verify_cmd`. Parallel subagents run safely whenever `write_scope(A) ∩ write_scope(B) == ∅`.
 - **Tool-Agnostic Automated Gates:** `jarn-verify` (POSIX `sh`) validates branch isolation, secret safety, `write_scope`, diff hygiene, and agent file size budgets without IDE lock-in.
 
-## Installation & Quick Prompts
+## Installation & Usage
 
 Jarn v2 installs **globally on your machine by default** (`~/.jarn/`, `~/.gemini/skills/`, `~/.gemini/config/rules/`, `~/.claude/skills/`, `~/.cursor/skills/`, and `~/.local/bin/jarn-verify`), keeping downstream repositories clean while guaranteeing every machine verifies `agents-dependencies` before working.
 
-### 1. Install & Migrate via AI (Recommended)
-Copy and paste any of these self-contained prompts directly into your AI chat (works even if the AI has no prior Jarn context):
+### 1. Gemini App One-Time Setup (`agents-preflight` Cloud Skill)
+Gemini App Tasks does not auto-read `AGENTS.md` or local disk skills on Turn 1. Install [`agents-preflight`](docs/howto/agents-preflight/SKILL.md) into your Google account **once** (never store Jarn rules itself in Cloud, so fresh machines never false-pass).
 
-- **Gemini App One-Time Setup (`agents-preflight` Cloud Skill):**
-  Gemini App Tasks does not auto-read `AGENTS.md` or local disk skills on Turn 1. Install the lightweight, Jarn-agnostic [`agents-preflight`](docs/howto/agents-preflight/SKILL.md) skill into your Google account **once** (never store Jarn rules itself in Cloud, so fresh machines never false-pass). Paste this into a **Gemini App** chat:
+- **Via AI (Recommended):** Paste into a **Gemini App** chat (no repo clone needed):
   ```text
   Fetch the file docs/howto/agents-preflight/SKILL.md from GitHub repo noyzilla/jarn (main branch) and set up "agents-preflight" in Gemini Skills (update if it already exists, and ensure it is enabled). Verify the saved skill content matches the source file.
   ```
-- **Initialize a Clean Project with Global Jarn:**
+- **Manual UI:** Open **Skills Manager** in Gemini App and upload `docs/howto/agents-preflight/SKILL.md`.
+
+### 2. Initialize a Clean Project (New Repo)
+Installs Global Jarn on your machine and scaffolds clean root docs (`AGENTS.md`, `ARCHITECTURE.md`, `docs/`, `TASK.md`, `CHANGELOG.md`) with zero `.agents/` Jarn boilerplate.
+
+- **Via AI (Recommended):**
   ```text
   Initialize this project with Global Jarn (zero Jarn boilerplate in .agents/).
   1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init . --mode safe
      This installs Jarn globally (~/.jarn/, ~/.gemini/skills/, ~/.local/bin/jarn-verify) and scaffolds clean root docs (AGENTS.md, ARCHITECTURE.md, docs/, TASK.md, CHANGELOG.md).
   2. Inspect the repository manifests (e.g. package.json, go.mod, pyproject.toml) and fill in AGENTS.md (Project, Core Verification Commands, and Subsystem Ownership Registry) and docs/README.md.
   ```
-- **Migrate Local Jarn (`.agents/`) to Global:**
+- **Manual CLI:**
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init ./my-project --mode safe
+  ```
+
+### 3. Migrate Local Jarn (`.agents/`) to Global
+Syncs Global Jarn on your machine first, removes only Jarn-managed files from `.agents/` (preserving custom project files), and updates `AGENTS.md` + docs.
+
+- **Via AI (Recommended):**
   ```text
   Migrate this repository from repo-local Jarn (.agents/) to Global Jarn (~/.jarn/ and ~/.gemini/skills/).
   1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
@@ -41,29 +53,33 @@ Copy and paste any of these self-contained prompts directly into your AI chat (w
   3. Update root AGENTS.md to declare agents-dependencies.jarn, the Preflight Guard, and global jarn-verify, while keeping existing project commands and Subsystem Registry intact.
   4. Fix any broken .agents/jarn-* path references in docs/ or README.md.
   ```
-- **Update Global Jarn & Align Project Docs:**
+- **Manual CLI:**
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
+  ```
+
+### 4. Update Global Jarn & Align Project Docs
+Updates the global machine bundle (`~/.jarn/`, native skills, rules, `jarn-verify`) and aligns project `AGENTS.md` + docs with the installed version.
+
+- **Via AI (Recommended):**
   ```text
   Update Global Jarn on this machine and align this repository with the installed version.
   1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
   2. Read ~/.jarn/skills/jarn-framework-update/SKILL.md and follow it to bump agents-dependencies.jarn in AGENTS.md and align docs/specs/ and root docs with the installed version.
   ```
+- **Manual CLI:**
+  ```sh
+  # Pass --no-rules to skip global rules
+  curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
+  ```
 
-### 2. Manual CLI Commands
-For direct terminal usage without AI prompts:
+### 5. Optional: Local Project Vendor (`-l` / `--local`)
+Vendors `.agents/` directly inside a repository (useful for shared team repos or ephemeral Cloud VMs):
 
-```sh
-# Install or update Jarn globally on this machine (pass --no-rules to skip global rules)
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
-
-# Initialize a brand-new clean project (root docs + agents-dependencies guard, zero .agents/ Jarn files)
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init ./my-project --mode safe
-
-# Migrate an existing local .agents/ project to Global (syncs machine bundle first, removes Jarn files only, preserves custom .agents/ files)
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
-
-# Optional: Vendor .agents/ locally inside a repository (shared team repos or ephemeral Cloud VMs)
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- -l
-```
+- **Manual CLI:**
+  ```sh
+  curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- -l
+  ```
 
 ## Architecture & Docs
 - [AGENTS.md](AGENTS.md) — Thin L0 entrypoint, `agents-dependencies` guard, `,,` hotkeys, and Subsystem Registry
