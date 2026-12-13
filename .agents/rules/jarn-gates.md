@@ -1,25 +1,22 @@
 ---
 trigger: on_demand
-description: "Role-agnostic AI team gates (Planner/Executor/Reviewer), automated verification, and handoff contracts."
+description: "4-role swarm model (Orchestrator/Boost/Worker/Reviewer), pre-completion gates, DISCOVERED reporting, and return contracts."
 ---
 
 # Jarn v2 Automated Verification Gates
 
-## Role-Agnostic Team Model (Human or AI)
-Any role below may be filled by a human engineer or an independent AI agent:
-- **Planner / Orchestrator:** Aligns scope (`interactive`), authors `docs/specs/` and `.scratch/<task>/plan.md` + `packets/XXXX-<slug>.md`.
-- **Executor / Worker:** Runs `autonomous` inside `write_scope`, executes `verify_cmd` to Exit 0, emits Executor Return Contract.
-- **Reviewer / Auditor:** Independent human or AI reviewer running `jarn-review` + `jarn-verify.sh`, emitting `APPROVE` or `REQUEST_CHANGES`. Only irreversible destructive ops (force-push, DB drop, secret access) require explicit human sign-off.
+## 4-Role Swarm Model & Chain-of-Command
+- **Planner / Orchestrator (Root Agent):** Aligns scope (`interactive`), authors `docs/specs/` and `.scratch/<task>/plan.md` + `packets/XXXX-<slug>.md`, and holds **sole authority** for Git writes (`commit`, `checkout`, `merge`) and transitioning packets to `.done.md`/`.blocked.md`.
+- **Boost / Scout Subagent:** Strictly Source Read-Only solver/researcher (throwaways isolated in `.scratch/<task>/tmp/<agent-id>/`), zero Git write commands, reports findings upward.
+- **Worker / Executor Subagent:** Runs `autonomous` inside assigned `write_scope`, runs `verify_cmd` to Exit 0, NEVER runs Git write commands or renames `.done.md`, and reports `Executor Return Contract` upward.
+- **Reviewer / Auditor:** Independent human or AI reviewer running `jarn-review` + `jarn-verify.sh`, emitting `APPROVE` or `REQUEST_CHANGES`. Irreversible destructive ops require explicit human sign-off.
 
 ## Pre-Completion Gate (Machine-Verifiable)
-1. **Branch & Mode Gate (`safe`):** Active branch != `main` (except `chore(release)`).
-2. **Scope Gate:** Every modified path in `git status --porcelain` matches declared `write_scope`.
-3. **Automated Test & Lint Gate:** Subsystem `verify_cmd` exits 0. Never run checks for untouched stacks.
-4. **Hygiene Gate:** `git diff --check` exits 0; zero `.env`/secret files staged; zero emojis in diffs.
-5. **Code-Spec Parity & ADR Lock:**
-   - Spec-altering -> update `docs/specs/<subsystem>.md` in same changeset.
-   - Spec-conforming bugfix -> spec unchanged; regression test added; `fix:` commit explains root cause.
-   - Zero violations of `Do-Not-Undo Invariants` in active `docs/adr/*.md`.
+- **Branch & Mode Gate (`safe`):** Active branch != `main` (except `chore(release)`).
+- **Scope & Dependency Gate:** Every touched path (including `git mv` origin/dest) matches `write_scope`; zero unrequested flags/shims or unapproved dependencies.
+- **Automated Test & Lint Gate:** Subsystem `verify_cmd` exits 0 (never run checks for untouched stacks).
+- **Hygiene Gate:** `git diff --check` exits 0; zero `.env`/private key/credential leaks; zero emojis; zero loose root or `.scratch/` files.
+- **Code-Spec Parity & ADR Lock:** Spec-altering updates `docs/specs/<subsystem>.md`; bugfixes leave spec unchanged + add regression test + explain root cause in `fix:` commit; zero `Do-Not-Undo Invariants` violations.
 
 ## Executor Return Contract (`autonomous`)
 ```text
@@ -28,6 +25,7 @@ BRANCH: <branch-or-worktree>
 FILES_CHANGED: <project-relative paths>
 VERIFICATION: <exact command> -> EXIT <code (0)>
 SPEC_PARITY: updated | unchanged (conforming) | n/a (fast)
+DISCOVERED: <none | out-of-scope defects or follow-ups for Orchestrator>
 BLOCKER: <none | exact reason>
 ```
 

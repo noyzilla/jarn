@@ -27,9 +27,10 @@ Upgrade Jarn to **v2 (Swarm-Native Blueprint)** with six core invariants:
 6. **Hybrid Distribution (Self-Contained Thin `AGENTS.md` + Native Tool-Home Skill Sync):** Keep L0 Hard Invariants self-contained in each repo's thin `AGENTS.md` (surviving sandboxes and CI), while `install.sh --global` syncs on-demand `jarn-*` skills directly into detected native tool homes (`~/.gemini/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`) to eliminate cross-directory permission prompts and repo `.agents/` clutter. `install.sh --local` remains supported for team/CI repos.
 
 ## Do-Not-Undo Invariants
-- **Never re-expand L0 above 5,000 chars total** (`AGENTS.md` + `jarn-core.md`). Adding verbose `always_on` rules pollutes every subagent context window.
+- **Never re-expand L0 above 5,000 chars total** (`AGENTS.md` + `jarn-core.md`). Adding verbose `always_on` rules pollutes every subagent context window; place detailed engineering, naming, and convention rules in `on_demand` L2 files (`<= 5,000` chars rules / `<= 5,500` chars skills).
+- **Never grant child/Boost subagents direct Git write authority (`commit`, `checkout`, `merge`) or `.done.md` rename authority.** Child agents report `Executor Return Contract` upward to the Top-Level Orchestrator to prevent `.git/index.lock` collisions and uncommitted candidate pollution.
 - **Never remove Read-Only by Default in `interactive` mode.** Users frequently send multi-message thoughts; premature edits destroy trust.
-- **Never inject Jarn rules into global `~/.gemini/GEMINI.md` or `~/.claude/CLAUDE.md`.** Global sync must target on-demand skill directories only so non-Jarn repos stay unaffected.
+- **Never inject Jarn rules into global `~/.gemini/GEMINI.md` or `~/.claude/CLAUDE.md`.** Global sync must target native skill directories (and opt-in `--rules` in `~/.gemini/config/rules/`) so non-Jarn repos stay unaffected.
 - **Never couple core verification scripts to IDE-specific tool names.** Keep `.agents/scripts/jarn-verify.sh` POSIX sh and git-native.
 
 ## Consequences
