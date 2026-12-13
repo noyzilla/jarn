@@ -6,7 +6,7 @@
 #     curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
 #     sh install.sh [-l|--local] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]
 #   Global Skill Sync (-g — syncs jarn-* skills into ~/.gemini, ~/.claude, ~/.cursor, like `npm install -g`):
-#     sh install.sh -g [--targets gemini,claude,cursor] [--init <target-dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]
+#     sh install.sh -g [--rules] [--targets gemini,claude,cursor] [--init <target-dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]
 
 set -eu
 
@@ -15,6 +15,7 @@ VERSION="${JARN_VERSION:-latest}"
 METHOD="${JARN_METHOD:-curl}"
 
 INSTALL_SCOPE="local"
+SYNC_GLOBAL_RULES=false
 SAFETY_MODE="safe"
 CREATE_SHIMS=false
 TARGETS=""
@@ -26,6 +27,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     -g|--global) INSTALL_SCOPE="global"; shift 1 ;;
     -l|--local) INSTALL_SCOPE="local"; shift 1 ;;
+    --rules) SYNC_GLOBAL_RULES=true; shift 1 ;;
     --shims) CREATE_SHIMS=true; shift 1 ;;
     --mode)
       SAFETY_MODE="${2:-safe}"
@@ -40,7 +42,7 @@ while [ $# -gt 0 ]; do
     --from-local) FROM_LOCAL="${2:-}"; shift 2 ;;
     gh|--gh) METHOD="gh"; shift 1 ;;
     -h|--help)
-      echo "Usage: install.sh [-l|--local|-g|--global] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
+      echo "Usage: install.sh [-l|--local|-g|--global] [--rules] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
       exit 0
       ;;
     -*) echo "Error: Unknown option '$1'" >&2; exit 2 ;;
@@ -214,17 +216,28 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
   fi
 
   SYNCED_DIRS=""
+  SYNCED_RULES=""
   OLD_IFS="$IFS"
   IFS=','
   for tool in ${TARGETS}; do
     IFS="$OLD_IFS"
     case "${tool}" in
       gemini)
+        sync_skills_to_dir "${HOME}/.gemini/config/skills"
+        SYNCED_DIRS="${SYNCED_DIRS} ~/.gemini/config/skills"
         sync_skills_to_dir "${HOME}/.gemini/skills"
         SYNCED_DIRS="${SYNCED_DIRS} ~/.gemini/skills"
         if [ -d "${HOME}/.gemini/antigravity" ]; then
           sync_skills_to_dir "${HOME}/.gemini/antigravity/skills"
           SYNCED_DIRS="${SYNCED_DIRS} ~/.gemini/antigravity/skills"
+        fi
+        if [ "${SYNC_GLOBAL_RULES}" = "true" ]; then
+          mkdir -p "${HOME}/.gemini/config/rules"
+          rm -f "${HOME}/.gemini/config/rules/jarn-"* 2>/dev/null || true
+          for rule_file in "${TMP_DIR}/.agents/rules/jarn-"*; do
+            [ -f "${rule_file}" ] && cp "${rule_file}" "${HOME}/.gemini/config/rules/"
+          done
+          SYNCED_RULES="${SYNCED_RULES} ~/.gemini/config/rules"
         fi
         ;;
       claude)
@@ -242,10 +255,20 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
   done
   IFS="$OLD_IFS"
 
+  VERIFY_BIN_INSTALLED=""
+  if [ -f "${TMP_DIR}/.agents/scripts/jarn-verify.sh" ]; then
+    mkdir -p "${HOME}/.local/bin"
+    cp "${TMP_DIR}/.agents/scripts/jarn-verify.sh" "${HOME}/.local/bin/jarn-verify"
+    chmod +x "${HOME}/.local/bin/jarn-verify"
+    VERIFY_BIN_INSTALLED="~/.local/bin/jarn-verify"
+  fi
+
   echo "======================================================================"
   echo "  Jarn v2 Global Skill Sync Complete (-g | ${VERSION})"
   echo "======================================================================"
   echo "  Synced native skill homes:${SYNCED_DIRS}"
+  [ -n "${SYNCED_RULES}" ] && echo "  Synced global rules:      ${SYNCED_RULES}"
+  [ -n "${VERIFY_BIN_INSTALLED}" ] && echo "  Installed verifier CLI:   ${VERIFY_BIN_INSTALLED}"
   echo "  Note: Global GEMINI.md / CLAUDE.md files were NOT modified."
 
   if [ -n "${INIT_DIR}" ]; then

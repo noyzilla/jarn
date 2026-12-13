@@ -32,7 +32,7 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
         run: |
-          sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
+          sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh .agents/scripts/build-gemini-skill.sh"
           mkdir -p dist .agents/skills/jarn-framework-update/assets/templates
           printf '%s\n' "${RELEASE_TAG}" > .agents/skills/jarn-framework-update/assets/VERSION
           cp templates/AGENTS.md .agents/skills/jarn-framework-update/assets/templates/AGENTS.md
@@ -49,7 +49,8 @@ jobs:
             --exclude='.agents/.jarn-templates' \
             --exclude='.agents/.jarn-version' \
             -czf dist/jarn.tar.gz .agents templates
-          (cd dist && sha256sum jarn.tar.gz > checksums.txt)
+          sh .agents/scripts/build-gemini-skill.sh dist/jarn-SKILL.md
+          (cd dist && sha256sum jarn.tar.gz jarn-SKILL.md > checksums.txt)
 
       - name: Upload Release Assets
         if: ${{ steps.release.outputs.release_created }}
@@ -58,5 +59,6 @@ jobs:
         run: |
           gh release upload "${{ steps.release.outputs.tag_name }}" \
             dist/jarn.tar.gz \
+            dist/jarn-SKILL.md \
             dist/checksums.txt \
             --clobber

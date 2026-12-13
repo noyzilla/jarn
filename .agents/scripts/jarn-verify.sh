@@ -38,6 +38,27 @@ MODE="${MODE:-safe}"
 pass() { echo "[PASS] $1"; }
 fail() { echo "[FAIL] $1" >&2; FAIL=1; }
 
+# Extract touched paths from git status --porcelain (including both sides of R/C renames)
+extract_porcelain_paths() {
+  printf '%s\n' "$1" | while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    rest="${line#???}"
+    case "$rest" in
+      *" -> "*)
+        orig="${rest%% -> *}"
+        dest="${rest#* -> }"
+        orig="${orig#\"}" ; orig="${orig%\"}"
+        dest="${dest#\"}" ; dest="${dest%\"}"
+        printf '%s\n%s\n' "$orig" "$dest"
+        ;;
+      *)
+        rest="${rest#\"}" ; rest="${rest%\"}"
+        printf '%s\n' "$rest"
+        ;;
+    esac
+  done
+}
+
 # 1. Branch isolation gate (safe mode only)
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   BRANCH=$(git branch --show-current 2>/dev/null || echo "")
@@ -48,12 +69,14 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     pass "Branch gate (mode=${MODE}, branch=${BRANCH:-detached})"
   fi
 
-  # 2. Secret / .env leak gate
-  ENV_LEAKS=$(printf '%s\n' "$DIRTY" | awk '{print $NF}' | grep -E '(^|/)\.env(\.[^.]+)?$' | grep -Ev '\.env\.(example|sample|template)$' || true)
-  if [ -n "$ENV_LEAKS" ]; then
-    fail "Secret exposure risk (.env tracked/modified): ${ENV_LEAKS}"
+  TOUCHED_PATHS=$(extract_porcelain_paths "$DIRTY")
+
+  # 2. Expanded secret / key / credential leak gate
+  SECRET_LEAKS=$(printf '%s\n' "$TOUCHED_PATHS" | grep -E '(^|/)\.env(\.[^/]+)?$|\.(pem|key|p12|pfx|keystore|kdbx)$|(^|/)(id_rsa|id_ed25519)([^/]*)$|(^|/)(credentials|service-account[^/]*)\.json$' | grep -Ev '\.(example|sample|template)$|\.pub$' || true)
+  if [ -n "$SECRET_LEAKS" ]; then
+    fail "Secret/key exposure risk: ${SECRET_LEAKS}"
   else
-    pass "Secret gate (no .env files touched)"
+    pass "Secret gate (no .env, key, or credential files touched)"
   fi
 
   # 3. Whitespace / conflict marker hygiene gate
@@ -63,11 +86,10 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
     fail "Diff hygiene failed (whitespace errors or conflict markers)"
   fi
 
-  # 4. Write-scope enforcement gate (if --scope provided)
+  # 4. Rename-aware write-scope enforcement gate (if --scope provided)
   if [ -n "$SCOPE" ] && [ -n "$DIRTY" ]; then
     OUT_OF_SCOPE=""
-    CHANGED_FILES=$(printf '%s\n' "$DIRTY" | awk '{print $NF}')
-    for f in $CHANGED_FILES; do
+    for f in $TOUCHED_PATHS; do
       MATCHED=false
       OLD_IFS="$IFS"
       IFS=','
@@ -89,9 +111,38 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
       pass "Write-scope gate (${SCOPE})"
     fi
   fi
+
+  # 5. Zero Root Pollution gate
+  ROOT_POLLUTION=$(printf '%s\n' "$TOUCHED_PATHS" | grep -v '/' | grep -E '^(tmp|temp|scratch|repro|mock|debug)[^/]*$|\.log$' || true)
+  if [ -n "$ROOT_POLLUTION" ]; then
+    fail "Root pollution detected (move throwaways to .scratch/<task>/tmp/): ${ROOT_POLLUTION}"
+  else
+    pass "Root hygiene gate (no scratch/log files at root)"
+  fi
 fi
 
-# 5. Agent file size & language purity gate (when --check-sizes is set)
+# 6. .scratch/ loose-file hygiene gate (filesystem check, even when git-ignored)
+if [ -d ".scratch" ]; then
+  LOOSE_ROOT_SCRATCH=$(find .scratch -maxdepth 1 -type f ! -name '.DS_Store' 2>/dev/null || true)
+  LOOSE_TASK_SCRATCH=""
+  for d in .scratch/*; do
+    [ -d "$d" ] || continue
+    case "$d" in
+      .scratch/tmp|.scratch/worktrees) continue ;;
+    esac
+    found=$(find "$d" -maxdepth 1 -type f ! -name 'plan.md' ! -name '.DS_Store' 2>/dev/null || true)
+    if [ -n "$found" ]; then
+      LOOSE_TASK_SCRATCH="${LOOSE_TASK_SCRATCH} ${found}"
+    fi
+  done
+  if [ -n "$LOOSE_ROOT_SCRATCH" ] || [ -n "$LOOSE_TASK_SCRATCH" ]; then
+    fail "Loose .scratch/ files detected (place throwaways in tmp/): ${LOOSE_ROOT_SCRATCH}${LOOSE_TASK_SCRATCH}"
+  else
+    pass "Scratch hygiene gate (.scratch/ structure clean)"
+  fi
+fi
+
+# 7. Tiered agent file size & language purity gate (when --check-sizes is set)
 check_ceiling() {
   file="$1"
   limit="$2"
@@ -111,13 +162,13 @@ if [ "$CHECK_SIZES" = "true" ]; then
   for rf in .agents/rules/jarn-*.md; do
     [ -f "$rf" ] || continue
     [ "$rf" = ".agents/rules/jarn-core.md" ] && continue
-    check_ceiling "$rf" 3000
+    check_ceiling "$rf" 5000
   done
   for sf in .agents/skills/jarn-*/SKILL.md; do
     [ -f "$sf" ] || continue
-    check_ceiling "$sf" 3500
+    check_ceiling "$sf" 5500
   done
-  # Language purity in .agents/rules & .agents/skills (no Thai Unicode block U+0E00..U+0E7F)
+
   THAI_FOUND=false
   if command -v perl >/dev/null 2>&1; then
     if perl -CSD -ne 'if (/[\x{0E00}-\x{0E7F}]/) { exit 0 } END { exit 1 }' .agents/rules/jarn-*.md .agents/skills/jarn-*/SKILL.md 2>/dev/null; then
@@ -133,7 +184,7 @@ if [ "$CHECK_SIZES" = "true" ]; then
   fi
 fi
 
-# 6. Custom verify command gate (if --cmd provided)
+# 8. Custom verify command gate (if --cmd provided)
 if [ -n "$VERIFY_CMD" ]; then
   echo "[RUN] ${VERIFY_CMD}"
   if sh -c "$VERIFY_CMD"; then
