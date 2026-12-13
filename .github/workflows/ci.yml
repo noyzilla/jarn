@@ -16,12 +16,13 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Run POSIX Syntax & Jarn Verification Gate
+      - name: Run POSIX Syntax, Cloud Skill Build & Jarn Verification Gate
         run: |
-          sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
+          sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh .agents/scripts/build-gemini-skill.sh"
+          sh .agents/scripts/build-gemini-skill.sh /tmp/jarn-SKILL.md
 
       - name: Run ShellCheck (POSIX sh)
         run: |
           if command -v shellcheck >/dev/null 2>&1; then
-            shellcheck -s sh -e SC2086 install.sh .agents/scripts/jarn-verify.sh
+            shellcheck -s sh -e SC2086 install.sh .agents/scripts/jarn-verify.sh .agents/scripts/build-gemini-skill.sh
           fi
