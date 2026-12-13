@@ -49,11 +49,14 @@ sh install.sh -l [--mode safe|fast] [--shims] [--gh] [--from-local <path>] [targ
 ```
 
 ## AI Quick Prompts
-Copy any of these short prompts into your AI chat inside a target project:
+Copy any of these prompts into your AI chat inside a target project (downloads directly from GitHub, no local `install.sh` needed):
 
-- **Migrate Local (`.agents/`) to Global:** `Run install.sh --clean . to migrate from local .agents/ to Global Jarn, then update AGENTS.md (agents-dependencies + jarn-verify), Subsystem Registry, and docs.`
-- **Initialize a Clean Project:** `Run install.sh --init . to initialize clean Global Jarn, then fill AGENTS.md commands and Subsystem Registry from the project manifests.`
-- **Update Jarn & Align Docs:** `Run install.sh to update Global Jarn, then run jarn-framework-update to align AGENTS.md, specs, and docs with the installed version.`
+- **Migrate Local (`.agents/`) to Global:**
+  `curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .` — run this, then update `AGENTS.md` (`agents-dependencies` + `jarn-verify`), Subsystem Registry, and docs.
+- **Initialize a Clean Project:**
+  `curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init .` — run this, then fill `AGENTS.md` commands and Subsystem Registry from the project manifests.
+- **Update Jarn & Align Docs:**
+  `curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh` — run this, then run `jarn-framework-update` to align `AGENTS.md`, specs, and docs with the installed version.
 
 ## Architecture & Docs
 - [AGENTS.md](AGENTS.md) — Thin L0 entrypoint, `agents-dependencies` guard, `,,` hotkeys, and Subsystem Registry
