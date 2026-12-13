@@ -2,11 +2,11 @@
 # Initialize, adopt, update, or globally sync the Jarn v2 Swarm-Native AI Blueprint.
 # Pure POSIX sh with zero external runtime dependencies.
 # Usage:
-#   Local Project Install (Default — vendors .agents/ into target project, like `npm install`):
+#   Global Machine Sync (Default — syncs jarn-* skills, rules, verifier, and $HOME/.jarn/ bundle):
 #     curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
-#     sh install.sh [-l|--local] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]
-#   Global Machine Sync (-g — syncs jarn-* skills/bundle into ~/.gemini, ~/.jarn, ~/.claude, ~/.cursor):
-#     sh install.sh -g [--rules] [--targets gemini,claude,cursor] [--init <target-dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]
+#     sh install.sh [-g|--global] [--rules|--no-rules] [--targets gemini,claude,cursor] [--init <target-dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]
+#   Local Project Install (Optional — vendors .agents/ into target project):
+#     sh install.sh -l|--local [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]
 
 set -eu
 
@@ -14,8 +14,8 @@ REPO="${JARN_REPO:-noyzilla/jarn}"
 VERSION="${JARN_VERSION:-latest}"
 METHOD="${JARN_METHOD:-curl}"
 
-INSTALL_SCOPE="local"
-SYNC_GLOBAL_RULES=false
+INSTALL_SCOPE="global"
+SYNC_GLOBAL_RULES=true
 SAFETY_MODE="safe"
 CREATE_SHIMS=false
 TARGETS=""
@@ -28,6 +28,7 @@ while [ $# -gt 0 ]; do
     -g|--global) INSTALL_SCOPE="global"; shift 1 ;;
     -l|--local) INSTALL_SCOPE="local"; shift 1 ;;
     --rules) SYNC_GLOBAL_RULES=true; shift 1 ;;
+    --no-rules) SYNC_GLOBAL_RULES=false; shift 1 ;;
     --shims) CREATE_SHIMS=true; shift 1 ;;
     --mode)
       SAFETY_MODE="${2:-safe}"
@@ -42,7 +43,7 @@ while [ $# -gt 0 ]; do
     --from-local) FROM_LOCAL="${2:-}"; shift 2 ;;
     gh|--gh) METHOD="gh"; shift 1 ;;
     -h|--help)
-      echo "Usage: install.sh [-l|--local|-g|--global] [--rules] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
+      echo "Usage: install.sh [-g|--global|-l|--local] [--rules|--no-rules] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
       exit 0
       ;;
     -*) echo "Error: Unknown option '$1'" >&2; exit 2 ;;
