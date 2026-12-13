@@ -25,7 +25,7 @@ Syncs `[jarn X.Y.Z]`-stamped `jarn-*` skills (`~/.gemini/config/skills/`, `~/.ge
 curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
 
 # Initialize a brand-new clean project (root docs + agents-dependencies guard, zero .agents/ Jarn files)
-sh install.sh --init ./my-project --mode safe
+curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init ./my-project --mode safe
 
 # Migrate an existing local .agents/ project to Global (syncs machine bundle first, removes Jarn files only, preserves custom .agents/ files)
 curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
@@ -43,9 +43,6 @@ Vendors `.agents/` (`rules/`, `skills/`, `jarn-verify.sh`, `templates/`) + git-i
 ```sh
 # Vendor .agents/ into the current repository (or pass [target-dir])
 curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- -l
-
-# Or run from a local checkout
-sh install.sh -l [--mode safe|fast] [--shims] [--gh] [--from-local <path>] [target-dir]
 ```
 
 ## AI Quick Prompts
