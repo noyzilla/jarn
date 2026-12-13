@@ -6,6 +6,18 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-13
+
+### Added
+- **Global-First Machine Sync & `--clean` Migration (`install.sh`)**: Flipped `install.sh` default to Global + Rules (`-g --rules`, with `--no-rules` and `-l|--local` opt-outs), syncing `${HOME}/.jarn/`, native skill homes, and `~/.local/bin/jarn-verify`; added `--clean [target-dir]` to migrate local `.agents/` projects to Global Jarn while preserving custom files, plus next-step directives for `--init` and `--clean`.
+- **Skill-Bundled Templates (`assets/`)**: Bundled `spec.md`, `adr.md`, `plan.md`, `task-packet.md`, and `exp.md` directly into owning `jarn-{spec,decisions,consult}/assets/` directories during install and release packaging for sandbox-safe access across Antigravity and Gemini App Tasks.
+- **Declarative `agents-dependencies` Preflight Guard**: Adopted `package.json`-style `agents-dependencies` YAML frontmatter in `AGENTS.md` and `templates/AGENTS.md` paired with the Jarn-agnostic Cloud `agents-preflight` skill (`docs/howto/agents-preflight/SKILL.md`), retiring `build-gemini-skill.sh` and `dist/jarn-SKILL.md`.
+- **Heritage L2 Rule & Skill Restoration**: Restored `jarn-naming.md`, Semantic Numbering, Data-First & No Spec Drift, Blast-Radius, Architectural Threshold & two-way ADR superseding, Expected-Reason Red & 4-part `fix:` logbooks, `No AI Slop`, `templates/.editorconfig`, English-only `templates/.gitignore`, and `docs/howto/workflow-multi-agent-cheatsheet.md`.
+
+### Changed
+- **Direct `ci-release` Pipeline**: Switched `AGENTS.md` and `.github/workflows/release.yml` back to tag-triggered (`v*.*.*`) blueprint packaging and updated `jarn-release` so `release` executes auto-merge, changelog/version bump, tag, and push end-to-end.
+- **GitHub-Only User Quick Prompts**: Updated `README.md` and `docs/howto/workflow-multi-agent-cheatsheet.md` to use GitHub-hosted installer commands with no local checkout instructions.
+
 ## [2.1.2] - 2026-12-10
 
 ### Fixed
