@@ -49,9 +49,9 @@ Syncs Global Jarn on your machine first, removes only Jarn-managed files from `.
   Migrate this repository from repo-local Jarn (.agents/) to Global Jarn (~/.jarn/ and ~/.gemini/skills/).
   1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
      This installs Jarn globally on the machine and removes only Jarn-managed files from .agents/ while preserving custom project files.
-  2. Read ~/.jarn/templates/AGENTS.md and ~/.jarn/skills/jarn-framework-update/SKILL.md.
+  2. Reload the newly installed Jarn context into memory first by reading ~/.jarn/rules/jarn-*.md, ~/.jarn/skills/jarn-*/SKILL.md, and ~/.jarn/templates/AGENTS.md (replacing any older Jarn rules/skills in context).
   3. Update root AGENTS.md to declare agents-dependencies.jarn, the Preflight Guard, and global jarn-verify, while keeping existing project commands and Subsystem Registry intact.
-  4. Fix any broken .agents/jarn-* path references in docs/ or README.md.
+  4. In docs/ and README.md, remove .agents/templates/* links (templates live in skill assets) and replace .agents/rules/* or .agents/skills/* links with logical names (jarn-core, jarn-gates, jarn-conventions, jarn-architecture, jarn-naming, jarn-spec, jarn-review) or AGENTS.md — never write machine-local ~/.jarn/... paths into repo docs.
   ```
 - **Manual CLI:**
   ```sh
@@ -65,7 +65,7 @@ Updates the global machine bundle (`~/.jarn/`, native skills, rules, `jarn-verif
   ```text
   Update Global Jarn on this machine and align this repository with the installed version.
   1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
-  2. Read ~/.jarn/skills/jarn-framework-update/SKILL.md and follow it to bump agents-dependencies.jarn in AGENTS.md and align docs/specs/ and root docs with the installed version.
+  2. Reload the newly installed ~/.jarn/rules/jarn-*.md and ~/.jarn/skills/jarn-*/SKILL.md first so your in-context rules reflect the new version, then follow jarn-framework-update to bump agents-dependencies.jarn in AGENTS.md and align docs/specs/ and root docs without writing ~/.jarn/... paths into repo files.
   ```
 - **Manual CLI:**
   ```sh
