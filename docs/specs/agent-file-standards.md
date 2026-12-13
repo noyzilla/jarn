@@ -68,7 +68,7 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
 - **`jarn-release`**: Release Mode Resolution & No Silent Downgrade to `tag-only`, First-Release Empty Tag Handling, user-facing `CHANGELOG.md` filtering, and `TASK.md` pruning.
 - **`jarn-framework-update`**: Pre-Update Dirty Working Tree Check, Rule & Skill Re-Ingestion, and Headless / CLI / Backend Context Guard.
 - **`jarn-review` & `jarn-summary`**: Audit `No Incomplete AI Slop`, `TASK.md` Quality Bar, companion tests, and UI visual verification; scan packet filenames (`ls`) before reading bodies.
-- **Global-Safe Template Resolution**: `jarn-consult`, `jarn-spec`, and `jarn-decisions` resolve templates from `.agents/templates/...`, `$HOME/.jarn/templates/...`, or `../jarn-framework-update/assets/templates/...`.
+- **Skill-Bundled Template Resolution**: `jarn-consult`, `jarn-spec`, and `jarn-decisions` resolve templates directly from their own skill-bundled `assets/` (`assets/{plan,task-packet,exp}.md`, `assets/spec.md`, `assets/adr.md`), with `.agents/templates/...` as in-repo fallback.
 
 ## Acceptance & Verification
 - **Happy Path**: `sh .agents/scripts/jarn-verify.sh --check-sizes` exits `0`, confirming all `L0` (`<= 2,500`), `L2` rule (`<= 5,000`), and `L2` skill (`<= 5,500`) character budgets and English-only purity.
