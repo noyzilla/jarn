@@ -29,11 +29,9 @@ verify_cmd: "<targeted test & lint command>"
 - [Concrete symbol names, file touchpoints, data shapes, or reference patterns to follow]
 
 ## Acceptance Criteria
-- [ ] [Testable behavioral assertion 1]
-- [ ] [Testable behavioral assertion 2]
+- [ ] [Testable behavioral assertion]
 - [ ] `sh .agents/scripts/jarn-verify.sh --mode safe --scope "src/[subsystem]/*,tests/[subsystem]/*" --cmd "<verify_cmd>"` exits `0`
 
 ## Constraints
 - Mutate ONLY paths in `write_scope` and never re-propose approaches listed under `Rejected` in `plan.md`.
-- If edits outside `write_scope` or ADR changes are required, STOP and return `STATUS: BLOCKED`.
-- Return structured report per `.agents/rules/jarn-gates.md`.
+- Child subagents NEVER execute Git write commands (`commit`, `checkout`, `merge`, `reset`, `stash`) or rename `.done.md`; report `STATUS: PASS | BLOCKED` and `DISCOVERED:` upward to Top-Level Orchestrator per `.agents/rules/jarn-gates.md`.
