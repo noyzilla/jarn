@@ -332,11 +332,14 @@ clean_local_jarn_from_dir() {
     "----------------------------------------------------------------------" \
     "  [AI NEXT STEP — CLEAN LOCAL TO GLOBAL]" \
     "----------------------------------------------------------------------" \
-    "  1. Ensure 'AGENTS.md' declares 'agents-dependencies: { jarn: \"^${SEMVER}\" }'" \
-    "     plus the 1-line Preflight Guard (see '$HOME/.jarn/skills/jarn-framework-update/assets/templates/AGENTS.md')." \
-    "  2. Replace '.agents/scripts/jarn-verify.sh' references in 'AGENTS.md'" \
-    "     with 'jarn-verify' (or 'sh \"\$HOME/.jarn/scripts/jarn-verify.sh\"')." \
-    "  3. Run 'jarn-verify --mode safe' to verify Exit 0." \
+    "  1. Branch Gate: if on 'main' in safe mode, run 'git checkout -b chore/jarn-v2-upgrade'." \
+    "  2. Invoke skill 'jarn-framework-update' (read '\$HOME/.jarn/skills/jarn-framework-update/SKILL.md'" \
+    "     and 'assets/MIGRATIONS.md'): update 'AGENTS.md' to declare" \
+    "     'agents-dependencies: { jarn: \"^${SEMVER}\" }' + Preflight Guard, synthesize" \
+    "     Subsystem Registry, replace '.agents/scripts/jarn-verify.sh' with" \
+    "     'jarn-verify', and align root docs/specs with '${SEMVER}'." \
+    "  3. Present a surgical Migration Plan via Adaptive Checkpoint" \
+    "     ([,,p] Proceed | [,,a] Auto), then run 'jarn-verify --mode safe' to Exit 0." \
     "----------------------------------------------------------------------"
 }
 
@@ -441,7 +444,20 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
       echo "  Preserved existing files:"
       while IFS= read -r item; do echo "    = ${item}"; done < "${PRESERVED_RECORD}"
     fi
-    if [ -n "${INIT_PRIOR_VER}" ] && [ "${INIT_PRIOR_VER}" != "${SEMVER}" ]; then
+    if [ -z "${INIT_PRIOR_VER}" ]; then
+      echo ""
+      printf '%s\n' \
+        "----------------------------------------------------------------------" \
+        "  [AI NEXT STEP — GLOBAL CLEAN INIT]" \
+        "----------------------------------------------------------------------" \
+        "  1. Inspect project manifests and source folders; fill <project_name>," \
+        "     Setup, Build, Tests, Lint, and Subsystem Ownership Registry in" \
+        "     '${INIT_ABS}/AGENTS.md' (see 'docs/howto/language-presets.md')." \
+        "  2. Tailor 'README.md' and 'CONTEXT.md' without destructive edits." \
+        "  3. Present a concise setup plan via Adaptive Checkpoint" \
+        "     ([,,p] Proceed | [,,a] Auto)." \
+        "----------------------------------------------------------------------"
+    elif [ "${INIT_PRIOR_VER}" != "${SEMVER}" ]; then
       echo ""
       printf '%s\n' \
         "----------------------------------------------------------------------" \
