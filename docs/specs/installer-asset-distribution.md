@@ -19,7 +19,7 @@ synapses: ["CONTEXT.md", "install.sh", ".agents/scripts/jarn-verify.sh", "README
 - **`read_only`**: `AGENTS.md`, `docs/specs/agent-file-standards.md`, `docs/adr/0003-shadow-merge-architecture.md`, `docs/adr/0012-swarm-native-v2-architecture.md`
 - **Inbound Callers**: Developers running `install.sh` locally or via `curl | sh`, `jarn-framework-update` skill, Turn-1 `agents-dependencies` Preflight Guards checking `[jarn X.Y.Z]` / `$HOME/.jarn/VERSION`, and GitHub Actions CI/Release workflows.
 - **Outbound Dependencies**: POSIX `sh`, `tar`, `curl` / `gh` CLI, `git`, and GitHub Releases API.
-- **`interface_contract`**: `install.sh` CLI flags (`-g|--global` default with `--rules`, `--no-rules`, `-l|--local` optional project vendor, `--targets`, `--init`, `--mode`, `--shims`, `--gh`, `--from-local`), `[jarn ${SEMVER}]` skill description version stamping, `$HOME/.jarn/` + `~/.gemini/users/*/.jarn/` local machine bundle, `--init <dir>` full clean project seeding (zero `.agents/` Jarn files, stamping `agents-dependencies.jarn: "^${SEMVER}"`), `.agents/scripts/jarn-verify.sh` CLI gates, and `jarn.tar.gz` archive layout
+- **`interface_contract`**: `install.sh` CLI flags (`-g|--global` default with `--rules`, `--no-rules`, `-l|--local` optional project vendor, `--clean [dir]` local-to-global cleanup, `--targets`, `--init`, `--mode`, `--shims`, `--gh`, `--from-local`), `[jarn ${SEMVER}]` skill description version stamping, `$HOME/.jarn/` + `~/.gemini/users/*/.jarn/` local machine bundle, `--init <dir>` full clean project seeding (zero `.agents/` Jarn files, stamping `agents-dependencies.jarn: "^${SEMVER}"`), `.agents/scripts/jarn-verify.sh` CLI gates, and `jarn.tar.gz` archive layout
 - **`verify_cmd`**: `sh -n install.sh .agents/scripts/jarn-verify.sh`
 
 ## Scope & Domain Rules
@@ -50,7 +50,7 @@ synapses: ["CONTEXT.md", "install.sh", ".agents/scripts/jarn-verify.sh", "README
 
 ## Interface & Data Contracts
 - **CLI Usage (`install.sh`)**:
-  - Global machine sync (default): `sh install.sh [-g|--global] [--rules|--no-rules] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]`
+  - Global machine sync (default): `sh install.sh [-g|--global] [--clean [target-dir]] [--rules|--no-rules] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>]`
   - Local project vendor (optional): `sh install.sh -l|--local [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]`
 - **CLI Usage (`jarn-verify.sh`)**:
   - `sh .agents/scripts/jarn-verify.sh [--mode safe|fast] [--scope "glob1,glob2"] [--check-sizes] [--cmd "<verify_cmd>"]`

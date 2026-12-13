@@ -26,6 +26,9 @@ curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
 
 # Initialize a brand-new clean project (root docs + agents-dependencies guard, zero .agents/ Jarn files)
 sh install.sh --init ./my-project --mode safe
+
+# Migrate an existing local .agents/ project to Global (syncs machine bundle first, removes Jarn files only, preserves custom .agents/ files)
+curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
 ```
 
 ### 2. Gemini App Tasks Setup (One-Time Cloud Skill)
