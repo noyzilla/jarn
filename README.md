@@ -34,7 +34,8 @@ Installs Global Jarn on your machine and scaffolds clean root docs (`AGENTS.md`,
   Initialize this project with Global Jarn (zero Jarn boilerplate in .agents/).
   1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init . --mode safe
      This installs Jarn globally (~/.jarn/, ~/.gemini/skills/, ~/.local/bin/jarn-verify) and scaffolds clean root docs (AGENTS.md, ARCHITECTURE.md, docs/, TASK.md, CHANGELOG.md).
-  2. Inspect the repository manifests (e.g. package.json, go.mod, pyproject.toml) and fill in AGENTS.md (Project, Core Verification Commands, and Subsystem Ownership Registry) and docs/README.md.
+  2. Reload the newly installed Jarn context into memory first by reading ~/.jarn/rules/jarn-*.md and ~/.jarn/skills/jarn-*/SKILL.md (replacing any older Jarn rules/skills in context).
+  3. Inspect the repository manifests (e.g. package.json, go.mod, pyproject.toml) and fill in AGENTS.md (Project, Core Verification Commands, and Subsystem Ownership Registry) and docs/README.md (without writing ~/.jarn/... paths into repo docs).
   ```
 - **Manual CLI:**
   ```sh
