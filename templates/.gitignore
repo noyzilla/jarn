@@ -1,4 +1,4 @@
-### --- Operating System Files [ไฟล์ระบบปฏิบัติการ] ---
+### --- Operating System Files ---
 # macOS
 .DS_Store
 .AppleDouble
@@ -24,7 +24,7 @@ $RECYCLE.BIN/
 .nfs*
 
 
-### --- Editors, IDEs & AI Agents [โปรแกรมแก้ไขโค้ดและเครื่องมือ AI] ---
+### --- Editors, IDEs & AI Agents ---
 # Visual Studio Code
 .vscode/*
 !.vscode/settings.json
@@ -74,7 +74,7 @@ out/
 .\#*
 
 
-### --- Environment & Secrets [ตัวแปรสภาพแวดล้อมและข้อมูลลับ] ---
+### --- Environment & Secrets ---
 .env
 .env.*
 !.env.example
@@ -96,7 +96,7 @@ service-account*.json
 jwt.key
 
 
-### --- Build, Dependencies & Package Managers [ผลลัพธ์การบิลด์และแพ็กเกจ] ---
+### --- Build, Dependencies & Package Managers ---
 # General build output
 build/
 dist/
@@ -148,7 +148,7 @@ eggs/
 vendor/
 
 
-### --- Testing, Quality & Code Coverage [การทดสอบและการวัดผลโค้ด] ---
+### --- Testing, Quality & Code Coverage ---
 coverage/
 .nyc_output/
 *.lcov
@@ -164,7 +164,7 @@ htmlcov/
 .trivy/
 
 
-### --- Containers, Infra & Local Overrides [คอนเทนเนอร์และโครงสร้างพื้นฐานในเครื่อง] ---
+### --- Containers, Infra & Local Overrides ---
 docker-compose.override.yml
 docker-compose.local.yml
 .vagrant/
@@ -174,7 +174,7 @@ docker-compose.local.yml
 .terraform.lock.hcl
 
 
-### --- Logs, Dumps & Diagnostics [บันทึกการทำงานและไฟล์ข้อผิดพลาด] ---
+### --- Logs, Dumps & Diagnostics ---
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -186,7 +186,7 @@ core
 *.dmp
 
 
-### --- Temporary & System Caches [ไฟล์ชั่วคราวและแคช] ---
+### --- Temporary & System Caches ---
 *.tmp
 *.temp
 tmp/
