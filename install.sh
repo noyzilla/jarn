@@ -197,6 +197,9 @@ sync_skills_to_dir() {
     [ -f "${TMP_DIR}/.agents/templates/docs/spec.md" ] && cp "${TMP_DIR}/.agents/templates/docs/spec.md" "${update_assets}/templates/spec.md"
     [ -f "${TMP_DIR}/.agents/templates/docs/adr.md" ] && cp "${TMP_DIR}/.agents/templates/docs/adr.md" "${update_assets}/templates/adr.md"
     [ -f "${TMP_DIR}/.agents/templates/docs/exp.md" ] && cp "${TMP_DIR}/.agents/templates/docs/exp.md" "${update_assets}/templates/exp.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/architecture.md" ] && cp "${TMP_DIR}/.agents/templates/docs/architecture.md" "${update_assets}/templates/architecture.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/design.md" ] && cp "${TMP_DIR}/.agents/templates/docs/design.md" "${update_assets}/templates/design.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/howto.md" ] && cp "${TMP_DIR}/.agents/templates/docs/howto.md" "${update_assets}/templates/howto.md"
     [ -f "${TMP_DIR}/.agents/templates/scratch/plan.md" ] && cp "${TMP_DIR}/.agents/templates/scratch/plan.md" "${update_assets}/templates/plan.md"
     [ -f "${TMP_DIR}/.agents/templates/scratch/task-packet.md" ] && cp "${TMP_DIR}/.agents/templates/scratch/task-packet.md" "${update_assets}/templates/task-packet.md"
   fi
