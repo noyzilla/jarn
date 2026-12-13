@@ -32,9 +32,27 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
         run: |
-          sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh .agents/scripts/build-gemini-skill.sh"
+          sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
+          SEMVER="${RELEASE_TAG#v}"
           mkdir -p dist .agents/skills/jarn-framework-update/assets/templates
-          printf '%s\n' "${RELEASE_TAG}" > .agents/skills/jarn-framework-update/assets/VERSION
+          printf '%s\n' "${SEMVER}" > .agents/skills/jarn-framework-update/assets/VERSION
+          for skill_md in .agents/skills/jarn-*/SKILL.md; do
+            [ -f "${skill_md}" ] || continue
+            awk -v ver="${SEMVER}" -v sq="'" '
+              /^description:[[:space:]]*/ {
+                sub(/\[jarn [^]]+\][[:space:]]*/, "")
+                if ($0 ~ /^description:[[:space:]]*"/) {
+                  sub(/^description:[[:space:]]*"/, "description: \"[jarn " ver "] ")
+                } else if (index($0, sq) > 0 && $0 ~ ("^description:[[:space:]]*" sq)) {
+                  sub("^description:[[:space:]]*" sq, "description: " sq "[jarn " ver "] ")
+                } else {
+                  sub(/^description:[[:space:]]*/, "description: [jarn " ver "] ")
+                }
+              }
+              { print }
+            ' "${skill_md}" > "${skill_md}.tmp"
+            mv "${skill_md}.tmp" "${skill_md}"
+          done
           cp templates/AGENTS.md .agents/skills/jarn-framework-update/assets/templates/AGENTS.md
           cp templates/ARCHITECTURE.md .agents/skills/jarn-framework-update/assets/templates/ARCHITECTURE.md
           cp templates/docs/README.md .agents/skills/jarn-framework-update/assets/templates/docs-README.md
@@ -52,8 +70,7 @@ jobs:
             --exclude='.agents/.jarn-templates' \
             --exclude='.agents/.jarn-version' \
             -czf dist/jarn.tar.gz .agents templates
-          sh .agents/scripts/build-gemini-skill.sh dist/jarn-SKILL.md
-          (cd dist && sha256sum jarn.tar.gz jarn-SKILL.md > checksums.txt)
+          (cd dist && sha256sum jarn.tar.gz > checksums.txt)
 
       - name: Upload Release Assets
         if: ${{ steps.release.outputs.release_created }}
@@ -62,6 +79,5 @@ jobs:
         run: |
           gh release upload "${{ steps.release.outputs.tag_name }}" \
             dist/jarn.tar.gz \
-            dist/jarn-SKILL.md \
             dist/checksums.txt \
             --clobber
