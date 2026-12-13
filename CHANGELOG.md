@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.2.2] - 2026-12-13
+
+### Changed
+- **Task-Paired AI-First `README.md` & Gemini App Setup**: Reorganized `README.md` (`Installation & Usage`) so each task pairs **Via AI (Recommended)** prompts directly with **Manual CLI** commands, and added a self-contained copy-paste prompt in `README.md` and `docs/howto/workflow-multi-agent-cheatsheet.md` for installing `agents-preflight` into Gemini Skills without cloning the repository.
+
 ## [2.2.1] - 2026-12-13
 
 ### Changed
