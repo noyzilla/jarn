@@ -1,12 +1,12 @@
 ---
 name: jarn-review
-description: "Role-agnostic automated gate runner for human or AI reviewers: runs jarn-verify.sh, audits write_scope/parity/ADRs/tests/UI, emits APPROVE or REQUEST_CHANGES."
+description: "Role-agnostic automated gate runner for human or AI reviewers: runs jarn-verify.sh, audits write_scope/parity/ADRs/No-Slop/TASK.md, emits APPROVE or REQUEST_CHANGES."
 ---
 
 # Skill: jarn-review
 
 ## Use When
-- Auditing an Executor's branch or `Task Packet` output (usable by either a human reviewer or an independent Reviewer AI).
+- Auditing an Executor's branch or `Task Packet` output before merge (`,,m`), usable by either a human reviewer or an independent Reviewer AI.
 
 ## Procedure
 - **Inspect Surface:** Run `git status --porcelain` and `git diff --stat`. Read the governing `Task Packet` (if present) and target `docs/specs/<subsystem>.md`.
@@ -14,12 +14,12 @@ description: "Role-agnostic automated gate runner for human or AI reviewers: run
   ```sh
   sh .agents/scripts/jarn-verify.sh --mode <safe|fast> [--scope "<write_scope>"] [--check-sizes] [--cmd "<verify_cmd>"]
   ```
-  - Never run linters/tests for untouched stacks.
-- **Audit Parity, Quality & ADR Locks:**
-  - Spec-altering -> `docs/specs/<subsystem>.md` updated in same changeset; zero unrequested flags/shims or unapproved dependencies (`No Spec, No Code`).
-  - Spec-conforming bugfix -> spec unchanged; regression test added; `fix:` commit explains root cause.
-  - Companion unit/contract tests exist for new/modified domain or API logic; frontend/UI changes verified via E2E or Browser Visual Verification (not build-only).
-  - Zero dead commented-out code, debug logs, sequential numbered comments (`// 1.`), or violations of `Do-Not-Undo Invariants` in active `docs/adr/*.md`.
+  - Never run linters/tests for untouched stacks (`Targeted Verification Invariant`).
+- **Audit Parity, Quality, Accountability & ADR Locks:**
+  - **Spec & Scope Parity:** Spec-altering changes update `docs/specs/<subsystem>.md` in lockstep; zero unrequested flags/shims or unapproved dependencies (`No Spec, No Code`). Spec-conforming bugfixes leave spec unchanged, add a regression test, and include a 4-part `fix:` logbook commit.
+  - **Tests & UI Verification:** Companion unit/contract tests cover new/modified domain or API logic; frontend/UI changes verified via E2E or Browser Visual Verification (skipped for headless CLI/backend repos).
+  - **No AI Slop & Code Hygiene:** Zero speculative scaffolding, unconnected helpers, dead commented-out code, debug logs, sequential numbered comments (`// 1.`), positional doc references (`"section above"`), or `Do-Not-Undo Invariants` violations in active `docs/adr/*.md`.
+  - **`TASK.md` Quality Bar (if touched):** Backlog entries specify concrete affected modules/files/contracts (no vague placeholders).
 - **Emit Reviewer Verdict:**
   ```text
   VERDICT: APPROVE | REQUEST_CHANGES

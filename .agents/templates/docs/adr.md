@@ -2,6 +2,7 @@
 id: "adr-0000"
 title: "[Decision Title]"
 status: active
+# superseded_by: "adr-XXXX" # Uncomment and link replacement ADR when renamed to .superseded.md
 tags: [adr]
 synapses: ["ARCHITECTURE.md"]
 ---
@@ -11,15 +12,19 @@ synapses: ["ARCHITECTURE.md"]
 - **Date**: [YYYY-MM-DD]
 - **Status**: Active
 
-## Context
-[2-4 sentences: problem, constraints, and why this decision is needed now.]
+## Context & Problem Statement
+[2-4 sentences: architectural problem, decision drivers, constraints, and why this cross-subsystem choice is needed now.]
 
 ## Decision
-[Clear statement of the chosen approach.]
+[Clear statement of the chosen architectural approach, protocol, or dependency.]
 
 ## Do-Not-Undo Invariants
-- **Never [prohibited refactor/change]:** [Why — prevents stateless subagents from regressing this decision.]
+- **Never [prohibited refactor or regression]:** [Why — prevents stateless subagents from undoing this decision.]
 
-## Trade-offs & Rejected Alternatives
-- **Gains / Costs**: [Concise pros vs cons]
-- **Rejected**: `[Option X]` — [1-line reason]
+## Consequences & Trade-offs
+- **Positive Consequences**: [Capabilities enabled, simplicity, safety, or performance gained]
+- **Negative Consequences**: [Technical debt, operational cost, constraints, or migration burden accepted]
+
+## Rejected Alternatives
+- **`[Alternative Option 1]`**: [Evaluated approach and 1-line reason for rejection]
+- **`[Alternative Option 2]`**: [Evaluated approach and 1-line reason for rejection]

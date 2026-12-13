@@ -1,21 +1,23 @@
 ---
 name: jarn-diagnostics
-description: "Blast-radius-scoped defect investigation using docs/specs/ Ownership Matrix without blind full-repo scans."
+description: "Blast-radius-scoped defect investigation with expected-reason Red verification, spec-incompleteness escalation, and 4-part fix commit logbooks."
 ---
 
 # Skill: jarn-diagnostics
 
 ## Use When
-- Investigating bugs, regressions, or failing tests.
+- Investigating runtime errors, regressions, defect reports, or failing tests.
 
 ## Procedure
-- **Localize Subsystem:** Map error/stack trace to `docs/specs/<subsystem>.md`.
-- **Bound Inspection:** Read `write_scope` and `read_only` in the spec. Restrict grep/file reads to those paths; avoid blind full-repo scans.
-- **Classify:**
-  - **Spec-Conforming Bug:** Code violates spec -> fix code + add regression test; do NOT churn spec.
-  - **Spec-Altering Defect:** Spec is wrong/incomplete -> escalate to `jarn-spec`.
-- **Reproduce (Red):** Run or design minimal failing test proving root cause (Boost/Scout subagents place temporary repros strictly in `.scratch/<task>/tmp/<agent-id>/` and stay Source Read-Only).
+- **Localize Subsystem & Bound Inspection:** Map the symptom/stack trace to `docs/specs/<subsystem>.md`. Read its `write_scope`, `read_only`, `Inbound Callers`, and `Outbound Dependencies`. Restrict file reads and `grep` strictly to that blast radius; avoid blind full-repo scans.
+- **Classify & Escalate Incomplete Specs:**
+  - **Spec-Conforming Bug:** Implementation deviated from an already-correct spec -> fix code + add regression test; do NOT churn `docs/specs/`.
+  - **Spec-Altering Defect:** Spec itself is wrong or missing an edge case -> escalate to `jarn-spec`.
+  - **Out-of-Matrix Root Cause:** If root cause lies outside the spec's declared `write_scope` / blast radius, flag the spec's Ownership Matrix as incomplete (or report `STATUS: BLOCKED` + `DISCOVERED:` in `autonomous` worker mode).
+- **Reproduce & Verify Expected Failure (Red):** Run or design a minimal reproducer (Boost/Scout subagents keep source Read-Only and place throwaway repros strictly in `.scratch/<task>/tmp/<agent-id>/`). Confirm the test fails **for the exact expected defect reason**, not due to syntax or test-setup errors.
 - **Mode Branch & Chain-of-Command:**
-  - `interactive`: Present concise 4-part diagnosis (`Symptom`, `Root Cause`, `Affected Paths`, `Minimal Fix + verify_cmd`) and wait at Phase 3 checkpoint (`,,p` | `,,a` | `,,h` | `,,e`).
-  - `autonomous`: Apply minimal surgical fix inside `write_scope` (STOP and return `STATUS: BLOCKED` if outside `write_scope`). Child workers never run `git commit`; report `Executor Return Contract` upward so Top-Level Orchestrator commits `fix(<scope>): <subject>`.
-- **Verify (Green):** Run subsystem `verify_cmd` + `jarn-verify.sh` until Exit 0.
+  - `interactive`: Present concise 4-part diagnosis (`Symptom`, `Empirical Root Cause`, `Blast Radius & Affected Paths`, `Minimal Surgical Fix + verify_cmd`) and pause at `Phase 3` checkpoint (`,,p` | `,,a` | `,,h` | `,,e`).
+  - `autonomous`: Apply minimal surgical fix inside `write_scope` preserving surrounding code style. Child workers never run `git commit`; report `Executor Return Contract` upward.
+- **Verify (Green) & Authoritative `fix:` Commit Logbook:**
+  - Confirm reproducer and subsystem `verify_cmd` + `jarn-verify.sh` exit `0`.
+  - When Top-Level Orchestrator commits a spec-conforming fix, structure `fix(<scope>): <subject>` body as an engineering logbook detailing: **Symptom**, **Empirical Root Cause**, **Surgical Fix Applied**, and **Regression Test Added**.
