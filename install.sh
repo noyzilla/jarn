@@ -260,14 +260,16 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
       echo "  Preserved existing AGENTS.md in: ${INIT_ABS}/AGENTS.md (found=${INIT_AGENTS_VER:-v1.x/custom})"
       if [ "${INIT_AGENTS_VER}" != "${VERSION}" ]; then
         echo ""
-        echo "----------------------------------------------------------------------"
-        echo "  [AI DIRECTIVE — GLOBAL PROJECT ALIGNMENT]"
-        echo "----------------------------------------------------------------------"
-        echo "  Invoke skill 'jarn-framework-update': read bundled 'assets/MIGRATIONS.md'"
-        echo "  and diff 'assets/templates/AGENTS.md' against '${INIT_ABS}/AGENTS.md'."
-        echo "  Propose a surgical Migration Plan preserving project commands first"
-        echo "  via the Adaptive Checkpoint ([,,p] Proceed | [,,a] Auto)."
-        echo "----------------------------------------------------------------------"
+        printf '%s\n' \
+          "----------------------------------------------------------------------" \
+          "  [AI NEXT STEP — GLOBAL PROJECT MIGRATION]" \
+          "----------------------------------------------------------------------" \
+          "  1. If on 'main' in safe mode, run 'git checkout -b chore/jarn-v2-upgrade'." \
+          "  2. Invoke skill 'jarn-framework-update': read 'assets/MIGRATIONS.md'" \
+          "     and diff 'assets/templates/AGENTS.md' against '${INIT_ABS}/AGENTS.md'." \
+          "  3. Present a surgical Migration Plan via Adaptive Checkpoint" \
+          "     ([,,p] Proceed | [,,a] Auto)." \
+          "----------------------------------------------------------------------"
       fi
     fi
     if [ "${CREATE_SHIMS}" = "true" ]; then
@@ -290,7 +292,7 @@ if [ -f "${TARGET_ABS_DIR}/.agents/.jarn-version" ]; then
 fi
 PRIOR_AGENTS_VER=$(read_agents_version "${TARGET_ABS_DIR}/AGENTS.md")
 
-# Clean up legacy v1 and current Jarn-owned files before syncing
+# Clean up legacy v1 framework files (never delete user in-flight .scratch/<task>/issues/*.md)
 rm -rf "${TARGET_ABS_DIR}/.agents/rules/jarn" 2>/dev/null || true
 rm -f "${TARGET_ABS_DIR}/.agents/rules/jarn-"* 2>/dev/null || true
 rm -rf "${TARGET_ABS_DIR}/.agents/skills/jarn-"* 2>/dev/null || true
@@ -300,6 +302,18 @@ rm -f "${TARGET_ABS_DIR}/.agents/scripts/hook-guard.sh" "${TARGET_ABS_DIR}/.agen
 rm -f "${TARGET_ABS_DIR}/scratch/issues/0000-template.md" "${TARGET_ABS_DIR}/scratch/plan.md" 2>/dev/null || true
 rm -f "${TARGET_ABS_DIR}/.scratch/issues/0000-template.md" "${TARGET_ABS_DIR}/.scratch/plan.md" 2>/dev/null || true
 rmdir "${TARGET_ABS_DIR}/scratch/issues" "${TARGET_ABS_DIR}/scratch" "${TARGET_ABS_DIR}/.scratch/issues" 2>/dev/null || true
+
+# Detect legacy v1 project artifacts requiring semantic migration
+LEGACY_NOTES=""
+if [ -f "${TARGET_ABS_DIR}/REVIEW.md" ] || [ -f "${TARGET_ABS_DIR}/DESIGN.md" ]; then
+  LEGACY_NOTES="${LEGACY_NOTES} root-REVIEW/DESIGN"
+fi
+if [ -d "${TARGET_ABS_DIR}/.scratch" ]; then
+  INFLIGHT_ISSUES=$(find "${TARGET_ABS_DIR}/.scratch" -mindepth 3 -maxdepth 3 -path '*/issues/*.md' 2>/dev/null | wc -l | tr -d ' ')
+  if [ "${INFLIGHT_ISSUES}" -gt 0 ]; then
+    LEGACY_NOTES="${LEGACY_NOTES} .scratch/*/issues(${INFLIGHT_ISSUES})"
+  fi
+fi
 
 # Sync rules, skills, scripts, templates
 mkdir -p "${TARGET_ABS_DIR}/.agents/rules" "${TARGET_ABS_DIR}/.agents/scripts"
@@ -360,6 +374,11 @@ if command -v git >/dev/null 2>&1 && [ ! -d "${TARGET_ABS_DIR}/.git" ]; then
   (cd "${TARGET_ABS_DIR}" && git init -q)
 fi
 
+TARGET_BRANCH=""
+if command -v git >/dev/null 2>&1 && git -C "${TARGET_ABS_DIR}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  TARGET_BRANCH=$(git -C "${TARGET_ABS_DIR}" branch --show-current 2>/dev/null || echo "")
+fi
+
 CURRENT_AGENTS_VER=$(read_agents_version "${TARGET_ABS_DIR}/AGENTS.md")
 PRESERVED_COUNT=$(wc -l < "${PRESERVED_RECORD}" | tr -d ' ')
 
@@ -367,6 +386,8 @@ if [ -z "${OLD_VERSION}" ]; then
   if [ "${PRESERVED_COUNT}" -eq 0 ]; then
     SCENARIO="greenfield"
   elif [ -n "${PRIOR_AGENTS_VER}" ] && [ "${PRIOR_AGENTS_VER}" != "${VERSION}" ]; then
+    SCENARIO="update-upgrade"
+  elif [ -n "${LEGACY_NOTES}" ]; then
     SCENARIO="update-upgrade"
   else
     SCENARIO="brownfield"
@@ -388,22 +409,24 @@ case "${SCENARIO}" in
     echo "  Seeded .agents/ (rules, skills, templates, jarn-verify.sh) and root docs."
     [ "${CREATE_SHIMS}" = "true" ] && seed_shims "${TARGET_ABS_DIR}"
     echo ""
-    echo "----------------------------------------------------------------------"
-    echo "  [AI DIRECTIVE — GREENFIELD SETUP (Execute or paste to AI agent)]"
-    echo "----------------------------------------------------------------------"
-    echo "  1. Inspect project stack/manifests and fill <project_name> plus Setup,"
-    echo "     Build, Tests, and Lint commands in 'AGENTS.md' (see"
-    echo "     'docs/howto/language-presets.md')."
-    echo "  2. Tailor 'README.md' and 'CONTEXT.md' without destructive edits."
-    echo "  3. Present a concise setup plan first via Adaptive Checkpoint"
-    echo "     ([,,p] Proceed | [,,a] Auto)."
-    echo "----------------------------------------------------------------------"
+    printf '%s\n' \
+      "----------------------------------------------------------------------" \
+      "  [AI NEXT STEP — GREENFIELD SETUP]" \
+      "----------------------------------------------------------------------" \
+      "  1. Inspect project manifests and fill <project_name> plus Setup, Build," \
+      "     Tests, and Lint commands in 'AGENTS.md' (see" \
+      "     'docs/howto/language-presets.md')." \
+      "  2. Tailor 'README.md' and 'CONTEXT.md' without destructive edits." \
+      "  3. Present a concise setup plan via Adaptive Checkpoint" \
+      "     ([,,p] Proceed | [,,a] Auto)." \
+      "----------------------------------------------------------------------"
     ;;
   brownfield)
     echo "  Jarn v2 Adopted — Brownfield (${VERSION} | mode=${SAFETY_MODE})"
     echo "======================================================================"
     echo "  Synchronized:     .agents/ (rules, skills, templates, jarn-verify.sh)"
     echo "  Shadow templates: .agents/.jarn-templates/"
+    [ -n "${TARGET_BRANCH}" ] && echo "  Active branch:    ${TARGET_BRANCH}"
     if [ -s "${PRESERVED_RECORD}" ]; then
       echo "  Preserved existing files (not overwritten):"
       while IFS= read -r item; do echo "    = ${item}"; done < "${PRESERVED_RECORD}"
@@ -414,18 +437,19 @@ case "${SCENARIO}" in
     fi
     [ "${CREATE_SHIMS}" = "true" ] && seed_shims "${TARGET_ABS_DIR}"
     echo ""
-    echo "----------------------------------------------------------------------"
-    echo "  [AI DIRECTIVE — BROWNFIELD ADOPTION (Execute or paste to AI agent)]"
-    echo "----------------------------------------------------------------------"
-    echo "  1. Load '.agents/skills/jarn-framework-update/SKILL.md' and compare"
-    echo "     '.agents/.jarn-templates/' with preserved project files ('AGENTS.md',"
-    echo "     'README.md', 'docs/specs/*', 'docs/adr/*')."
-    echo "  2. Merge Jarn v2 L0 invariants (<= 2,500 chars, 1-to-1 ,, hotkeys,"
-    echo "     Subsystem Ownership Registry) while strictly preserving existing"
-    echo "     project commands, domain logic, and configurations."
-    echo "  3. Do NOT overwrite files unprompted. Present a surgical Adoption Plan"
-    echo "     first via Adaptive Checkpoint ([,,p] Proceed | [,,a] Auto)."
-    echo "----------------------------------------------------------------------"
+    printf '%s\n' \
+      "----------------------------------------------------------------------" \
+      "  [AI NEXT STEP — BROWNFIELD ADOPTION]" \
+      "----------------------------------------------------------------------" \
+      "  1. If on 'main' in safe mode, run 'git checkout -b chore/jarn-v2-adopt'" \
+      "     first so synced '.agents/' files move onto an isolated branch." \
+      "  2. Follow '.agents/skills/jarn-framework-update/SKILL.md': compare" \
+      "     '.agents/.jarn-templates/' with preserved project docs, synthesize" \
+      "     Subsystem Ownership Registry from existing modules/specs, and" \
+      "     preserve all existing project commands." \
+      "  3. Present a surgical Adoption Plan via Adaptive Checkpoint" \
+      "     ([,,p] Proceed | [,,a] Auto), then run 'jarn-verify.sh --check-sizes'." \
+      "----------------------------------------------------------------------"
     ;;
   update-upgrade)
     echo "  Jarn v2 Upgraded (${OLD_VERSION:-${PRIOR_AGENTS_VER:-v1.x}} -> ${VERSION} | mode=${SAFETY_MODE})"
@@ -433,6 +457,8 @@ case "${SCENARIO}" in
     echo "  Refreshed:        .agents/ (legacy v1 rules/hooks purged)"
     echo "  Shadow templates: .agents/.jarn-templates/"
     echo "  AGENTS.md stamp:  ${CURRENT_AGENTS_VER:-v1.x/unstamped} (target: ${VERSION})"
+    [ -n "${TARGET_BRANCH}" ] && echo "  Active branch:    ${TARGET_BRANCH}"
+    [ -n "${LEGACY_NOTES}" ] && echo "  Legacy detected: ${LEGACY_NOTES}"
     if [ -s "${CREATED_RECORD}" ]; then
       echo "  Seeded new blueprint files:"
       while IFS= read -r item; do echo "    + ${item}"; done < "${CREATED_RECORD}"
@@ -441,18 +467,20 @@ case "${SCENARIO}" in
     echo ""
     printf '%s\n' \
       "----------------------------------------------------------------------" \
-      "  [AI DIRECTIVE — FRAMEWORK UPGRADE (Execute or paste to AI agent)]" \
+      "  [AI NEXT STEP — FRAMEWORK UPGRADE]" \
       "----------------------------------------------------------------------" \
-      "  1. Load '.agents/skills/jarn-framework-update/SKILL.md' and read" \
-      "     '.agents/skills/jarn-framework-update/assets/MIGRATIONS.md' from" \
-      "     '${CURRENT_AGENTS_VER:-v1.x}' to '${VERSION}'." \
-      "  2. Diff '.agents/.jarn-templates/' against 'AGENTS.md', 'docs/specs/*'," \
-      "     and active 'docs/adr/*' (replace legacy backslash shortcuts with" \
-      "     1-to-1 ,, hotkeys, ensure Ownership Matrix & Do-Not-Undo Invariants," \
-      "     stamp Jarn ${VERSION}, keep AGENTS.md <= 2,500 chars) while" \
-      "     preserving project commands." \
-      "  3. Present a concise Migration Plan first via Adaptive Checkpoint" \
-      "     ([,,p] Proceed | [,,a] Auto), then verify with jarn-verify.sh." \
+      "  1. Branch Gate: if on 'main' in safe mode, immediately run" \
+      "     'git checkout -b chore/jarn-v2-upgrade' to carry synced '.agents/'" \
+      "     onto an isolated branch before editing docs." \
+      "  2. Follow '.agents/skills/jarn-framework-update/SKILL.md' and" \
+      "     '.agents/skills/jarn-framework-update/assets/MIGRATIONS.md'" \
+      "     ('${CURRENT_AGENTS_VER:-v1.x}' -> '${VERSION}'): synthesize Subsystem" \
+      "     Registry from 'docs/specs/*', preserve Active Commands, extract" \
+      "     custom REVIEW.md/DESIGN.md rules before removing empty boilerplate," \
+      "     fix dead v1 links in root docs/shims, and rename '.scratch/*/issues'" \
+      "     to 'packets/' if present." \
+      "  3. Present a surgical Migration Plan via Adaptive Checkpoint" \
+      "     ([,,p] Proceed | [,,a] Auto), then run 'jarn-verify.sh --check-sizes'." \
       "----------------------------------------------------------------------"
     ;;
   update-same)
