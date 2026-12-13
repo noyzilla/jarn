@@ -44,4 +44,5 @@ sh install.sh -g --init ./my-project --mode safe --shims
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Swarm-Native principles and module layout
 - [docs/README.md](docs/README.md) — Documentation taxonomy (`specs/`, `adr/`, `howto/`, `exp/`)
 - [docs/adr/0012-swarm-native-v2-architecture.md](docs/adr/0012-swarm-native-v2-architecture.md) — Jarn v2 architectural decision & Do-Not-Undo Invariants
+- [docs/howto/workflow-multi-agent-cheatsheet.md](docs/howto/workflow-multi-agent-cheatsheet.md) — Multi-agent routing (`Gemini App` / `agy` / `Cloud`), 1-to-1 `,,` hotkeys, and v1->v2 upgrade cheat sheet
 - [docs/howto/language-presets.md](docs/howto/language-presets.md) — Verification command presets for Go, TS/Node, Python, Rust, and Java/Kotlin
