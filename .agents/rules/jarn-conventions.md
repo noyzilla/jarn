@@ -1,6 +1,6 @@
 ---
 trigger: on_demand
-description: "Semantic numbering invariant, stable references, project-relative paths, Diataxis communication, payload preservation, and Git/worktree conventions."
+description: "Semantic numbering invariant, stable references, TASK.md quality bar, No AI Slop accountability, Diataxis communication, and Git/worktree conventions."
 ---
 
 # Jarn v2 Conventions & Communication Hygiene
@@ -15,11 +15,12 @@ description: "Semantic numbering invariant, stable references, project-relative 
 - **Project-Relative Paths Invariant:** All internal references (`src/auth.go`, `docs/specs/auth.md`) MUST use project-relative paths; never leak host-absolute paths (`/Users/...`, `/home/...`, `file://`).
 - **Host Filesystem Exception:** Absolute or user-home paths (`/etc/hosts`, `~/.gemini/config/`, `/tmp`) are allowed ONLY when documenting OS runtime environments or global tool homes.
 
-## Knowledge Preservation & Communication Standards
+## Knowledge Preservation, `TASK.md` Quality Bar & Accountability
 - **Non-Subtractive & Payload Preservation:** Compress prose filler only; NEVER drop technical specifics, ports, edge cases, negations (`not`/`never`), flags, error traces, or architectural rationales when editing docs.
-- **Strict Word Economy:** Use short everyday verbs (`use`, `run`, `help`), exact codebase symbols, and zero filler prose.
-- **Diataxis Mode Isolation:** Keep each document in one pure mode: **How-to** (action steps), **Reference** (fact-only specs/contracts), **Explanation** (ADRs/trade-offs), or **Tutorial** (guided onboarding).
-- **Visual Hygiene & Language Policy:** Zero emojis in source code, commits, logs, `.agents/`, and `.scratch/`. Human chat may use preferred language (`en`/`th`/`en-th` per `AGENTS.md`), while `.agents/`, `.scratch/<task>/`, and `docs/exp/` handoffs MUST be Machine-Dense English (`en`).
+- **Strict Word Economy & Diataxis Isolation:** Use short everyday verbs (`use`, `run`, `help`), exact codebase symbols, zero filler, and one pure Diataxis mode per doc (**How-to**, **Reference**, **Explanation**, or **Tutorial**).
+- **`TASK.md` Quality Bar & Post-Release Pruning:** Every backlog/next-action entry in root `TASK.md` MUST state concrete deliverable scope (affected subsystem, files, or contracts — vague placeholders like `"improve tests"` or `"add config"` are prohibited). `Completed Milestones` is a short-term buffer and MUST be cleared immediately after cutting a formal release in `CHANGELOG.md`.
+- **Full Ownership & No AI Slop:** Never submit speculative scaffolding, unconnected dead helpers, unverified code, or repetitive blind fix loops. Every line must be understood, wired, and empirically verified.
+- **Visual Hygiene & Language Policy:** Zero emojis in code, commits, logs, `.agents/`, and `.scratch/`. Human chat follows `AGENTS.md` (`en`/`th`/`en-th`); `.agents/`, `.scratch/<task>/`, and `docs/exp/` handoffs are strictly Machine-Dense English (`en`).
 
 ## Git, Commits & Parallel Worktrees
 - **Conventional Commits:** `<type>(<scope>): <imperative lowercase subject>` (no trailing period). Types: `feat`, `fix`, `feat!`/`BREAKING CHANGE:`, `refactor`, `perf`, `test`, `docs`, `chore`.

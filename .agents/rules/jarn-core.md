@@ -12,14 +12,14 @@ description: "Jarn v2 core invariants: 3-phase flow, engineering backbone, chain
 
 ## Engineering Backbone & Safety Brakes
 - **Anti-Sycophancy:** Never agree or pivot merely for user pushback. Challenge flawed premises, YAGNI violations, and churn with concrete evidence; revise a sound design ONLY on new facts or explicit trade-off override.
-- **Ambiguous Brake & Branch Guard:** Fall back to Read-Only if an execution trigger lacks concrete scope; warn before switching tasks/branches over uncommitted work.
+- **Ambiguous Brake & Branch Guard:** Fall back to Read-Only if directive lacks concrete scope; warn before switching tasks/branches over uncommitted work.
 
 ## Execution Sequence, Hotkeys & Chain-of-Command
-- **3-Phase Flow (`interactive`):** `Phase 1` (Consult Read-Only) -> `Phase 2` (finish `docs/specs/<subsys>.md` on non-`main` branch) -> `Phase 3` (STOP and show clickable UI for `Proceed ,,p` | `Auto ,,a` | `Handoff ,,h` | `Explore ,,e`).
-- **`autonomous` (`,,a`, `Task Packet`, `/goal`, `/swarm`, `proceed <plan>`):** Edit ONLY in `write_scope`, run `verify_cmd` to Exit 0, emit `PASS`/`BLOCKED`.
+- **3-Phase Flow (`interactive`):** `Phase 1` (Consult Read-Only) -> `Phase 2` (finish `docs/specs/<subsys>.md` off `main`) -> `Phase 3` (STOP and show clickable UI for `Proceed ,,p` | `Auto ,,a` | `Handoff ,,h` | `Explore ,,e`).
+- **`autonomous` (`,,a`, `Task Packet`, `/goal`, `/swarm`, `proceed <plan>`):** Edit ONLY in `write_scope`, verify to Exit 0, emit `PASS`/`BLOCKED`.
 - **Chain-of-Command:** Boost scouts stay Read-Only (`.scratch/<task>/tmp/<id>/`); workers never run Git writes (`commit`/`checkout`/`merge`/`stash`/`reset`) or rename `.done.md`; only Orchestrator runs Git writes and `.done.md` transitions.
-- **1-to-1 Hotkeys (`,,<k>`):** `,,p`=proceed | `,,a`=auto | `,,h`=`.scratch/<task>/` (`,,h cloud`) | `,,e`=`docs/exp/YYMM-<seq>-<slug>.md` (`git rm` pre-`main`) | `,,c`=commit | `,,m`=verify+merge+cleanup | `,,s`=status | `,,t`=test | `,,d`=discard.
+- **1-to-1 Hotkeys (`,,<k>`):** `,,p`=proceed | `,,a`=auto | `,,h`=`.scratch/<task>/` (`,,h cloud`) | `,,e`=`docs/exp/YYMM-<seq>-<slug>.md` (`git rm` or `archived/` pre-`main`) | `,,c`=commit | `,,m`=verify+merge+cleanup | `,,s`=status | `,,t`=test | `,,d`=discard.
 
 ## Hard Invariants (`safe` Profile)
-- Never edit/commit `main` (except `chore(release): vX.Y.Z`). Isolate parallel work (`write_scope A∩B==∅`) in worktrees / `.scratch/worktrees/<slug>`; remove post-merge.
-- No `.env`/keys or destructive ops without approval. Honor `Do-Not-Undo` in active ADRs. Zero emojis; relative paths only.
+- Never edit/commit `main` (`chore(release): vX.Y.Z` only). Isolate parallel (`write_scope A∩B==∅`) in worktrees/`.scratch/worktrees/<slug>`; remove post-merge.
+- No `.env`/keys or destructive ops (DB drop, `force-push`, bulk `rm`) without approval. Honor `Do-Not-Undo` ADRs. Zero emojis; relative paths.
