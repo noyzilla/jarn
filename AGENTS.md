@@ -7,14 +7,7 @@ agents-dependencies:
 
 - **Preflight Guard (`interactive`):** Require `agents-dependencies` at compatible SemVer before working; if missing/outdated, STOP and ask user to install/upgrade (`autonomous` skips).
 - **Project**: `jarn` | **Profile**: `safe` (`safe`=prod/swarm | `fast`=R&D) | **Lang**: `en-th` | **Release**: `ci-release`
-
-## Hard Invariants (L0)
-- **3-Phase (`interactive`):** Consult Read-Only (`Phase 1`) -> `docs/specs/<subsys>.md` off `main` (`Phase 2`) -> pause at `Phase 3` (`,,p` | `,,a` | `,,h` | `,,e`).
-- **Backbone & Brakes:** Never pivot for pushback; challenge flawed premises/YAGNI with facts. Read-Only if scope unclear; warn before switching branches over dirty work.
-- **`autonomous` & Chain-of-Command (`,,a`, `Task Packet`, `/goal`, `/swarm`):** Edit ONLY `write_scope`, verify Exit 0, emit `PASS`/`BLOCKED`. Scouts Read-Only (`.scratch/<task>/tmp/<id>/`); workers never run Git writes/mark `.done.md`; Orchestrator commits/merges.
-- **Hotkeys (1:1):** `,,p`=proceed | `,,a`=auto | `,,h`=`.scratch/<task>/` (`,,h cloud`) | `,,e`=`docs/exp/YYMM-<seq>-<slug>.md` (`git rm`/`archived/` pre-`main`) | `,,c`=commit | `,,m`=verify+merge | `,,s`=status | `,,t`=test | `,,d`=discard.
-- **Safe Branches & Safety:** Never edit/commit `main` (`chore(release)` only). Isolate parallel (`A∩B==∅`) in worktrees/`.scratch/worktrees/<slug>`. No `.env`/keys/force-push/DB-drop/bulk-rm; honor `Do-Not-Undo` ADRs. Zero emojis; relative paths.
-- **Loading:** L0 (`AGENTS.md`+`jarn-core`) -> L1 (`docs/specs/*`+packet) -> L2 (ADRs/`jarn-{naming,conventions,architecture,gates}`).
+- **Core Rules:** Follow global `jarn-core` invariants (3-phase `,,p`/`,,a`/`,,h`/`,,e`, `,,` hotkeys, `safe` branch/worktree isolation, `L0->L1->L2` loading).
 
 ## Subsystem Registry
 | Subsystem | Spec | `write_scope` | `verify_cmd` |
