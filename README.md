@@ -32,10 +32,15 @@ curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh 
 ```
 
 ### 2. Gemini App Tasks Setup (One-Time Cloud Skill)
-Gemini App Tasks does not auto-read `AGENTS.md` or local disk skills on Turn 1. If you use **Gemini App Tasks** with Connected Folders, install the lightweight, Jarn-agnostic [`agents-preflight`](docs/howto/agents-preflight/SKILL.md) skill into your Google account **once** (never store Jarn rules itself in Cloud, so fresh machines never false-pass):
-- **Option 1 (UI Upload):** Open **Skills Manager** in Gemini App and upload `docs/howto/agents-preflight/SKILL.md`.
-- **Option 2 (In-Chat Import):** Connect this repository in a Gemini App Task and instruct it to save `docs/howto/agents-preflight/SKILL.md` as a user skill.
-- Once enabled, Gemini App checks `AGENTS.md` -> verifies `agents-dependencies` on your local disk (`$HOME/.jarn/VERSION` or `.agents/`) -> stops with an install/upgrade notice if missing, or loads `$HOME/.jarn/` locally when satisfied.
+Gemini App Tasks does not auto-read `AGENTS.md` or local disk skills on Turn 1. If you use **Gemini App Tasks** with Connected Folders, install the lightweight, Jarn-agnostic [`agents-preflight`](docs/howto/agents-preflight/SKILL.md) skill into your Google account **once** (never store Jarn rules itself in Cloud, so fresh machines never false-pass).
+
+Copy and paste this prompt into a **Gemini App** chat (no repo clone needed):
+
+```text
+Fetch the file docs/howto/agents-preflight/SKILL.md from GitHub repo noyzilla/jarn (main branch) and set up "agents-preflight" in Gemini Skills (update if it already exists, and ensure it is enabled). Verify the saved skill content matches the source file.
+```
+
+Once enabled, Gemini App checks `AGENTS.md` -> verifies `agents-dependencies` on your local disk (`$HOME/.jarn/VERSION` or `.agents/`) -> stops with an install/upgrade notice if missing, or loads `$HOME/.jarn/` locally when satisfied.
 
 ### 3. Local Project Vendor (Optional `-l` / `--local`)
 Vendors `.agents/` (`rules/`, `skills/`, `jarn-verify.sh`, `templates/`) + git-ignored Shadow Templates (`.agents/.jarn-templates/`) directly inside a repository with Zero-Conflict Seeding — useful for shared team repos or ephemeral Cloud VMs:
