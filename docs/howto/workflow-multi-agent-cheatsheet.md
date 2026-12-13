@@ -82,6 +82,9 @@ curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
 
 # สร้างโปรเจคใหม่แบบคลีน (ได้ AGENTS.md ที่ประกาศ agents-dependencies โดยไม่มีโฟลเดอร์ .agents/ ของ Jarn)
 sh install.sh --init <target-project-dir> --mode safe
+
+# ย้ายโปรเจคเก่าที่เคยลง .agents/ แบบ Local ให้มาใช้แบบ Global (ลบเฉพาะไฟล์ Jarn เหลือไฟล์ custom ของโปรเจคไว้)
+curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
 ```
 - **หมายเหตุสำหรับ Gemini App Tasks:** ต้องติดตั้งสกิลกลาง [`agents-preflight`](agents-preflight/SKILL.md) ไว้ในบัญชี Cloud ของ Gemini App **1 ครั้ง** (เพื่อให้อ่าน `AGENTS.md` และตรวจ `$HOME/.jarn/VERSION` บนเครื่องจริงทุกครั้งที่เปิดโฟลเดอร์)
 

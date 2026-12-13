@@ -16,6 +16,7 @@ METHOD="${JARN_METHOD:-curl}"
 
 INSTALL_SCOPE="global"
 SYNC_GLOBAL_RULES=true
+CLEAN_LOCAL=false
 SAFETY_MODE="safe"
 CREATE_SHIMS=false
 TARGETS=""
@@ -27,6 +28,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     -g|--global) INSTALL_SCOPE="global"; shift 1 ;;
     -l|--local) INSTALL_SCOPE="local"; shift 1 ;;
+    --clean|--clean-local) INSTALL_SCOPE="global"; CLEAN_LOCAL=true; shift 1 ;;
     --rules) SYNC_GLOBAL_RULES=true; shift 1 ;;
     --no-rules) SYNC_GLOBAL_RULES=false; shift 1 ;;
     --shims) CREATE_SHIMS=true; shift 1 ;;
@@ -43,7 +45,7 @@ while [ $# -gt 0 ]; do
     --from-local) FROM_LOCAL="${2:-}"; shift 2 ;;
     gh|--gh) METHOD="gh"; shift 1 ;;
     -h|--help)
-      echo "Usage: install.sh [-g|--global|-l|--local] [--rules|--no-rules] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
+      echo "Usage: install.sh [-g|--global|-l|--local] [--clean [target-dir]] [--rules|--no-rules] [--targets gemini,claude,cursor] [--init <dir>] [--mode safe|fast] [--shims] [--gh] [--from-local <dir>] [target-dir]"
       exit 0
       ;;
     -*) echo "Error: Unknown option '$1'" >&2; exit 2 ;;
@@ -289,6 +291,55 @@ sync_machine_jarn_bundle() {
   fi
 }
 
+# Helper: clean vendored Jarn files from a project while preserving custom .agents/ files
+clean_local_jarn_from_dir() {
+  clean_root="$1"
+  if [ -f "${clean_root}/install.sh" ] && [ -f "${clean_root}/templates/AGENTS.md" ]; then
+    echo "Error: Refusing to run --clean on the Jarn source repository itself (${clean_root})." >&2
+    exit 2
+  fi
+  agents_dir="${clean_root}/.agents"
+  if [ ! -d "${agents_dir}" ]; then
+    echo "  Clean skipped: no .agents/ directory in ${clean_root}"
+    return 0
+  fi
+
+  rm -rf "${agents_dir}/rules/jarn" 2>/dev/null || true
+  rm -f "${agents_dir}/rules/jarn-"* 2>/dev/null || true
+  rm -rf "${agents_dir}/skills/jarn-"* 2>/dev/null || true
+  rm -rf "${agents_dir}/templates" 2>/dev/null || true
+  rm -f "${agents_dir}/hooks.json" 2>/dev/null || true
+  rm -f "${agents_dir}/scripts/hook-guard.sh" "${agents_dir}/scripts/jarn-verify.sh" "${agents_dir}/scripts/jarn-framework-update.sh" "${agents_dir}/scripts/build-gemini-skill.sh" 2>/dev/null || true
+  rm -rf "${agents_dir}/.jarn-templates" "${agents_dir}/.jarn-version" 2>/dev/null || true
+
+  if [ -f "${agents_dir}/.gitignore" ]; then
+    grep -v '^\.jarn-templates/$' "${agents_dir}/.gitignore" > "${agents_dir}/.gitignore.tmp" || true
+    if [ -s "${agents_dir}/.gitignore.tmp" ]; then
+      mv "${agents_dir}/.gitignore.tmp" "${agents_dir}/.gitignore"
+    else
+      rm -f "${agents_dir}/.gitignore.tmp" "${agents_dir}/.gitignore"
+    fi
+  fi
+
+  for sub in rules skills scripts; do
+    rmdir "${agents_dir}/${sub}" 2>/dev/null || true
+  done
+  rmdir "${agents_dir}" 2>/dev/null || true
+
+  echo "  Cleaned local Jarn files from: ${clean_root} (custom .agents/ files preserved)"
+  echo ""
+  printf '%s\n' \
+    "----------------------------------------------------------------------" \
+    "  [AI NEXT STEP — CLEAN LOCAL TO GLOBAL]" \
+    "----------------------------------------------------------------------" \
+    "  1. Ensure 'AGENTS.md' declares 'agents-dependencies: { jarn: \"^${SEMVER}\" }'" \
+    "     plus the 1-line Preflight Guard (see '$HOME/.jarn/skills/jarn-framework-update/assets/templates/AGENTS.md')." \
+    "  2. Replace '.agents/scripts/jarn-verify.sh' references in 'AGENTS.md'" \
+    "     with 'jarn-verify' (or 'sh \"\$HOME/.jarn/scripts/jarn-verify.sh\"')." \
+    "  3. Run 'jarn-verify --mode safe' to verify Exit 0." \
+    "----------------------------------------------------------------------"
+}
+
 # ======================================================================
 # GLOBAL MODE (-g / --global): Sync skills & machine bundle into homes
 # ======================================================================
@@ -406,6 +457,11 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
     if [ "${CREATE_SHIMS}" = "true" ]; then
       seed_shims "${INIT_ABS}"
     fi
+  fi
+  if [ "${CLEAN_LOCAL}" = "true" ]; then
+    mkdir -p "${TARGET_DIR}"
+    CLEAN_ABS=$(cd "${TARGET_DIR}" && pwd)
+    clean_local_jarn_from_dir "${CLEAN_ABS}"
   fi
   echo "======================================================================"
   exit 0
