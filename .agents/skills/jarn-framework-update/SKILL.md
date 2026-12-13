@@ -13,8 +13,8 @@ description: "Adopt or upgrade Jarn v2 in a project (.agents/ local default or -
   - Run `git status --porcelain` before running `install.sh`: if unrelated feature edits are dirty in the working tree, STOP and ask the user to commit, stash, or park them first so framework updates never tangle with in-flight feature code.
   - Check `git branch --show-current`. If on `main` (including right after `install.sh` synced `.agents/`), immediately propose/run `git checkout -b chore/jarn-v2-upgrade` so framework changes sit on an isolated branch before running `jarn-verify.sh`.
 - **Sync Engine (Only If `install.sh` Was Not Just Run):**
-  - Default (Local `.agents/`): `sh install.sh` (purges legacy v1 rules/hooks, syncs `.agents/`, `jarn-verify.sh`, `.agents/.jarn-templates/`, and missing `.editorconfig`/`.gitignore`).
-  - Optional Global (`-g`): `sh install.sh -g [--rules]` (syncs `~/.gemini/config/skills/`, `~/.gemini/skills/`, `$HOME/.jarn/`, `~/.local/bin/jarn-verify`, and opt-in `~/.gemini/config/rules/`).
+  - Default (Global Machine Sync): `sh install.sh` (syncs `[jarn X.Y.Z]`-stamped skills, `~/.gemini/config/rules/`, `$HOME/.jarn/` + sandbox mirrors, and `~/.local/bin/jarn-verify`).
+  - Optional Local (`.agents/`): `sh install.sh -l` (purges legacy v1 rules/hooks, syncs `.agents/`, `jarn-verify.sh`, `.agents/.jarn-templates/`, and missing `.editorconfig`/`.gitignore`).
 - **Re-Ingest Updated Rules & Skills First (Mental Model Realignment):**
   - Before proposing edits to project root docs, read newly synced `.agents/rules/jarn-*.md` (or `$HOME/.jarn/rules/jarn-*.md`) and `assets/MIGRATIONS.md` (`<project_ver>` -> `<installed_ver>`) so Shadow Merge uses the newly installed standards rather than stale in-context memory.
 - **Draft Context-Aware Surgical Migration Plan & Pause at Checkpoint (`,,p` | `,,a`):**

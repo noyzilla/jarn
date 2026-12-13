@@ -73,25 +73,25 @@ git clone -b <branch> <repo-url> && cd <repo>
 
 ## 4. Installing & Upgrading Projects [การติดตั้งและอัปเกรด]
 
-Jarn v2 รองรับทั้งแบบ **ติดตั้งระดับเครื่อง (`-g --rules` แนะนำสำหรับ `agy` + `Gemini App Tasks`)** เพื่อไม่ให้มีไฟล์ `.agents/` ของ Jarn ปนในโปรเจคใหม่ และแบบ **ติดตั้งในโปรเจค (`-l` ค่าเริ่มต้น)** สำหรับทีมหรือ Cloud VM:
+Jarn v2 ใช้การ **ติดตั้งระดับเครื่องเป็นค่าเริ่มต้น (Global Default)** เพื่อไม่ให้มีไฟล์ `.agents/` ของ Jarn ปนในโปรเจคใหม่ ขณะที่ `AGENTS.md` (`agents-dependencies`) จะเป็นตัวตรวจเช็คว่าเครื่องนั้นลง Jarn ไว้แล้วหรือยัง:
 
-- **1) ลงบนเครื่อง Mac ครั้งเดียว (`-g --rules`) + สกิลกลาง Gemini App (`agents-preflight`):**
+- **1) ลงบนเครื่อง Mac ครั้งเดียว (Default) + สกิลกลาง Gemini App (`agents-preflight`):**
 ```sh
 # ซิงก์สกิล [jarn X.Y.Z], กฎ agy, ชุด $HOME/.jarn/ (สำหรับ Gemini App Tasks) และ ~/.local/bin/jarn-verify
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- -g --rules
+curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
 
 # สร้างโปรเจคใหม่แบบคลีน (ได้ AGENTS.md ที่ประกาศ agents-dependencies โดยไม่มีโฟลเดอร์ .agents/ ของ Jarn)
-sh install.sh -g --init <target-project-dir> --mode safe
+sh install.sh --init <target-project-dir> --mode safe
 ```
 - **หมายเหตุสำหรับ Gemini App Tasks:** ต้องติดตั้งสกิลกลาง [`agents-preflight`](agents-preflight/SKILL.md) ไว้ในบัญชี Cloud ของ Gemini App **1 ครั้ง** (เพื่อให้อ่าน `AGENTS.md` และตรวจ `$HOME/.jarn/VERSION` บนเครื่องจริงทุกครั้งที่เปิดโฟลเดอร์)
 
-- **2) ติดตั้งในโปรเจคหรืออัปเกรดโปรเจคเก่าจาก v1 -> v2 (โหมด Local `.agents/`):**
+- **2) ทางเลือกติดตั้งในโปรเจคหรืออัปเกรดโปรเจคเก่าจาก v1 -> v2 (โหมด `-l` / `--local`):**
 ```sh
-# ดึงเวอร์ชันล่าสุดจาก GitHub Releases ลง .agents/ ของโปรเจคปัจจุบัน
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
+# ดึงเวอร์ชันล่าสุดจาก GitHub Releases ลง .agents/ ของโปรเจคปัจจุบัน (เช่น ทีมหรือ Cloud VM)
+curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- -l
 
 # หรือติดตั้งจากโฟลเดอร์ jarn ในเครื่องโดยตรง
-sh <path-to-jarn>/install.sh --from-local <path-to-jarn> .
+sh <path-to-jarn>/install.sh -l --from-local <path-to-jarn> .
 ```
 - ทันทีที่รันจบ สคริปต์จะล้างไฟล์กฎ v1 เดิมทิ้ง วาง `.agents/` ตัวใหม่ และพ่นบล็อก **`[AI NEXT STEP]`** สั่งให้ AI รันสกิล `jarn-framework-update` อัตโนมัติ (แตก Branch `chore/jarn-v2-upgrade` หนี `main` -> ดึงคำสั่งเทสต์เดิมและสังเคราะห์ `Subsystem Ownership Registry` ลง `AGENTS.md` -> ย้ายกฎที่มีค่าจาก `REVIEW.md`/`DESIGN.md` ก่อนลบไฟล์ตัวอย่างเปล่า -> ซ่อมลิงก์ตายในเอกสาร/Shims -> ย้าย `.scratch/*/issues/` เป็น `packets/` -> หยุดเสนอแผนให้กด `,,p` หรือ `,,a`)
 

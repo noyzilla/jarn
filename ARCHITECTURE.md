@@ -8,7 +8,7 @@ Jarn v2 is a **Swarm-Native, Tool-Agnostic AI Development Blueprint** designed f
 - **3-Phase Sequence, Engineering Backbone & Two-Axis Control**: Separate **Execution Mode** (`interactive` Read-Only discovery -> finish Spec off `main` -> clickable `Phase 3` checkpoint with 1-to-1 `,,` hotkeys and anti-sycophancy `Engineering Backbone`, vs `autonomous` Chain-of-Command execution) from **Safety Profile** (`safe` production/swarm vs `fast` R&D/PoC).
 - **Parallel-by-Contract (Disjoint Ownership)**: Enable safe concurrent subagent execution whenever subsystem `write_scope` boundaries are disjoint (`write_scope(A) ∩ write_scope(B) == ∅`).
 - **Automated Verification Gates**: Replace manual human ceremonies with machine-verifiable checks (`jarn-verify.sh`, subsystem `verify_cmd`, Exit Code `0`).
-- **Local-First + `-g` Machine Bundle Distribution**: Default to vendoring `.agents/` per project (`sh install.sh`, like `npm install`) for Clone-and-Run portability, while supporting `-g|--global` machine-wide sync (`~/.gemini/config/skills/`, `~/.gemini/skills/`, `$HOME/.jarn/` + Gemini App sandbox mirrors, `~/.claude/skills/`, `~/.cursor/skills/`, `~/.local/bin/jarn-verify`, and opt-in `--rules`) paired with declarative `agents-dependencies` frontmatter in `AGENTS.md` (zero Cloud Jarn skill drift).
+- **Global-First Machine Sync + Optional `-l` Vendoring**: Default to global machine sync (`sh install.sh`, equivalent to `-g --rules`) writing `[jarn X.Y.Z]`-stamped skills, `~/.gemini/config/rules/`, `$HOME/.jarn/` + Gemini App sandbox mirrors, and `~/.local/bin/jarn-verify` while keeping downstream projects free of `.agents/` Jarn bloat (enforced via `agents-dependencies` frontmatter in `AGENTS.md`). Optional `-l|--local` vendors `.agents/` directly into repositories when needed.
 - **Linear Version Lifecycle**: Forward development on `main` with SemVer tags ([adr-0006](docs/adr/0006-linear-version-lifecycle.md)).
 
 ## Core Modules
@@ -16,7 +16,7 @@ Jarn v2 is a **Swarm-Native, Tool-Agnostic AI Development Blueprint** designed f
 - **Layered Rules (`.agents/rules/`)**: One `always_on` core rule (`jarn-core.md`) + four `on_demand` rules (`jarn-naming.md`, `jarn-conventions.md`, `jarn-architecture.md`, `jarn-gates.md`).
 - **On-Demand Skills (`.agents/skills/`)**: Machine-dense runbooks (`jarn-consult`, `jarn-spec`, `jarn-decisions`, `jarn-diagnostics`, `jarn-review`, `jarn-release`, `jarn-framework-update`, `jarn-summary`) stamped with `[jarn X.Y.Z]` on install/release.
 - **Tool-Agnostic Verifier (`.agents/scripts/jarn-verify.sh`)**: Pure POSIX `sh` verifier validating branch/mode, secret/key safety, rename-aware `write_scope`, root/scratch hygiene, and tiered size budgets.
-- **Unified Installer (`install.sh`)**: Pure POSIX `sh` installer defaulting to local `.agents/` setup + Shadow Templates (emitting scenario-aware `[AI NEXT STEP]` blocks), plus `-g|--global [--rules]`, full clean-repo `--init <dir>`, `--shims`, and `--mode safe|fast`.
+- **Unified Installer (`install.sh`)**: Pure POSIX `sh` installer defaulting to global machine sync (`--rules` enabled, `--no-rules` opt-out) + clean `--init <dir>` project seeding, with `-l|--local` for per-repo `.agents/` + Shadow Templates (`--shims`, `--mode safe|fast`).
 
 ## System Documentation
 See [docs/README.md](docs/README.md) for taxonomy:
