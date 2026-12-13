@@ -6,6 +6,14 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-13
+
+### Added
+- **Mandatory Skill & Rule Reload in Prompts and Installer Directives**: Updated `README.md` (`Initialize`, `Migrate`, `Update` prompts) and all `install.sh` `[AI NEXT STEP]` blocks to instruct agents to re-read newly synced `rules/jarn-*.md` and `skills/jarn-*/SKILL.md` before editing so stale in-memory context is replaced.
+
+### Fixed
+- **Global Migration Link Hygiene (`jarn-framework-update` & `README.md`)**: Explicitly prohibited writing machine-local `~/.jarn/...` or `$HOME/.jarn/...` paths into repository docs during `-g` Global migrations; agents now remove `.agents/templates/*` links (templates live in skill `assets/`) and replace `.agents/rules/*` or `.agents/skills/*` links with logical names (`jarn-core`, `jarn-gates`, `jarn-conventions`, `jarn-architecture`, `jarn-naming`, `jarn-spec`, `jarn-review`) or `AGENTS.md`.
+
 ## [2.2.2] - 2026-12-13
 
 ### Changed
