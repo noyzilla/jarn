@@ -39,6 +39,12 @@ sh install.sh -g --rules
 sh install.sh -g --init ./my-project --mode safe
 ```
 
+### 3. Gemini App Tasks Setup (One-Time Cloud Skill)
+Gemini App Tasks does not auto-read `AGENTS.md` or local disk skills on Turn 1. If you use **Gemini App Tasks** with Connected Folders, install the lightweight, Jarn-agnostic [`agents-preflight`](docs/howto/agents-preflight/SKILL.md) skill into your Google account **once** (never store Jarn rules itself in Cloud, so fresh machines never false-pass):
+- **Option 1 (UI Upload):** Open **Skills Manager** in Gemini App and upload `docs/howto/agents-preflight/SKILL.md`.
+- **Option 2 (In-Chat Import):** Connect this repository in a Gemini App Task and instruct it to save `docs/howto/agents-preflight/SKILL.md` as a user skill.
+- Once enabled, Gemini App checks `AGENTS.md` -> verifies `agents-dependencies` on your local disk (`$HOME/.jarn/VERSION` or `.agents/`) -> stops with an install/upgrade notice if missing, or loads `$HOME/.jarn/` locally when satisfied.
+
 ## Architecture & Docs
 - [AGENTS.md](AGENTS.md) — Thin L0 entrypoint, `,,` hotkeys, and Subsystem Ownership Registry
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Swarm-Native principles and module layout
