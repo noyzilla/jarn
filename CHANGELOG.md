@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-13
+
+### Changed
+- **Minimal `AGENTS.md` Entrypoints (`AGENTS.md`, `templates/AGENTS.md`, `jarn-framework-update`)**: Removed the remaining `Core Rules` summary line from `AGENTS.md` (`1,202` chars) and `templates/AGENTS.md` (`1,087` chars) so `AGENTS.md` carries zero duplicated `jarn-core.md` rules or hotkeys.
+
 ## [2.3.1] - 2026-12-13
 
 ### Changed
