@@ -48,6 +48,13 @@ curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh 
 sh install.sh -l [--mode safe|fast] [--shims] [--gh] [--from-local <path>] [target-dir]
 ```
 
+## AI Quick Prompts
+Copy any of these short prompts into your AI chat inside a target project:
+
+- **Migrate Local (`.agents/`) to Global:** `Run install.sh --clean . to migrate from local .agents/ to Global Jarn, then update AGENTS.md (agents-dependencies + jarn-verify), Subsystem Registry, and docs.`
+- **Initialize a Clean Project:** `Run install.sh --init . to initialize clean Global Jarn, then fill AGENTS.md commands and Subsystem Registry from the project manifests.`
+- **Update Jarn & Align Docs:** `Run install.sh to update Global Jarn, then run jarn-framework-update to align AGENTS.md, specs, and docs with the installed version.`
+
 ## Architecture & Docs
 - [AGENTS.md](AGENTS.md) — Thin L0 entrypoint, `agents-dependencies` guard, `,,` hotkeys, and Subsystem Registry
 - [ARCHITECTURE.md](ARCHITECTURE.md) — Swarm-Native principles and module layout
