@@ -81,7 +81,7 @@ Jarn v2 ใช้การ **ติดตั้งระดับเครื่
 curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
 
 # สร้างโปรเจคใหม่แบบคลีน (ได้ AGENTS.md ที่ประกาศ agents-dependencies โดยไม่มีโฟลเดอร์ .agents/ ของ Jarn)
-sh install.sh --init <target-project-dir> --mode safe
+curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init <target-project-dir> --mode safe
 
 # ย้ายโปรเจคเก่าที่เคยลง .agents/ แบบ Local ให้มาใช้แบบ Global (ลบเฉพาะไฟล์ Jarn เหลือไฟล์ custom ของโปรเจคไว้)
 curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
@@ -92,9 +92,6 @@ curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh 
 ```sh
 # ดึงเวอร์ชันล่าสุดจาก GitHub Releases ลง .agents/ ของโปรเจคปัจจุบัน (เช่น ทีมหรือ Cloud VM)
 curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- -l
-
-# หรือติดตั้งจากโฟลเดอร์ jarn ในเครื่องโดยตรง
-sh <path-to-jarn>/install.sh -l --from-local <path-to-jarn> .
 ```
 - ทันทีที่รันจบ สคริปต์จะล้างไฟล์กฎ v1 เดิมทิ้ง วาง `.agents/` ตัวใหม่ และพ่นบล็อก **`[AI NEXT STEP]`** สั่งให้ AI รันสกิล `jarn-framework-update` อัตโนมัติ (แตก Branch `chore/jarn-v2-upgrade` หนี `main` -> ดึงคำสั่งเทสต์เดิมและสังเคราะห์ `Subsystem Ownership Registry` ลง `AGENTS.md` -> ย้ายกฎที่มีค่าจาก `REVIEW.md`/`DESIGN.md` ก่อนลบไฟล์ตัวอย่างเปล่า -> ซ่อมลิงก์ตายในเอกสาร/Shims -> ย้าย `.scratch/*/issues/` เป็น `packets/` -> หยุดเสนอแผนให้กด `,,p` หรือ `,,a`)
 
