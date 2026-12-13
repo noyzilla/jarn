@@ -19,5 +19,5 @@ All contributors (human engineers and AI agents) follow the same automated verif
 - Update `templates/` in lockstep whenever changing generic project templates so Jarn-specific metadata never leaks downstream.
 - Run the full verification gate before merging or opening a PR:
   ```sh
-  sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh .agents/scripts/build-gemini-skill.sh"
+  sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
   ```

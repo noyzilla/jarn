@@ -28,15 +28,15 @@ curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
 sh install.sh [--mode safe|fast] [--shims] [--gh] [--from-local <path>] [target-dir]
 ```
 
-### 2. Global Skill Sync (`-g` / `--global` — External or Clean Repos)
-Syncs on-demand `jarn-*` skills directly into detected native AI tool homes (`~/.gemini/skills/`, `~/.gemini/antigravity/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`) without modifying global `GEMINI.md` / `CLAUDE.md`:
+### 2. Global Machine Sync (`-g` / `--global` — Zero `.agents/` Clean Projects)
+Syncs `[jarn X.Y.Z]`-stamped `jarn-*` skills into native AI tool homes (`~/.gemini/config/skills/`, `~/.gemini/skills/`, `~/.claude/skills/`, `~/.cursor/skills/`), writes the local machine bundle (`~/.jarn/` + Gemini App sandbox mirrors), installs `~/.local/bin/jarn-verify`, and optionally installs global rules (`--rules`) without modifying global `GEMINI.md` / `CLAUDE.md`:
 
 ```sh
-# Sync skills globally across detected AI tools
-sh install.sh -g
+# Sync skills, machine bundle (~/.jarn/), verifier CLI, and global rules
+sh install.sh -g --rules
 
-# Sync globally AND seed a thin self-contained AGENTS.md into an external project (no .agents/ folder)
-sh install.sh -g --init ./my-project --mode safe --shims
+# Seed a complete clean project (root docs + agents-dependencies guard in AGENTS.md, zero .agents/ Jarn files)
+sh install.sh -g --init ./my-project --mode safe
 ```
 
 ## Architecture & Docs
