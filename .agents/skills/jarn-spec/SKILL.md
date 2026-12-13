@@ -19,7 +19,7 @@ description: "Author or update Scoped Subsystem Specs (docs/specs/<subsystem>.md
   - `Inbound Callers`: Upstream controllers, CLI commands, workers, or services invoking this subsystem.
   - `Outbound Dependencies`: Downstream DB tables, caches, queues, libraries, or sub-modules called.
   - `interface_contract` & `verify_cmd`: Concrete input/output/error contracts and deterministic Exit-0 verification command.
-- **Synthesize (Global-Safe Template):** Follow `.agents/templates/docs/spec.md` (fallback: `../jarn-framework-update/assets/templates/spec.md` in `-g` global installs).
+- **Synthesize (Global-Safe Template):** Follow `.agents/templates/docs/spec.md` (fallback: `$HOME/.jarn/templates/docs/spec.md` or `../jarn-framework-update/assets/templates/spec.md` in `-g` installs).
 - **No Spec Drift Invariant & Mode Alignment:**
   - `interactive`: Write/update the spec on an isolated branch (`safe` mode) in `Phase 2`, then STOP at `Phase 3` checkpoint before editing application code.
   - Once approved, implementation MUST match the spec; never re-architect data models mid-coding without stopping to revise the spec first.
