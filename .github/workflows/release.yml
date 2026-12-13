@@ -1,36 +1,23 @@
-name: Release Please & Blueprint Package
+name: Release Blueprint Package
 
 on:
   push:
-    branches:
-      - main
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: write
-  pull-requests: write
-  issues: write
 
 jobs:
-  release-please:
+  release:
     runs-on: ubuntu-latest
     steps:
-      - name: Run Release Please
-        id: release
-        uses: googleapis/release-please-action@v4
-        with:
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
-
-      - name: Checkout Released Tag
-        if: ${{ steps.release.outputs.release_created }}
+      - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.release.outputs.tag_name }}
 
       - name: Verify & Package Blueprint Asset
-        if: ${{ steps.release.outputs.release_created }}
         env:
-          RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
           SEMVER="${RELEASE_TAG#v}"
@@ -77,12 +64,24 @@ jobs:
             -czf dist/jarn.tar.gz .agents templates
           (cd dist && sha256sum jarn.tar.gz > checksums.txt)
 
-      - name: Upload Release Assets
-        if: ${{ steps.release.outputs.release_created }}
+      - name: Extract Release Notes
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
         run: |
-          gh release upload "${{ steps.release.outputs.tag_name }}" \
-            dist/jarn.tar.gz \
-            dist/checksums.txt \
-            --clobber
+          VERSION="${TAG_NAME#v}"
+          awk -v ver="$VERSION" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" ver "]") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > dist/release-notes.md
+          if [ ! -s dist/release-notes.md ]; then
+            echo "No CHANGELOG section found for ${VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Publish Release Assets
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: dist/release-notes.md
+          files: |
+            dist/jarn.tar.gz
+            dist/checksums.txt

@@ -1,12 +1,12 @@
 ---
 agents-dependencies:
-  jarn: "^2.1.2" # x-release-please-version
+  jarn: "^2.1.2"
 ---
 
 # AGENTS.md (Jarn v2 — Swarm-Native)
 
 - **Preflight Guard (`interactive`):** Require `agents-dependencies` at compatible SemVer before working; if missing/outdated, STOP and ask user to install/upgrade (`autonomous` skips).
-- **Project**: `jarn` | **Profile**: `safe` (`safe`=prod/swarm | `fast`=R&D) | **Lang**: `en-th` | **Release**: `release-please`
+- **Project**: `jarn` | **Profile**: `safe` (`safe`=prod/swarm | `fast`=R&D) | **Lang**: `en-th` | **Release**: `ci-release`
 
 ## Hard Invariants (L0)
 - **3-Phase (`interactive`):** Consult Read-Only (`Phase 1`) -> `docs/specs/<subsys>.md` off `main` (`Phase 2`) -> pause at `Phase 3` (`,,p` | `,,a` | `,,h` | `,,e`).
