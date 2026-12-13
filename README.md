@@ -46,14 +46,30 @@ curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh 
 ```
 
 ## AI Quick Prompts
-Copy any of these prompts into your AI chat inside a target project (downloads directly from GitHub, no local `install.sh` needed):
+Copy any of these self-contained prompts into your AI chat inside a target project (downloads from GitHub; works even if the AI has no prior Jarn context):
 
-- **Migrate Local (`.agents/`) to Global:**
-  `curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .` — run this, then update `AGENTS.md` (`agents-dependencies` + `jarn-verify`), Subsystem Registry, and docs.
-- **Initialize a Clean Project:**
-  `curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init .` — run this, then fill `AGENTS.md` commands and Subsystem Registry from the project manifests.
-- **Update Jarn & Align Docs:**
-  `curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh` — run this, then run `jarn-framework-update` to align `AGENTS.md`, specs, and docs with the installed version.
+- **Migrate Local Jarn (`.agents/`) to Global:**
+  ```text
+  Migrate this repository from repo-local Jarn (.agents/) to Global Jarn (~/.jarn/ and ~/.gemini/skills/).
+  1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
+     This installs Jarn globally on the machine and removes only Jarn-managed files from .agents/ while preserving custom project files.
+  2. Read ~/.jarn/templates/AGENTS.md and ~/.jarn/skills/jarn-framework-update/SKILL.md.
+  3. Update root AGENTS.md to declare agents-dependencies.jarn, the Preflight Guard, and global jarn-verify, while keeping existing project commands and Subsystem Registry intact.
+  4. Fix any broken .agents/jarn-* path references in docs/ or README.md.
+  ```
+- **Initialize a Clean Project with Global Jarn:**
+  ```text
+  Initialize this project with Global Jarn (zero Jarn boilerplate in .agents/).
+  1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init . --mode safe
+     This installs Jarn globally (~/.jarn/, ~/.gemini/skills/, ~/.local/bin/jarn-verify) and scaffolds clean root docs (AGENTS.md, ARCHITECTURE.md, docs/, TASK.md, CHANGELOG.md).
+  2. Inspect the repository manifests (e.g. package.json, go.mod, pyproject.toml) and fill in AGENTS.md (Project, Core Verification Commands, and Subsystem Ownership Registry) and docs/README.md.
+  ```
+- **Update Global Jarn & Align Project Docs:**
+  ```text
+  Update Global Jarn on this machine and align this repository with the installed version.
+  1. Run: curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
+  2. Read ~/.jarn/skills/jarn-framework-update/SKILL.md and follow it to bump agents-dependencies.jarn in AGENTS.md and align docs/specs/ and root docs with the installed version.
+  ```
 
 ## Architecture & Docs
 - [AGENTS.md](AGENTS.md) — Thin L0 entrypoint, `agents-dependencies` guard, `,,` hotkeys, and Subsystem Registry
