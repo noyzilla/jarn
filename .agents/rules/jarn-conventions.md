@@ -1,33 +1,27 @@
 ---
 trigger: on_demand
-description: "Git commits, naming, zero-token status postfixes, and machine-dense style hygiene."
+description: "Semantic numbering invariant, stable references, project-relative paths, Diataxis communication, payload preservation, and Git/worktree conventions."
 ---
 
-# Jarn v2 Conventions
+# Jarn v2 Conventions & Communication Hygiene
 
-## Git & Commits
-- **Format:** `<type>(<scope>): <imperative lowercase subject>` (no trailing period).
-- **Types:** `feat:` (minor), `fix:` (patch), `feat!:`/`BREAKING CHANGE:` (major), `refactor:`, `perf:`, `test:`, `docs:`, `chore:`.
-- **Granularity:** Atomic logical commits; amend/squash fixup noise on local feature branches before merge.
-- **Autonomous Commits:** In `autonomous` mode (`,,a`), agents commit verified changes on their assigned branch/worktree without waiting for human commit prompts.
-- **Parallel Worktrees (Sandbox-Safe):** Never run `git checkout` or concurrent `git commit` in a shared working directory. Prefer tool-native worktree/isolation if available (`/swarm` or subagent worktree); otherwise isolate inside `.scratch/worktrees/<slug>`:
-  - Create: `git worktree add .scratch/worktrees/<slug> -b <type>/<slug>`
-  - Cleanup after merge (`,,m`): `git worktree remove .scratch/worktrees/<slug>`
+## Semantic Numbering vs. Positional Order Invariant
+- **Numbers Used Only for Sequence Are Prohibited:** Never use `1.`, `2.`, `3.`, `### 1.`, or sequential code comments (`// 1. Validate`, `// 2. Load`) merely to show reading or execution order. Use unnumbered bullets (`-`) and descriptive headings so inserting or reordering steps never forces renumbering diff noise.
+- **Semantic Numbers Permitted:** Use numbers ONLY when they carry domain identity: `Phase 1..3`, `GATE 1..3`, `L0..L2`, `Tier 1..2`, `P1`, `Retry 1`, protocol/SemVer versions (`v2.1.2`, `OAuth 2.0`), and document IDs (`adr-0012`, `exp-2612-1`).
+- **Code Comments:** Explain *why* an invariant or constraint exists, never narrate obvious syntax.
 
-## Naming & Slugs
-- **Slugs:** `kebab-case` path notation `[domain]-[subtopic]-[detail]` (e.g., `auth-oauth-google.md`).
-- **Config Keys:** `[NOUN]_[MODIFIER]_[UNIT]` (e.g., `TIMEOUT_MAX_MS`), matching `.env` prefix parity (`DATABASE_POOL_SIZE` -> `CONFIG.DATABASE.POOL_SIZE`).
-- **Code Identifiers:** Align with `CONTEXT.md` canonical terms; use intent-based names and boolean prefixes (`is_`, `has_`, `can_`, `should_`).
+## Stable References & Path Portability
+- **Avoid Positional Coupling:** Never write `"Step 3"`, `"the section above"`, `"previous item"`, or hardcoded counts (`"the five directories"`). Reference exact section titles, symbols, or Markdown links.
+- **Project-Relative Paths Invariant:** All internal references (`src/auth.go`, `docs/specs/auth.md`) MUST use project-relative paths; never leak host-absolute paths (`/Users/...`, `/home/...`, `file://`).
+- **Host Filesystem Exception:** Absolute or user-home paths (`/etc/hosts`, `~/.gemini/config/`, `/tmp`) are allowed ONLY when documenting OS runtime environments or global tool homes.
 
-## Zero-Token Status Postfixes
-Filter by filename before reading content:
-- Active: `<name>.md` (no postfix)
-- ADRs (`docs/adr/XXXX-<slug>`): `.superseded.md`, `.deprecated.md`, `.rejected.md`
-- Scratch packets (`.scratch/<task>/packets/`): `.done.md`, `.blocked.md`, `.deferred.md`, `.dropped.md`
+## Knowledge Preservation & Communication Standards
+- **Non-Subtractive & Payload Preservation:** Compress prose filler only; NEVER drop technical specifics, ports, edge cases, negations (`not`/`never`), flags, error traces, or architectural rationales when editing docs.
+- **Strict Word Economy:** Use short everyday verbs (`use`, `run`, `help`), exact codebase symbols, and zero filler prose.
+- **Diataxis Mode Isolation:** Keep each document in one pure mode: **How-to** (action steps), **Reference** (fact-only specs/contracts), **Explanation** (ADRs/trade-offs), or **Tutorial** (guided onboarding).
+- **Visual Hygiene & Language Policy:** Zero emojis in source code, commits, logs, `.agents/`, and `.scratch/`. Human chat may use preferred language (`en`/`th`/`en-th` per `AGENTS.md`), while `.agents/`, `.scratch/<task>/`, and `docs/exp/` handoffs MUST be Machine-Dense English (`en`).
 
-## Style & Documentation Hygiene
-- **Zero Emojis:** Prohibited in source code, commit subjects, logs, `.agents/`, and `.scratch/` files.
-- **Paths:** Always use project-relative paths (`src/auth.go`, `docs/specs/auth.md`); never host-absolute paths.
-- **Machine-Dense AI Artifacts:** `.agents/`, `.scratch/<task>/` (`plan.md`, `packets/*.md`), `docs/exp/` cross-machine handoffs, and trigger prompts MUST be English-only (`en`), imperative bullets/tables, zero filler prose — cutting subword token overhead and preventing code-symbol drift.
-- **Language Policy:** Human interactive chat may use any preferred language; root/user docs follow `AGENTS.md` (`en`, `th`, or `en-th`). `.agents/`, `.scratch/<task>/`, and `docs/exp/` handoffs are strictly `en`.
-- **Non-Subtractive:** Preserve existing technical specifics, ports, edge cases, and rationale when editing docs.
+## Git, Commits & Parallel Worktrees
+- **Conventional Commits:** `<type>(<scope>): <imperative lowercase subject>` (no trailing period). Types: `feat`, `fix`, `feat!`/`BREAKING CHANGE:`, `refactor`, `perf`, `test`, `docs`, `chore`.
+- **Orchestrator-Only Autonomous Commits:** In `autonomous` mode (`,,a`), ONLY the Top-Level Orchestrator commits verified changes; child/Boost subagents never run `git commit`, `checkout`, `merge`, `stash`, or `reset`. Amend/squash fixup noise on feature branches before merge (`,,m`).
+- **Sandbox-Safe Worktrees:** Prefer tool-native worktree isolation (`/swarm` or subagent worktree); otherwise isolate via `git worktree add .scratch/worktrees/<slug> -b <type>/<slug>` and remove via `git worktree remove` after `,,m`.
