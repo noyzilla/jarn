@@ -71,13 +71,23 @@ git clone -b <branch> <repo-url> && cd <repo>
 - **Worker Subagents** (ลูกทีมรับ `write_scope`): แก้เฉพาะใน `write_scope` + รัน `verify_cmd` จน Exit `0` แล้วส่ง `Executor Return Contract` (`PASS` / `BLOCKED` / `DISCOVERED`) ขึ้นหาหัวหน้า **ห้ามรัน `git commit` / `checkout` / `merge` และห้ามเปลี่ยนชื่อ `.done.md` เอง**
 - **Top-Level Orchestrator** (ตัวหัวหน้าสูงสุดที่คุยกับคน): เป็นผู้เดียวที่ถือสิทธิ์สั่ง Git (`branch`, `commit`, `merge`) และเปลี่ยนชื่อไฟล์ใบงานเป็น `XXXX-<slug>.done.md`
 
-## 4. Installing & Upgrading Projects [การติดตั้งและอัปเกรดโปรเจกต์เก่า]
+## 4. Installing & Upgrading Projects [การติดตั้งและอัปเกรด]
 
-Jarn v2 ทำงานสไตล์เดียวกับ `npm`: **ลง `.agents/` ไว้ในโปรเจกต์เป็นค่าเริ่มต้น (Default)** เพื่อให้ใช้ได้ครบทั้งใน Gemini App Connected Folders, `agy` และตอน `git clone` ขึ้น Cloud VM (ไม่จำเป็นต้องลง `-g` ซ้ำหากทุกโปรเจกต์มี `.agents/` อยู่แล้ว เพื่อกันสารบัญสกิลซ้ำ ~250 Tokens และกันเวอร์ชันตีกัน)
+Jarn v2 รองรับทั้งแบบ **ติดตั้งระดับเครื่อง (`-g --rules` แนะนำสำหรับ `agy` + `Gemini App Tasks`)** เพื่อไม่ให้มีไฟล์ `.agents/` ของ Jarn ปนในโปรเจคใหม่ และแบบ **ติดตั้งในโปรเจค (`-l` ค่าเริ่มต้น)** สำหรับทีมหรือ Cloud VM:
 
-- **ติดตั้งในโปรเจกต์ใหม่ หรืออัปเกรดโปรเจกต์เก่าจาก v1 -> v2 (แนะนำให้สั่งผ่าน AI ในโปรเจกต์นั้น):**
+- **1) ลงบนเครื่อง Mac ครั้งเดียว (`-g --rules`) + สกิลกลาง Gemini App (`agents-preflight`):**
 ```sh
-# ดึงเวอร์ชันล่าสุดจาก GitHub Releases
+# ซิงก์สกิล [jarn X.Y.Z], กฎ agy, ชุด $HOME/.jarn/ (สำหรับ Gemini App Tasks) และ ~/.local/bin/jarn-verify
+curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- -g --rules
+
+# สร้างโปรเจคใหม่แบบคลีน (ได้ AGENTS.md ที่ประกาศ agents-dependencies โดยไม่มีโฟลเดอร์ .agents/ ของ Jarn)
+sh install.sh -g --init <target-project-dir> --mode safe
+```
+- **หมายเหตุสำหรับ Gemini App Tasks:** ต้องติดตั้งสกิลกลาง [`agents-preflight`](agents-preflight/SKILL.md) ไว้ในบัญชี Cloud ของ Gemini App **1 ครั้ง** (เพื่อให้อ่าน `AGENTS.md` และตรวจ `$HOME/.jarn/VERSION` บนเครื่องจริงทุกครั้งที่เปิดโฟลเดอร์)
+
+- **2) ติดตั้งในโปรเจคหรืออัปเกรดโปรเจคเก่าจาก v1 -> v2 (โหมด Local `.agents/`):**
+```sh
+# ดึงเวอร์ชันล่าสุดจาก GitHub Releases ลง .agents/ ของโปรเจคปัจจุบัน
 curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
 
 # หรือติดตั้งจากโฟลเดอร์ jarn ในเครื่องโดยตรง
@@ -85,13 +95,9 @@ sh <path-to-jarn>/install.sh --from-local <path-to-jarn> .
 ```
 - ทันทีที่รันจบ สคริปต์จะล้างไฟล์กฎ v1 เดิมทิ้ง วาง `.agents/` ตัวใหม่ และพ่นบล็อก **`[AI NEXT STEP]`** สั่งให้ AI รันสกิล `jarn-framework-update` อัตโนมัติ (แตก Branch `chore/jarn-v2-upgrade` หนี `main` -> ดึงคำสั่งเทสต์เดิมและสังเคราะห์ `Subsystem Ownership Registry` ลง `AGENTS.md` -> ย้ายกฎที่มีค่าจาก `REVIEW.md`/`DESIGN.md` ก่อนลบไฟล์ตัวอย่างเปล่า -> ซ่อมลิงก์ตายในเอกสาร/Shims -> ย้าย `.scratch/*/issues/` เป็น `packets/` -> หยุดเสนอแผนให้กด `,,p` หรือ `,,a`)
 
-- **กรณีเดียวที่ใช้ `-g` (เมื่อต้องไปทำงานใน Repo คนอื่นที่ห้าม Commit `.agents/`):**
+- **คำสั่งล้าง Global Skills / Bundle (เมื่อต้องการถอดออกจากเครื่อง):**
 ```sh
-sh install.sh -g --init <target-project-dir>
-```
-- **คำสั่งล้าง Global Skills (เมื่อต้องการกลับไปใช้ `.agents/` ในแต่ละโปรเจกต์ล้วน 100%):**
-```sh
-rm -rf ~/.gemini/skills/jarn-* ~/.gemini/antigravity/skills/jarn-* ~/.claude/skills/jarn-* ~/.cursor/skills/jarn-*
+rm -rf ~/.jarn ~/.local/bin/jarn-verify ~/.gemini/config/rules/jarn-* ~/.gemini/config/skills/jarn-* ~/.gemini/skills/jarn-* ~/.gemini/users/*/.jarn ~/.claude/skills/jarn-* ~/.cursor/skills/jarn-*
 ```
 
 ## Verification & Health Check
