@@ -15,7 +15,7 @@ description: "Create, supersede, deprecate, or reject Lightweight ADRs in docs/a
   - Costly or difficult to reverse once adopted.
   - Evaluates multiple competing technologies, protocols, or infrastructure choices.
 - **List Existing & Allocate ID:** List `docs/adr/` filenames only (skip `.superseded.md`, `.deprecated.md`, `.rejected.md` unless auditing history) and allocate the next zero-padded 4-digit ID (`XXXX-<path-slug>.md`).
-- **Draft Lightweight ADR (Global-Safe Template):** Use `.agents/templates/docs/adr.md` (fallback: `$HOME/.jarn/templates/docs/adr.md` or `../jarn-framework-update/assets/templates/adr.md` in `-g` installs). MUST include:
+- **Draft Lightweight ADR (Skill-Bundled Template):** Use `assets/adr.md` (fallback: `.agents/templates/docs/adr.md`). MUST include:
   - `## Do-Not-Undo Invariants`: Explicit `Never <prohibited regression>: <why>` locks for stateless subagents.
   - Explicit **Positive Consequences** AND **Negative Consequences / Trade-offs** (never omit technical debt or operational costs), plus rejected alternatives with 1-line rationale.
 - **Mode Gate:** In `interactive` mode, align on Decision, Do-Not-Undo Invariants, and trade-offs before merging implementation.

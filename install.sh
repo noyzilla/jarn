@@ -252,6 +252,22 @@ sync_skills_to_dir() {
     fi
   done
 
+  # Bundle per-skill templates directly into each owning skill's assets/ directory
+  if [ -d "${skills_dest}/jarn-spec" ] && [ -f "${TMP_DIR}/.agents/templates/docs/spec.md" ]; then
+    mkdir -p "${skills_dest}/jarn-spec/assets"
+    cp "${TMP_DIR}/.agents/templates/docs/spec.md" "${skills_dest}/jarn-spec/assets/spec.md"
+  fi
+  if [ -d "${skills_dest}/jarn-decisions" ] && [ -f "${TMP_DIR}/.agents/templates/docs/adr.md" ]; then
+    mkdir -p "${skills_dest}/jarn-decisions/assets"
+    cp "${TMP_DIR}/.agents/templates/docs/adr.md" "${skills_dest}/jarn-decisions/assets/adr.md"
+  fi
+  if [ -d "${skills_dest}/jarn-consult" ]; then
+    mkdir -p "${skills_dest}/jarn-consult/assets"
+    [ -f "${TMP_DIR}/.agents/templates/scratch/plan.md" ] && cp "${TMP_DIR}/.agents/templates/scratch/plan.md" "${skills_dest}/jarn-consult/assets/plan.md"
+    [ -f "${TMP_DIR}/.agents/templates/scratch/task-packet.md" ] && cp "${TMP_DIR}/.agents/templates/scratch/task-packet.md" "${skills_dest}/jarn-consult/assets/task-packet.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/exp.md" ] && cp "${TMP_DIR}/.agents/templates/docs/exp.md" "${skills_dest}/jarn-consult/assets/exp.md"
+  fi
+
   # Bundle VERSION + all 11 reference templates inside jarn-framework-update/assets/
   update_assets="${skills_dest}/jarn-framework-update/assets"
   if [ -d "${skills_dest}/jarn-framework-update" ]; then
