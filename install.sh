@@ -349,12 +349,16 @@ clean_local_jarn_from_dir() {
     "  [AI NEXT STEP — CLEAN LOCAL TO GLOBAL]" \
     "----------------------------------------------------------------------" \
     "  1. Branch Gate: if on 'main' in safe mode, run 'git checkout -b chore/jarn-v2-upgrade'." \
-    "  2. Invoke skill 'jarn-framework-update' (read '\$HOME/.jarn/skills/jarn-framework-update/SKILL.md'" \
-    "     and 'assets/MIGRATIONS.md'): update 'AGENTS.md' to declare" \
+    "  2. Reload new Jarn rules & skills first: read '\$HOME/.jarn/rules/jarn-*.md'," \
+    "     '\$HOME/.jarn/skills/jarn-*/SKILL.md', and 'assets/MIGRATIONS.md' so stale" \
+    "     in-memory context is replaced before editing." \
+    "  3. Follow 'jarn-framework-update': update 'AGENTS.md' to declare" \
     "     'agents-dependencies: { jarn: \"^${SEMVER}\" }' + Preflight Guard, synthesize" \
     "     Subsystem Registry, replace '.agents/scripts/jarn-verify.sh' with" \
-    "     'jarn-verify', and align root docs/specs with '${SEMVER}'." \
-    "  3. Present a surgical Migration Plan via Adaptive Checkpoint" \
+    "     'jarn-verify', remove '.agents/templates/*' links, and replace" \
+    "     '.agents/rules/*' links with logical names (never write '~/.jarn/...'" \
+    "     paths into repo docs)." \
+    "  4. Present a surgical Migration Plan via Adaptive Checkpoint" \
     "     ([,,p] Proceed | [,,a] Auto), then run 'jarn-verify --mode safe' to Exit 0." \
     "----------------------------------------------------------------------"
 }
@@ -466,11 +470,13 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
         "----------------------------------------------------------------------" \
         "  [AI NEXT STEP — GLOBAL CLEAN INIT]" \
         "----------------------------------------------------------------------" \
-        "  1. Inspect project manifests and source folders; fill <project_name>," \
+        "  1. Reload new Jarn rules & skills first: read '\$HOME/.jarn/rules/jarn-*.md'" \
+        "     and '\$HOME/.jarn/skills/jarn-*/SKILL.md' before editing." \
+        "  2. Inspect project manifests and source folders; fill <project_name>," \
         "     Setup, Build, Tests, Lint, and Subsystem Ownership Registry in" \
         "     '${INIT_ABS}/AGENTS.md' (see 'docs/howto/language-presets.md')." \
-        "  2. Tailor 'README.md' and 'CONTEXT.md' without destructive edits." \
-        "  3. Present a concise setup plan via Adaptive Checkpoint" \
+        "  3. Tailor 'README.md' and 'CONTEXT.md' without destructive edits." \
+        "  4. Present a concise setup plan via Adaptive Checkpoint" \
         "     ([,,p] Proceed | [,,a] Auto)." \
         "----------------------------------------------------------------------"
     elif [ "${INIT_PRIOR_VER}" != "${SEMVER}" ]; then
@@ -480,8 +486,9 @@ if [ "${INSTALL_SCOPE}" = "global" ]; then
         "  [AI NEXT STEP — GLOBAL PROJECT MIGRATION]" \
         "----------------------------------------------------------------------" \
         "  1. If on 'main' in safe mode, run 'git checkout -b chore/jarn-v2-upgrade'." \
-        "  2. Invoke skill 'jarn-framework-update': read 'assets/MIGRATIONS.md'" \
-        "     and diff 'assets/templates/AGENTS.md' against '${INIT_ABS}/AGENTS.md'." \
+        "  2. Reload '\$HOME/.jarn/rules/jarn-*.md' and '\$HOME/.jarn/skills/jarn-*/SKILL.md'" \
+        "     first, then invoke 'jarn-framework-update' (never write '~/.jarn/...'" \
+        "     paths into repo docs)." \
         "  3. Present a surgical Migration Plan via Adaptive Checkpoint" \
         "     ([,,p] Proceed | [,,a] Auto)." \
         "----------------------------------------------------------------------"
@@ -644,7 +651,8 @@ case "${SCENARIO}" in
       "----------------------------------------------------------------------" \
       "  1. If on 'main' in safe mode, run 'git checkout -b chore/jarn-v2-adopt'" \
       "     first so synced '.agents/' files move onto an isolated branch." \
-      "  2. Follow '.agents/skills/jarn-framework-update/SKILL.md': compare" \
+      "  2. Re-read '.agents/rules/jarn-*.md' and '.agents/skills/jarn-*/SKILL.md'" \
+      "     first, then follow 'jarn-framework-update': compare" \
       "     '.agents/.jarn-templates/' with preserved project docs, synthesize" \
       "     Subsystem Ownership Registry from existing modules/specs, and" \
       "     preserve all existing project commands." \
@@ -673,8 +681,8 @@ case "${SCENARIO}" in
       "  1. Branch Gate: if on 'main' in safe mode, immediately run" \
       "     'git checkout -b chore/jarn-v2-upgrade' to carry synced '.agents/'" \
       "     onto an isolated branch before editing docs." \
-      "  2. Follow '.agents/skills/jarn-framework-update/SKILL.md' and" \
-      "     '.agents/skills/jarn-framework-update/assets/MIGRATIONS.md'" \
+      "  2. Re-read '.agents/rules/jarn-*.md' and '.agents/skills/jarn-*/SKILL.md'" \
+      "     first, then follow 'jarn-framework-update' and 'assets/MIGRATIONS.md'" \
       "     ('${CURRENT_AGENTS_VER:-v1.x}' -> '${SEMVER}'): synthesize Subsystem" \
       "     Registry from 'docs/specs/*', preserve Active Commands, extract" \
       "     custom REVIEW.md/DESIGN.md rules before removing empty boilerplate," \
