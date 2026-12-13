@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-13
+
+### Changed
+- **DRY `AGENTS.md` Entrypoints (`AGENTS.md`, `templates/AGENTS.md`, `jarn-framework-update`)**: Removed the duplicated `Hard Invariants` and `1-to-1 Hotkeys` block from `AGENTS.md` and `templates/AGENTS.md` (which already lives in global `jarn-core.md`), replacing it with a single concise `Core Rules` reference line (`AGENTS.md`: `1,362` chars; `templates/AGENTS.md`: `1,247` chars).
+
 ## [2.3.0] - 2026-12-13
 
 ### Added
