@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.2.1] - 2026-12-13
+
+### Changed
+- **Self-Contained `AI Quick Prompts` (`README.md`)**: Expanded the `Migrate Local Jarn (.agents/) to Global`, `Initialize a Clean Project`, and `Update Global Jarn` prompts so agents with zero prior Jarn context understand what is being migrated/installed, where Global Jarn lives (`~/.jarn/`), and what post-install steps to execute.
+
 ## [2.2.0] - 2026-12-13
 
 ### Added
