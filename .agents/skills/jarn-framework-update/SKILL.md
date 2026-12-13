@@ -6,7 +6,7 @@ description: "Adopt or upgrade Jarn v2 in a project (.agents/ local default or -
 # Skill: jarn-framework-update
 
 ## Use When
-- Invoked after `install.sh` (`[AI NEXT STEP]`), user requests adopting/updating Jarn, or `interactive` preflight detects version drift between `AGENTS.md` (`- **Jarn**:`) and `assets/VERSION`.
+- Invoked after `install.sh` (`[AI NEXT STEP]`), user requests adopting/updating Jarn, or `interactive` preflight detects version drift between `AGENTS.md` (`agents-dependencies.jarn` or legacy `- **Jarn**:`) and `assets/VERSION` / `$HOME/.jarn/VERSION`.
 
 ## Procedure
 - **Pre-Update Dirty Tree & Branch Isolation Guard (`safe` Mode):**
@@ -14,12 +14,12 @@ description: "Adopt or upgrade Jarn v2 in a project (.agents/ local default or -
   - Check `git branch --show-current`. If on `main` (including right after `install.sh` synced `.agents/`), immediately propose/run `git checkout -b chore/jarn-v2-upgrade` so framework changes sit on an isolated branch before running `jarn-verify.sh`.
 - **Sync Engine (Only If `install.sh` Was Not Just Run):**
   - Default (Local `.agents/`): `sh install.sh` (purges legacy v1 rules/hooks, syncs `.agents/`, `jarn-verify.sh`, `.agents/.jarn-templates/`, and missing `.editorconfig`/`.gitignore`).
-  - Optional Global (`-g`): `sh install.sh -g [--rules]` (syncs `~/.gemini/config/skills/`, `~/.gemini/skills/`, `~/.local/bin/jarn-verify`, and opt-in `~/.gemini/config/rules/`).
+  - Optional Global (`-g`): `sh install.sh -g [--rules]` (syncs `~/.gemini/config/skills/`, `~/.gemini/skills/`, `$HOME/.jarn/`, `~/.local/bin/jarn-verify`, and opt-in `~/.gemini/config/rules/`).
 - **Re-Ingest Updated Rules & Skills First (Mental Model Realignment):**
-  - Before proposing edits to project root docs, read newly synced `.agents/rules/jarn-*.md` and `assets/MIGRATIONS.md` (`<project_ver>` -> `<installed_ver>`) so Shadow Merge uses the newly installed standards rather than stale in-context memory.
+  - Before proposing edits to project root docs, read newly synced `.agents/rules/jarn-*.md` (or `$HOME/.jarn/rules/jarn-*.md`) and `assets/MIGRATIONS.md` (`<project_ver>` -> `<installed_ver>`) so Shadow Merge uses the newly installed standards rather than stale in-context memory.
 - **Draft Context-Aware Surgical Migration Plan & Pause at Checkpoint (`,,p` | `,,a`):**
   Compare preserved project docs against `.agents/.jarn-templates/` (or `assets/templates/` in `-g` mode):
-  - **`AGENTS.md` (`<= 2,500` chars):** Preserve all project `Active Commands` (`Setup/Build/Tests/Lint/Dev`), `Safety Profile`, `Doc Language`, and `Release Mode`. **Synthesize** `Subsystem Ownership Registry` from `docs/specs/*.md` and source folders; upgrade `\p`/`\c` shortcuts to 1-to-1 `,,` hotkeys & 3-phase checkpoints; stamp `- **Jarn**: \`<installed_ver>\``.
+  - **`AGENTS.md` (`<= 2,500` chars):** Preserve all project `Active Commands` (`Setup/Build/Tests/Lint/Dev`), `Safety Profile`, `Doc Language`, and `Release Mode`. **Synthesize** `Subsystem Ownership Registry` from `docs/specs/*.md` and source folders; upgrade `\p`/`\c` shortcuts to 1-to-1 `,,` hotkeys & 3-phase checkpoints; declare `agents-dependencies: { jarn: "^<installed_ver>" }` + 1-line `Preflight Guard`.
   - **Headless / CLI / Backend Context Guard & Non-Subtractive `REVIEW.md` / `DESIGN.md` Cleanup:** Determine project topology first. If the project is a CLI, library, or headless backend (no graphical UI), NEVER inject web/UI design tokens or Browser Visual Verification rules. Migrate any custom domain checks from `REVIEW.md` into `docs/specs/<subsystem>.md` before `git rm REVIEW.md`, and move real UI tokens (if a frontend exists) into `docs/design/` before removing legacy root `DESIGN.md`.
   - **Root Docs, `CONTEXT.md`, `TASK.md` & IDE Shims:** Repair dead links to retired v1 files (`jarn-governance.md`, `jarn-lifecycle.md`, `jarn-quality.md`, `REVIEW.md`, `issues/`) in `CONTRIBUTING.md`, `ARCHITECTURE.md`, `TASK.md`, `docs/README.md`, and purge stale `\p`/`\c` instructions from `CLAUDE.md`, `GEMINI.md`, or `.cursorrules`.
   - **`docs/specs/*.md`, Active `docs/adr/*.md` & In-Flight `.scratch/`:** Add `Ownership Matrix` (`write_scope`, `read_only`, `Inbound Callers`, `Outbound Dependencies`, `interface_contract`, `verify_cmd`) to specs, add `Do-Not-Undo Invariants` to active ADRs, and rename active `.scratch/<task>/issues/` -> `packets/`.
