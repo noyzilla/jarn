@@ -69,6 +69,30 @@ read_agents_version() {
   printf '%s' "${ver}"
 }
 
+# Helper: verify SHA-256 checksum of downloaded release archive against checksums.txt
+verify_tarball_checksum() {
+  tarball="$1"
+  checksum_file="$2"
+  [ -s "${checksum_file}" ] || return 0
+  expected=$(awk '$2 == "jarn.tar.gz" || $2 == "./jarn.tar.gz" { print $1; exit }' "${checksum_file}")
+  if [ -z "${expected}" ]; then
+    echo "Error: checksums.txt does not contain an entry for jarn.tar.gz." >&2
+    exit 1
+  fi
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual=$(sha256sum "${tarball}" | awk '{ print $1 }')
+  elif command -v shasum >/dev/null 2>&1; then
+    actual=$(shasum -a 256 "${tarball}" | awk '{ print $1 }')
+  else
+    echo "Warning: neither sha256sum nor shasum found; skipping checksum verification." >&2
+    return 0
+  fi
+  if [ "${actual}" != "${expected}" ]; then
+    echo "Error: SHA-256 checksum mismatch for jarn.tar.gz (expected ${expected}, got ${actual})." >&2
+    exit 1
+  fi
+}
+
 # Resolve source package (either --from-local or GitHub release/tarball)
 if [ -n "${FROM_LOCAL}" ]; then
   if [ ! -d "${FROM_LOCAL}/.agents" ] || [ ! -d "${FROM_LOCAL}/templates" ]; then
@@ -111,8 +135,11 @@ else
       exit 1
     fi
     if gh release download "${VERSION}" --repo "${REPO}" --pattern "jarn.tar.gz" --dir "${TMP_DIR}" 2>/dev/null && [ -s "${TMP_DIR}/jarn.tar.gz" ]; then
+      if gh release download "${VERSION}" --repo "${REPO}" --pattern "checksums.txt" --dir "${TMP_DIR}" 2>/dev/null && [ -s "${TMP_DIR}/checksums.txt" ]; then
+        verify_tarball_checksum "${TMP_DIR}/jarn.tar.gz" "${TMP_DIR}/checksums.txt"
+      fi
       tar -xzf "${TMP_DIR}/jarn.tar.gz" -C "${TMP_DIR}"
-      rm -f "${TMP_DIR}/jarn.tar.gz"
+      rm -f "${TMP_DIR}/jarn.tar.gz" "${TMP_DIR}/checksums.txt"
       DOWNLOADED=true
     else
       gh api "repos/${REPO}/tarball/${VERSION}" | tar -xz -C "${TMP_DIR}" --strip-components 1 || true
@@ -120,9 +147,13 @@ else
     fi
   else
     ASSET_URL="https://github.com/${REPO}/releases/download/${VERSION}/jarn.tar.gz"
+    CHECKSUM_URL="https://github.com/${REPO}/releases/download/${VERSION}/checksums.txt"
     if curl -fsSL "${ASSET_URL}" -o "${TMP_DIR}/jarn.tar.gz" 2>/dev/null && [ -s "${TMP_DIR}/jarn.tar.gz" ]; then
+      if curl -fsSL "${CHECKSUM_URL}" -o "${TMP_DIR}/checksums.txt" 2>/dev/null && [ -s "${TMP_DIR}/checksums.txt" ]; then
+        verify_tarball_checksum "${TMP_DIR}/jarn.tar.gz" "${TMP_DIR}/checksums.txt"
+      fi
       tar -xzf "${TMP_DIR}/jarn.tar.gz" -C "${TMP_DIR}"
-      rm -f "${TMP_DIR}/jarn.tar.gz"
+      rm -f "${TMP_DIR}/jarn.tar.gz" "${TMP_DIR}/checksums.txt"
       DOWNLOADED=true
     else
       TARBALL_URL="https://github.com/${REPO}/tarball/${VERSION}"
