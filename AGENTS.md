@@ -11,10 +11,11 @@ agents-dependencies:
 ## Subsystem Registry
 | Subsystem | Spec | `write_scope` | `verify_cmd` |
 | --- | --- | --- | --- |
-| `agent-standards` | `docs/specs/agent-file-standards.md` | `.agents/{rules,skills,templates}/*`, `AGENTS.md` | `sh .agents/scripts/jarn-verify.sh --check-sizes` |
-| `installer` | `docs/specs/installer-asset-distribution.md` | `install.sh`, `.agents/scripts/*`, `templates/**`, `.github/*` | `sh -n install.sh .agents/scripts/jarn-verify.sh` |
+| `jarn-cli` | `docs/specs/jarn-cli.md` | `go.mod`, `embed.go`, `cmd/jarn/**`, `internal/**` | `go test ./... && go run ./cmd/jarn verify --check-sizes` |
+| `agent-standards` | `docs/specs/agent-file-standards.md` | `.agents/{rules,skills,templates}/*`, `AGENTS.md` | `jarn verify --check-sizes` |
+| `installer` | `docs/specs/installer-asset-distribution.md` | `install.sh`, `templates/**`, `.github/*` | `sh -n install.sh` |
 | `task-memory` | `docs/specs/transient-task-memory.md` | `.agents/templates/scratch/*`, `TASK.md` | `git diff --check` |
 
 ## Verify & Skills
-- **Gate**: `sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"`
+- **Gate**: `jarn verify --check-sizes --cmd "sh -n install.sh"`
 - **Skills**: `jarn-{consult,brainstorm,spec,decisions,diagnostics,review,release,framework-update,summary}`

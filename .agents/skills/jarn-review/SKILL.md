@@ -1,6 +1,6 @@
 ---
 name: jarn-review
-description: "Role-agnostic automated gate runner for human or AI reviewers: runs jarn-verify.sh (--pre-merge before merge), audits write_scope/parity/ADRs/No-Slop/TASK.md, emits APPROVE or REQUEST_CHANGES."
+description: "Role-agnostic automated gate runner for human or AI reviewers: runs jarn verify (--pre-merge before merge), audits write_scope/parity/ADRs/No-Slop/TASK.md, emits APPROVE or REQUEST_CHANGES."
 ---
 
 # Skill: jarn-review
@@ -11,9 +11,9 @@ description: "Role-agnostic automated gate runner for human or AI reviewers: run
 
 ## Procedure
 - **Inspect Surface:** Run `git status --porcelain` and `git diff --stat`. Read the governing `Task Packet` (if present) and target `docs/specs/<subsystem>.md`.
-- **Run Automated Gate Script:**
+- **Run Automated Gate:**
   ```sh
-  sh .agents/scripts/jarn-verify.sh --mode <safe|fast> [--pre-merge] [--scope "<write_scope>"] [--check-sizes] [--cmd "<verify_cmd>"]
+  jarn verify --mode <safe|fast> [--pre-merge] [--scope "<write_scope>"] [--check-sizes] [--cmd "<verify_cmd>"]
   ```
   - Pass `--pre-merge` before merging to `main` (`,,m`) so uncrystallized `docs/exp/*.md` or unclosed `*.brainstorm.*.md` files block premature merges.
   - Never run linters/tests for untouched stacks (`Targeted Verification Invariant`).
