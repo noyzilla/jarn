@@ -95,28 +95,7 @@ git clone -b <branch> <repo-url> && cd <repo>
 
 ## Installing & Upgrading Projects [การติดตั้งและอัปเกรด]
 
-Jarn v2 แยก **การติดตั้งระดับเครื่อง (`jarn` CLI + Gemini App)** ออกจาก **คำสั่งใช้งานกับโปรเจกต์ (`jarn init`, `jarn clean`, `jarn doctor`, `jarn verify`)** เพื่อไม่ให้มีไฟล์ `.agents/` ของ Jarn ปนในโปรเจกต์ลูก:
-
-- **1. ลง / อัปเดต `jarn` CLI บนเครื่อง (ครั้งเดียวต่อเครื่อง):**
-```sh
-# macOS / Linux / WSL2 — ติดตั้ง ~/.local/bin/jarn และรัน jarn sync (กฎ, สกิล, ~/.jarn/, shim ~/.local/bin/jarn-verify)
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
-```
-*(สำหรับ Native Windows: โหลด `jarn-windows-amd64.exe` หรือ `arm64` จาก GitHub Releases ของ `noyzilla/jarn` ไปวางใน `PATH` เป็น `jarn.exe` แล้วรัน `jarn sync`)*
-
-- **2. ติดตั้ง `agents-preflight` ใน Gemini App (ครั้งเดียวต่อบัญชี Google):**
-  ต้องลงสกิลกลาง [`agents-preflight`](agents-preflight/SKILL.md) เพื่อให้ Gemini App อ่าน `AGENTS.md` และเรียก `jarn doctor --check-project` / ตรวจ `$HOME/.jarn/VERSION` บนเครื่องจริงทุกครั้งที่เปิดโฟลเดอร์ (Copy-Paste ข้อความนี้ลงแชท Gemini App ได้เลย หรือใช้ **Saved Info Alternative** ใน `README.md`):
-```text
-Fetch the file docs/howto/agents-preflight/SKILL.md from GitHub repo noyzilla/jarn (main branch) and set up "agents-preflight" in Gemini Skills (update if it already exists, and ensure it is enabled). Verify the saved skill content matches the source file.
-```
-
-- **3. ใช้งานกับโปรเจกต์ผ่าน `jarn` CLI:**
-```sh
-jarn init ./my-project --mode safe   # สร้างโปรเจกต์ใหม่แบบคลีน (AGENTS.md ประกาศ agents-dependencies ไม่มี .agents/ ของ Jarn)
-jarn clean .                         # ย้ายโปรเจกต์เก่าจาก .agents/ มาใช้ Global (ลบเฉพาะไฟล์ Jarn เหลือไฟล์ custom ไว้)
-jarn doctor --check-project          # ตรวจสภาพ Global bundle + SemVer ใน AGENTS.md
-jarn sync                            # ซิงก์กฎและสกิลใหม่อีกครั้ง
-```
+ดูขั้นตอนติดตั้ง `jarn` CLI ลงเครื่อง, ลง `agents-preflight` ใน Gemini App, และคำสั่งใช้งานกับโปรเจกต์ (`jarn init`, `jarn clean`, `jarn doctor`, `jarn sync`) ได้ที่ [README.md](../../README.md#installation) (Single Source of Truth)
 
 - **คำสั่งถอด `jarn` CLI และ Global Skills ออกจากเครื่อง:**
 ```sh
