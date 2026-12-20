@@ -2,6 +2,7 @@
 id: "adr-0000"
 title: "[Decision Title]"
 status: active
+# origin_exp: "exp-YYMM-01" # Optional two-way link to docs/archived/YYMM-01-<slug>.md brainstorm/exploration record
 # superseded_by: "adr-XXXX" # Uncomment and link replacement ADR when renamed to .superseded.md
 tags: [adr]
 synapses: ["ARCHITECTURE.md"]

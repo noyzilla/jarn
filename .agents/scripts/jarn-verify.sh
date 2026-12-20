@@ -1,11 +1,12 @@
 #!/bin/sh
 # Jarn v2 Tool-Agnostic Automated Verification Gate (POSIX sh).
 # Usage:
-#   sh .agents/scripts/jarn-verify.sh [--mode safe|fast] [--scope "glob1,glob2"] [--check-sizes] [--cmd "<verify_cmd>"]
+#   sh .agents/scripts/jarn-verify.sh [--mode safe|fast] [--pre-merge] [--scope "glob1,glob2"] [--check-sizes] [--cmd "<verify_cmd>"]
 
 set -eu
 
 MODE=""
+PRE_MERGE=false
 SCOPE=""
 CHECK_SIZES=false
 VERIFY_CMD=""
@@ -14,11 +15,12 @@ FAIL=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --mode) MODE="${2:-}"; shift 2 ;;
+    --pre-merge) PRE_MERGE=true; shift 1 ;;
     --scope) SCOPE="${2:-}"; shift 2 ;;
     --check-sizes) CHECK_SIZES=true; shift 1 ;;
     --cmd) VERIFY_CMD="${2:-}"; shift 2 ;;
     -h|--help)
-      echo "Usage: jarn-verify.sh [--mode safe|fast] [--scope 'pat1,pat2'] [--check-sizes] [--cmd '<cmd>']"
+      echo "Usage: jarn-verify.sh [--mode safe|fast] [--pre-merge] [--scope 'pat1,pat2'] [--check-sizes] [--cmd '<cmd>']"
       exit 0
       ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
@@ -60,6 +62,7 @@ extract_porcelain_paths() {
   done
 }
 
+BRANCH=""
 # 1. Branch isolation gate (safe mode only)
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   BRANCH=$(git branch --show-current 2>/dev/null || echo "")
@@ -122,7 +125,19 @@ if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   fi
 fi
 
-# 6. .scratch/ loose-file hygiene gate (filesystem check, even when git-ignored)
+# 6. Pre-merge / main docs/exp/ crystallization gate
+if [ "$PRE_MERGE" = "true" ] || { [ "$MODE" = "safe" ] && [ "$BRANCH" = "main" ]; }; then
+  if [ -d "docs/exp" ]; then
+    OPEN_EXP=$(find docs/exp -maxdepth 1 -type f -name '*.md' 2>/dev/null | tr '\n' ' ' | sed 's/[[:space:]]*$//')
+    if [ -n "$OPEN_EXP" ]; then
+      fail "Uncrystallized docs/exp/ files detected (close brainstorm/draft into docs/specs/ + docs/archived/ or git rm before merge): ${OPEN_EXP}"
+    else
+      pass "Exploration crystallization gate (docs/exp/ clean for merge)"
+    fi
+  fi
+fi
+
+# 7. .scratch/ loose-file hygiene gate (filesystem check, even when git-ignored)
 if [ -d ".scratch" ]; then
   LOOSE_ROOT_SCRATCH=$(find .scratch -maxdepth 1 -type f ! -name '.DS_Store' 2>/dev/null || true)
   LOOSE_TASK_SCRATCH=""
@@ -143,7 +158,7 @@ if [ -d ".scratch" ]; then
   fi
 fi
 
-# 7. Tiered agent file size & language purity gate (when --check-sizes is set)
+# 8. Tiered agent file size & language purity gate (when --check-sizes is set)
 check_ceiling() {
   file="$1"
   limit="$2"
@@ -185,7 +200,7 @@ if [ "$CHECK_SIZES" = "true" ]; then
   fi
 fi
 
-# 8. Custom verify command gate (if --cmd provided)
+# 9. Custom verify command gate (if --cmd provided)
 if [ -n "$VERIFY_CMD" ]; then
   echo "[RUN] ${VERIFY_CMD}"
   if sh -c "$VERIFY_CMD"; then

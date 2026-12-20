@@ -21,12 +21,15 @@ jobs:
         run: |
           sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
           SEMVER="${RELEASE_TAG#v}"
-          mkdir -p dist .agents/skills/jarn-framework-update/assets/templates .agents/skills/jarn-spec/assets .agents/skills/jarn-decisions/assets .agents/skills/jarn-consult/assets
+          mkdir -p dist .agents/skills/jarn-framework-update/assets/templates .agents/skills/jarn-spec/assets .agents/skills/jarn-decisions/assets .agents/skills/jarn-consult/assets .agents/skills/jarn-brainstorm/assets
           cp .agents/templates/docs/spec.md .agents/skills/jarn-spec/assets/spec.md
           cp .agents/templates/docs/adr.md .agents/skills/jarn-decisions/assets/adr.md
           cp .agents/templates/scratch/plan.md .agents/skills/jarn-consult/assets/plan.md
           cp .agents/templates/scratch/task-packet.md .agents/skills/jarn-consult/assets/task-packet.md
           cp .agents/templates/docs/exp.md .agents/skills/jarn-consult/assets/exp.md
+          cp .agents/templates/docs/brainstorm.md .agents/skills/jarn-brainstorm/assets/brainstorm.md
+          cp .agents/templates/docs/brainstorm-round.md .agents/skills/jarn-brainstorm/assets/brainstorm-round.md
+          cp .agents/templates/docs/brainstorm-synthesis.md .agents/skills/jarn-brainstorm/assets/brainstorm-synthesis.md
           printf '%s\n' "${SEMVER}" > .agents/skills/jarn-framework-update/assets/VERSION
           for skill_md in .agents/skills/jarn-*/SKILL.md; do
             [ -f "${skill_md}" ] || continue
@@ -51,6 +54,9 @@ jobs:
           cp .agents/templates/docs/spec.md .agents/skills/jarn-framework-update/assets/templates/spec.md
           cp .agents/templates/docs/adr.md .agents/skills/jarn-framework-update/assets/templates/adr.md
           cp .agents/templates/docs/exp.md .agents/skills/jarn-framework-update/assets/templates/exp.md
+          cp .agents/templates/docs/brainstorm.md .agents/skills/jarn-framework-update/assets/templates/brainstorm.md
+          cp .agents/templates/docs/brainstorm-round.md .agents/skills/jarn-framework-update/assets/templates/brainstorm-round.md
+          cp .agents/templates/docs/brainstorm-synthesis.md .agents/skills/jarn-framework-update/assets/templates/brainstorm-synthesis.md
           cp .agents/templates/docs/architecture.md .agents/skills/jarn-framework-update/assets/templates/architecture.md
           cp .agents/templates/docs/design.md .agents/skills/jarn-framework-update/assets/templates/design.md
           cp .agents/templates/docs/howto.md .agents/skills/jarn-framework-update/assets/templates/howto.md

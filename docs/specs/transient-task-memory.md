@@ -2,41 +2,41 @@
 title: "Transient Task Memory and Scratch Handoff Workspace"
 status: active
 owner: "task-memory"
-tags: [spec, scratch, packets, handoff, worktrees, archived, v2]
-synapses: ["CONTEXT.md", "docs/adr/0009-transient-task-memory-and-scratch-architecture.md", "docs/adr/0010-token-optimized-draft-lifecycle.md", "docs/adr/0012-swarm-native-v2-architecture.md", ".agents/rules/jarn-conventions.md", ".agents/rules/jarn-gates.md"]
+tags: [spec, scratch, packets, handoff, brainstorm, worktrees, archived, v2]
+synapses: ["CONTEXT.md", "docs/adr/0009-transient-task-memory-and-scratch-architecture.md", "docs/adr/0010-token-optimized-draft-lifecycle.md", "docs/adr/0012-swarm-native-v2-architecture.md", ".agents/rules/jarn-conventions.md", ".agents/rules/jarn-gates.md", ".agents/skills/jarn-brainstorm/SKILL.md"]
 ---
 
 # Spec: Transient Task Memory and Scratch Handoff Workspace
 
-- **Last Verified**: 2026-12-13
+- **Last Verified**: 2026-12-20
 
 ## Domain Vocabulary
-- **Canonical Terms**: `Task Packet` (`.scratch/<task-slug>/packets/XXXX-<slug>.md`), `Swarm Plan` (`.scratch/<task-slug>/plan.md`), `Exploration` (`docs/exp/YYMM-<seq>-<slug>.md`), `Archived Exploration` (`docs/archived/<slug>.md`).
-- **Forbidden Synonyms**: `ticket`, `subtask_doc`, `branch TASK.md`.
+- **Canonical Terms**: `Task Packet` (`.scratch/<task-slug>/packets/XXXX-<slug>.md`), `Swarm Plan` (`.scratch/<task-slug>/plan.md`), `Brainstorm Spec` (`docs/exp/YYMM-<seq>-<slug>.brainstorm.md`), `Exploration Draft` (`docs/exp/YYMM-<seq>-<slug>.draft.md`), `Cross-Machine Handoff` (`docs/exp/YYMM-<seq>-<slug>.handoff.md`), `Archived Exploration` (`docs/archived/YYMM-<seq>-<slug>.md`).
+- **Forbidden Synonyms**: `ticket`, `subtask_doc`, `branch TASK.md`, `debate_folder`.
 
 ## Ownership Matrix & Blast Radius (Swarm Contract)
-- **`write_scope`**: `.agents/templates/scratch/*`, `.agents/templates/docs/exp.md`, `TASK.md`, `templates/TASK.md`, `docs/specs/transient-task-memory.md`
+- **`write_scope`**: `.agents/templates/scratch/*`, `.agents/templates/docs/{exp,brainstorm,brainstorm-round,brainstorm-synthesis}.md`, `TASK.md`, `templates/TASK.md`, `docs/specs/transient-task-memory.md`
 - **`read_only`**: `AGENTS.md`, `CONTEXT.md`, `.agents/rules/jarn-core.md`, `.agents/rules/jarn-naming.md`, `.agents/rules/jarn-conventions.md`, `.agents/rules/jarn-gates.md`
-- **Inbound Callers**: `jarn-consult` (`,,h` / `,,e` packaging), `jarn-summary` (`,,s` status scan), Top-Level Orchestrators, and Worker/Boost subagents.
-- **Outbound Dependencies**: `.gitignore` (`.scratch/` ignore rule) and `.agents/scripts/jarn-verify.sh` (loose-file hygiene gate).
-- **`interface_contract`**: `.scratch/<task-slug>/plan.md` and `.scratch/<task-slug>/packets/XXXX-<slug>.md` schemas, Chain-of-Command packet lifecycle ownership, `TASK.md` Quality Bar & post-release pruning, and `docs/exp/` crystallization (`git rm` vs `docs/archived/`).
+- **Inbound Callers**: `jarn-consult` (`,,h` / `,,e` packaging), `jarn-brainstorm` (`,,b` proposal reviews & synthesis), `jarn-summary` (`,,s` status scan), Top-Level Orchestrators, and Worker/Boost subagents.
+- **Outbound Dependencies**: `.gitignore` (`.scratch/` ignore rule) and `.agents/scripts/jarn-verify.sh` (loose-file and `--pre-merge` crystallization gates).
+- **`interface_contract`**: `.scratch/<task-slug>/plan.md` and `.scratch/<task-slug>/packets/XXXX-<slug>.md` schemas, `docs/exp/<stem>.brainstorm[.<step>].md` self-driving state machine, Chain-of-Command packet/wave lifecycle ownership, `TASK.md` Quality Bar & post-release pruning, and `docs/exp/` crystallization (`git rm` vs `docs/archived/`).
 - **`verify_cmd`**: `git diff --check`
 
 ## Scope & Domain Rules
-- **Purpose**: Defines the git-ignored `.scratch/` runtime workspace for branch-scoped Swarm plans, autonomous `Task Packet` units, sandbox-safe Git worktrees, throwaway scratch artifacts, root `TASK.md` backlog quality rules, and Machine-Dense English cross-agent handoffs (`,,h` paired with git-tracked `,,e` `docs/exp/`).
+- **Purpose**: Defines the git-ignored `.scratch/` runtime workspace for branch-scoped Swarm plans, autonomous `Task Packet` units, sandbox-safe Git worktrees, and throwaway brainstorm/repro scripts (`.scratch/tmp/<exp-id>/<step>/`), alongside git-tracked Machine-Dense English `docs/exp/` surfaces (`.brainstorm.md`, `.draft.md`, `.handoff.md`) and root `TASK.md` backlog quality rules.
 - **Invariants**:
-  - **Git-Ignored Boundary & Zero Pollution**: `.scratch/` MUST remain ignored in `.gitignore`. Loose files in repository root, directly under `.scratch/`, or under `.scratch/<task-slug>/` (other than `plan.md`) are prohibited; throwaways MUST reside inside `.scratch/tmp/` or `.scratch/<task-slug>/tmp/<agent-id>/`.
-  - **Chain-of-Command Ownership**: Boost/Scout subagents write throwaways strictly to `.scratch/<task-slug>/tmp/<agent-id>/` and stay Source Read-Only. Worker subagents report `DISCOVERED:` items upward without derailing active packet verification. Only the Top-Level Orchestrator transitions `packets/XXXX-<slug>.md` to `.done.md`/`.blocked.md`/`.deferred.md`/`.dropped.md` and records deferred discoveries under `Discovered & Deferred Backlog` in `plan.md`.
-  - **Machine-Dense English AI-to-AI Handoff**: Regardless of human consultation language (`en`, `th`, or `en-th`), all `.scratch/<task-slug>/plan.md` files, `packets/*.md` files, `docs/exp/` cross-machine handoffs, and trigger prompts MUST be written in **Machine-Dense English** (`en`).
+  - **Git-Ignored Boundary & Zero Pollution**: `.scratch/` MUST remain ignored in `.gitignore`. Loose files in repository root, directly under `.scratch/`, or under `.scratch/<task-slug>/` (other than `plan.md`) are prohibited; throwaways MUST reside inside `.scratch/tmp/` (including `.scratch/tmp/<exp-id>/<step>/` for `jarn-brainstorm` repro queries) or `.scratch/<task-slug>/tmp/<agent-id>/`.
+  - **Chain-of-Command Ownership**: Boost/Scout subagents write throwaways strictly to `.scratch/<task-slug>/tmp/<agent-id>/` and stay Source Read-Only. Parallel `jarn-brainstorm` workers write strictly to `docs/exp/<stem>.brainstorm.<step>.md` and `.scratch/tmp/<exp-id>/<step>/` without running Git write commands. Worker subagents report `DISCOVERED:` items upward without derailing active packet verification. Only the Top-Level Orchestrator runs Git commits/merges and transitions `packets/XXXX-<slug>.md` to `.done.md`/`.blocked.md`/`.deferred.md`/`.dropped.md`.
+  - **Machine-Dense English AI-to-AI Handoff**: Regardless of human consultation language (`en`, `th`, or `en-th`), all `.scratch/<task-slug>/plan.md` files, `packets/*.md` files, `docs/exp/*.md` proposals/reviews/handoffs, and trigger prompts MUST be written in **Machine-Dense English** (`en`).
   - **Decision Context Lock & Anti-Cycle DAG**: `plan.md` MUST record `Settled`, `Rejected (Do Not Re-Propose)`, and `Watchpoints`. Packet dependencies MUST form a DAG; if a `blocked_by` chain exceeds depth 2, execution halts (`STATUS: BLOCKED`) and escalates to `interactive` planning.
-  - **`docs/exp/` Crystallization (`git rm` vs `docs/archived/`)**: Once a `docs/exp/YYMM-<seq>-<slug>.md` exploration or cross-machine handoff crystallizes into `docs/specs/` or `docs/adr/`, temporary handoff notes are removed via `git rm` before merging to `main`; HOWEVER, explorations containing deep benchmarks, rejected architectural proofs, or historical "why" reasoning not fully transferred into the final Spec/ADR MUST be moved to `docs/archived/<slug>.md` with `crystallization.resolved_to: "docs/..."` in YAML frontmatter (Non-Subtractive Principle).
+  - **`docs/exp/` Intent Namespaces & Pre-Merge Crystallization (`git rm` vs `docs/archived/`)**: Active `docs/exp/` files use `.draft.md` (1:1 parked consult), `.handoff.md` (Cloud VM execution), or `.brainstorm.md` (+ `.brainstorm.{r1-review-<agent>,r2-critique-<agent>,r<N>-focus-<agent>,synthesis}.md`). Before merging to `main` (enforced by `jarn-verify.sh --pre-merge`), settled contracts crystallize into `docs/specs/` (and cross-cutting locks into `docs/adr/`), temporary working/round files are removed via `git rm`, and empirical/brainstorm records containing benchmarks, rejected proofs, or `Owner Decision Log` dissent history move to `docs/archived/YYMM-<seq>-<slug>.md` with `crystallization.resolved_to` set in YAML frontmatter (Non-Subtractive Principle).
   - **Root `TASK.md` Quality Bar & Post-Release Pruning**: Every item in root `TASK.md` `Backlog` MUST declare concrete deliverable scope (affected subsystem, files, or contracts — vague placeholders like `"improve tests"` are prohibited). `Completed Milestones` acts solely as a short-term buffer and MUST be pruned immediately after cutting a formal release in `CHANGELOG.md`.
 
 ## Directory Topology & State Machine
 
 ```text
 .scratch/
-├── tmp/                          # Task-agnostic throwaway scripts, release notes, and logs
+├── tmp/                          # Task-agnostic throwaways & brainstorm repro dirs (exp-YYMM-01/<step>/)
 ├── worktrees/                    # Sandbox-safe isolated git worktrees for parallel tasks/waves
 │   └── <slug>/
 └── <task-slug>/                  # Branch-scoped workspace (1:1 with feat/<task-slug>)
@@ -67,7 +67,12 @@ The leading 4-digit zero-padded index (`XXXX-`) is immutable across lifecycle tr
 - **Optional Frontmatter**: `depends_on: []`, `blocked_by: []`.
 - **Outputs**: Structured `Executor Return Contract` (`STATUS`, `BRANCH`, `FILES_CHANGED`, `VERIFICATION`, `SPEC_PARITY`, `DISCOVERED`, `BLOCKER`) per `.agents/rules/jarn-gates.md`.
 
+### `docs/exp/<stem>.brainstorm[.<step>].md` Schemas (`.agents/templates/docs/brainstorm*.md`)
+- **Root `<stem>.brainstorm.md`**: Declares `intent: brainstorm`, `brainstorm.{owner,reviewers,rounds,max_rounds,focus_next,repro_dir}`, `target_spec`, `Brainstorm Exit Criteria`, `Proposals & Hypotheses` (`P1..Pn`), and immutable baseline evidence; receives `Consolidation Map` + `Owner Decision Log` on close before moving to `docs/archived/<stem>.md`.
+- **Round `<stem>.brainstorm.r<N>-<kind>-<agent>.md`**: Declares `parent`, `round`, `kind` (`review` | `critique` | `focus`), `agent`, `seen_reviews` (`[]` mandatory in `r1`), `repro_dir`, and `new_evidence` (`true` | `false`), tagging claims `[FACT]` / `[EVIDENCE]` / `[ASSUMPTION]` / `[OPINION]`.
+- **Synthesis `<stem>.brainstorm.synthesis.md`**: Preserves `Converged`, `Contested` (side-by-side dissent), and `Unresolved` buckets awaiting Owner Decision.
+
 ## Acceptance & Verification
 - **Happy Path**: Writing `.scratch/<task-slug>/plan.md` and `packets/0001-*.md` produces zero entries in `git status --porcelain`, passes `jarn-verify.sh` scratch hygiene, and conforms to the schemas above.
-- **Edge / Error Path**: Any loose file placed in repository root or directly inside `.scratch/` or `.scratch/<task-slug>/` fails `jarn-verify.sh` with Exit `1`.
+- **Edge / Error Path**: Any loose file placed in repository root or directly inside `.scratch/` or `.scratch/<task-slug>/`, or any uncrystallized `docs/exp/*.md` when `--pre-merge` is set, fails `jarn-verify.sh` with Exit `1`.
 - **Automated Command**: Run `git diff --check`; MUST exit `0`.

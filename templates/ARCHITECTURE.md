@@ -18,4 +18,4 @@ See [docs/README.md](docs/README.md):
 - `docs/specs/` — Scoped Subsystem Specs & Ownership/Blast-Radius Matrix
 - `docs/adr/` — Lightweight ADRs (`Do-Not-Undo Invariants`)
 - `docs/howto/` — Setup guides and operational runbooks
-- `docs/exp/` & `docs/archived/` — Active explorations (`,,e`) and preserved historical research
+- `docs/exp/` & `docs/archived/` — Active multi-agent brainstorms (`.brainstorm.md` / `,,b`), solo drafts/handoffs (`,,e`), and preserved historical research
