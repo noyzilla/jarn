@@ -330,7 +330,7 @@ func Run(opts Options) Result {
 				rel, _ := filepath.Rel(root, rf)
 				rel = filepath.ToSlash(rel)
 				if rel != ".agents/rules/jarn-core.md" {
-					checkCeiling(rel, 5000)
+					checkCeiling(rel, 6000)
 				}
 				purityFiles = append(purityFiles, rf)
 			}

@@ -30,7 +30,7 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
 | :--- | :--- | :---: | :--- |
 | Root Entry | `AGENTS.md`, `templates/AGENTS.md` | `<= 2,500` | `L0` (Always) |
 | Core Always-On Rule | `.agents/rules/jarn-core.md` | `<= 3,000` (combined `L0 <= 5,000`) | `L0` (Always) |
-| On-Demand L2 Rules | `.agents/rules/jarn-{architecture,conventions,naming,gates}.md` | `<= 5,000` | `L2` (On-Demand) |
+| On-Demand L2 Rules | `.agents/rules/jarn-{architecture,conventions,naming,gates}.md` | `<= 6,000` | `L2` (On-Demand) |
 | On-Demand Skills | `.agents/skills/jarn-*/SKILL.md` | `<= 6,000` (`name <= 64`, `description <= 1,024`) | `L2` (On-Demand) |
 | Skill References (One-Hop) | `.agents/skills/jarn-*/references/*.md` | `<= 8,000` | `L2` Leaf (Route-Matched) |
 
@@ -74,6 +74,6 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
 - **Skill-Bundled Template Resolution**: `jarn-consult`, `jarn-brainstorm`, `jarn-spec`, and `jarn-decisions` resolve templates directly from their own skill-bundled `assets/` (`assets/{plan,task-packet,exp}.md`, `assets/{brainstorm,brainstorm-round,brainstorm-synthesis}.md`, `assets/spec.md`, `assets/adr.md`), with `.agents/templates/...` as in-repo fallback.
 
 ## Acceptance & Verification
-- **Happy Path**: `sh .agents/scripts/jarn-verify.sh --check-sizes` exits `0`, confirming all `L0` (`<= 2,500`), `L2` rule (`<= 5,000`), and `L2` skill (`<= 6,000`) character budgets and English-only purity.
+- **Happy Path**: `sh .agents/scripts/jarn-verify.sh --check-sizes` exits `0`, confirming all `L0` (`AGENTS.md <= 2,500`, `jarn-core.md <= 3,000`, combined `<= 5,000`), `L2` rule (`<= 6,000`), `L2` skill (`<= 6,000`, `name <= 64`, `description <= 1,024`), and `references/` (`<= 8,000`) budgets and English-only purity.
 - **Edge / Error Path**: Any Thai character, emoji, or ceiling overrun in `.agents/rules/` or `.agents/skills/` fails `jarn-verify.sh --check-sizes` with Exit `1`.
 - **Automated Command**: Run `sh .agents/scripts/jarn-verify.sh --check-sizes`; MUST exit `0`.

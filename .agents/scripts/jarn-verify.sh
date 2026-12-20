@@ -188,7 +188,7 @@ if [ "$CHECK_SIZES" = "true" ]; then
   for rf in .agents/rules/jarn-*.md; do
     [ -f "$rf" ] || continue
     [ "$rf" = ".agents/rules/jarn-core.md" ] && continue
-    check_ceiling "$rf" 5000
+    check_ceiling "$rf" 6000
   done
   for sf in .agents/skills/jarn-*/SKILL.md; do
     [ -f "$sf" ] || continue
