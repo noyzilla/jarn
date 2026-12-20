@@ -16,12 +16,23 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Run POSIX Syntax & Jarn Verification Gate
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Vet, Test & Build jarn CLI
         run: |
-          sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
+          go vet ./...
+          go test -v ./...
+          CGO_ENABLED=0 go build -o .scratch/tmp/jarn-bin ./cmd/jarn
+
+      - name: Run Jarn Verification Gate
+        run: |
+          go run ./cmd/jarn verify --check-sizes --cmd "sh -n install.sh"
 
       - name: Run ShellCheck (POSIX sh)
         run: |
           if command -v shellcheck >/dev/null 2>&1; then
-            shellcheck -s sh -e SC2086 install.sh .agents/scripts/jarn-verify.sh
+            shellcheck -s sh install.sh
           fi

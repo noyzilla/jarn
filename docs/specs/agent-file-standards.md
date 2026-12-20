@@ -20,7 +20,7 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
 - **Inbound Callers**: All AI coding agents loading `AGENTS.md` / `.agents/` / `$HOME/.jarn/`, `install.sh` packaging, and `.agents/scripts/jarn-verify.sh --check-sizes`.
 - **Outbound Dependencies**: POSIX `wc`, `perl`/`grep`, and reference templates in `.agents/templates/docs/`.
 - **`interface_contract`**: Tiered character ceilings (`L0` vs `L2` vs one-hop `references/`), frontmatter `agents-dependencies` + 1-line `Preflight Guard` contract in `AGENTS.md`, `[jarn X.Y.Z]` skill description stamp, mandatory heritage rule inventory, and global-safe template/rule fallback paths
-- **`verify_cmd`**: `sh .agents/scripts/jarn-verify.sh --check-sizes`
+- **`verify_cmd`**: `jarn verify --check-sizes`
 
 ## Scope & Domain Rules
 - **Purpose**: Governs tiered character budgets, language/formatting hygiene, declarative `agents-dependencies` preflight guards, and the complete allocation of Jarn behavioral and engineering invariants across `always_on` (`L0`), `on_demand` (`L2`), and one-hop skill `references/` files.

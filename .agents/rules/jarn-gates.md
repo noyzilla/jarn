@@ -9,7 +9,7 @@ description: "4-role swarm model (Orchestrator/Boost/Worker/Reviewer), pre-compl
 - **Planner / Orchestrator (Root Agent):** Aligns scope (`interactive`), authors `docs/specs/` and `.scratch/<task>/plan.md` + `packets/XXXX-<slug>.md`, and holds **sole authority** for Git writes (`commit`, `checkout`, `merge`) and transitioning packets to `.done.md`/`.blocked.md`.
 - **Boost / Scout Subagent:** Strictly Source Read-Only solver/researcher (throwaways isolated in `.scratch/<task>/tmp/<agent-id>/`), zero Git write commands, reports findings upward.
 - **Worker / Executor Subagent:** Runs `autonomous` inside assigned `write_scope`, runs `verify_cmd` to Exit 0, NEVER runs Git write commands or renames `.done.md`, and reports `Executor Return Contract` upward.
-- **Reviewer / Auditor:** Independent human or AI reviewer running `jarn-review` + `jarn-verify.sh`, emitting `APPROVE` or `REQUEST_CHANGES`. Irreversible destructive ops (DB drop, `force-push`, bulk/recursive source deletion) require explicit human sign-off.
+- **Reviewer / Auditor:** Independent human or AI reviewer running `jarn-review` + `jarn verify`, emitting `APPROVE` or `REQUEST_CHANGES`. Irreversible destructive ops (DB drop, `force-push`, bulk/recursive source deletion) require explicit human sign-off.
 
 ## Pre-Completion Gate (Machine-Verifiable)
 - **Branch & Mode Gate (`safe`):** Active branch != `main` (except `chore(release)`).

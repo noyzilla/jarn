@@ -192,6 +192,17 @@ func SyncGlobal(srcFS fs.FS, homeDir, ver string, targets []string, syncRules bo
 				return synced, err
 			}
 			synced = append(synced, bundle)
+			if users, err := filepath.Glob(filepath.Join(homeDir, ".gemini", "users", "*")); err == nil {
+				for _, udir := range users {
+					if fi, statErr := os.Stat(udir); statErr == nil && fi.IsDir() {
+						ubundle := filepath.Join(udir, ".jarn")
+						if err := syncBundle(srcFS, ubundle, ver); err != nil {
+							return synced, err
+						}
+						synced = append(synced, ubundle)
+					}
+				}
+			}
 		case "claude":
 			d := filepath.Join(homeDir, ".claude", "skills")
 			if err := syncSkills(srcFS, d, ver); err != nil {
@@ -209,19 +220,27 @@ func SyncGlobal(srcFS fs.FS, homeDir, ver string, targets []string, syncRules bo
 		}
 	}
 
+	shimPath := filepath.Join(homeDir, ".local", "bin", "jarn-verify")
+	if err := os.MkdirAll(filepath.Dir(shimPath), 0o755); err != nil {
+		return synced, err
+	}
 	if _, err := fs.Stat(srcFS, ".agents/scripts/jarn-verify.sh"); err == nil {
-		dst := filepath.Join(homeDir, ".local", "bin", "jarn-verify")
-		if err := copyFileFromFS(srcFS, ".agents/scripts/jarn-verify.sh", dst, 0o755); err != nil {
+		if err := copyFileFromFS(srcFS, ".agents/scripts/jarn-verify.sh", shimPath, 0o755); err != nil {
 			return synced, err
 		}
-		synced = append(synced, dst)
+	} else {
+		shim := []byte("#!/bin/sh\nexec jarn verify \"$@\"\n")
+		if err := os.WriteFile(shimPath, shim, 0o755); err != nil {
+			return synced, err
+		}
 	}
+	synced = append(synced, shimPath)
 
 	return synced, nil
 }
 
 func syncBundle(srcFS fs.FS, bundleDir, ver string) error {
-	for _, sub := range []string{"rules", "scripts", "templates"} {
+	for _, sub := range []string{"rules", "templates"} {
 		if err := os.MkdirAll(filepath.Join(bundleDir, sub), 0o755); err != nil {
 			return err
 		}
@@ -238,7 +257,10 @@ func syncBundle(srcFS fs.FS, bundleDir, ver string) error {
 	if err := copyTreeFromFS(srcFS, ".agents/templates", filepath.Join(bundleDir, "templates"), nil); err != nil {
 		return err
 	}
-	return copyFileFromFS(srcFS, ".agents/scripts/jarn-verify.sh", filepath.Join(bundleDir, "scripts", "jarn-verify.sh"), 0o755)
+	if _, err := fs.Stat(srcFS, ".agents/scripts/jarn-verify.sh"); err == nil {
+		return copyFileFromFS(srcFS, ".agents/scripts/jarn-verify.sh", filepath.Join(bundleDir, "scripts", "jarn-verify.sh"), 0o755)
+	}
+	return nil
 }
 
 // InitProject performs zero-conflict seeding of root templates/ with zero .agents/ Jarn boilerplate.

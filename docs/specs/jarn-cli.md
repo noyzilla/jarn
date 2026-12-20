@@ -16,10 +16,10 @@ synapses: ["docs/adr/0013-jarn-go-cli.md", "docs/specs/agent-file-standards.md",
 
 ## Ownership Matrix & Blast Radius (Swarm Contract)
 - **`write_scope`**: `go.mod`, `embed.go`, `cmd/jarn/**`, `internal/**`, `docs/specs/jarn-cli.md`
-- **`read_only`**: `.agents/scripts/jarn-verify.sh`, `install.sh`, `docs/adr/0013-jarn-go-cli.md`, `docs/specs/agent-file-standards.md`
-- **Inbound Callers**: Developers, AI agents (`agents-preflight`, `jarn-consult`, `jarn-review`), and CI workflows.
+- **`read_only`**: `docs/adr/0013-jarn-go-cli.md`, `docs/specs/agent-file-standards.md`
+- **Inbound Callers**: Developers, AI agents (`agents-preflight`, `jarn-consult`, `jarn-review`), `install.sh` bootstrapper, and CI/Release workflows.
 - **Outbound Dependencies**: Go standard library only (`CGO_ENABLED=0`), host `git` and POSIX `sh` (for `--cmd` execution inside `jarn verify`).
-- **`interface_contract`**: Deterministic CLI exit codes (`0` = pass, `1` = gate/check failure, `2` = usage/invalid arguments), optional `--json` output on `version` and `doctor`, and 1:1 parity with `jarn-verify.sh` gates.
+- **`interface_contract`**: Deterministic CLI exit codes (`0` = pass, `1` = gate/check failure, `2` = usage/invalid arguments), optional `--json` output on `version`, `doctor`, and `verify`, and single source of truth replacing `.agents/scripts/jarn-verify.sh`.
 - **`verify_cmd`**: `go vet ./... && go test ./... && CGO_ENABLED=0 go build -o .scratch/tmp/jarn-bin ./cmd/jarn`
 
 ## Scope & Wave Breakdown

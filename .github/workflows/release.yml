@@ -1,4 +1,4 @@
-name: Release Blueprint Package
+name: Release Jarn CLI Binaries
 
 on:
   push:
@@ -15,60 +15,32 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Verify & Package Blueprint Asset
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Verify Before Release
+        run: |
+          go vet ./...
+          go test ./...
+          go run ./cmd/jarn verify --check-sizes --cmd "sh -n install.sh"
+
+      - name: Cross-Compile Static Binaries
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
           SEMVER="${RELEASE_TAG#v}"
-          mkdir -p dist .agents/skills/jarn-framework-update/assets/templates .agents/skills/jarn-spec/assets .agents/skills/jarn-decisions/assets .agents/skills/jarn-consult/assets .agents/skills/jarn-brainstorm/assets
-          cp .agents/templates/docs/spec.md .agents/skills/jarn-spec/assets/spec.md
-          cp .agents/templates/docs/adr.md .agents/skills/jarn-decisions/assets/adr.md
-          cp .agents/templates/scratch/plan.md .agents/skills/jarn-consult/assets/plan.md
-          cp .agents/templates/scratch/task-packet.md .agents/skills/jarn-consult/assets/task-packet.md
-          cp .agents/templates/docs/exp.md .agents/skills/jarn-consult/assets/exp.md
-          cp .agents/templates/docs/brainstorm.md .agents/skills/jarn-brainstorm/assets/brainstorm.md
-          cp .agents/templates/docs/brainstorm-round.md .agents/skills/jarn-brainstorm/assets/brainstorm-round.md
-          cp .agents/templates/docs/brainstorm-synthesis.md .agents/skills/jarn-brainstorm/assets/brainstorm-synthesis.md
-          printf '%s\n' "${SEMVER}" > .agents/skills/jarn-framework-update/assets/VERSION
-          for skill_md in .agents/skills/jarn-*/SKILL.md; do
-            [ -f "${skill_md}" ] || continue
-            awk -v ver="${SEMVER}" -v sq="'" '
-              /^description:[[:space:]]*/ {
-                sub(/\[jarn [^]]+\][[:space:]]*/, "")
-                if ($0 ~ /^description:[[:space:]]*"/) {
-                  sub(/^description:[[:space:]]*"/, "description: \"[jarn " ver "] ")
-                } else if (index($0, sq) > 0 && $0 ~ ("^description:[[:space:]]*" sq)) {
-                  sub("^description:[[:space:]]*" sq, "description: " sq "[jarn " ver "] ")
-                } else {
-                  sub(/^description:[[:space:]]*/, "description: [jarn " ver "] ")
-                }
-              }
-              { print }
-            ' "${skill_md}" > "${skill_md}.tmp"
-            mv "${skill_md}.tmp" "${skill_md}"
+          mkdir -p dist
+          LDFLAGS="-s -w -X main.Version=${SEMVER}"
+          for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64; do
+            GOOS="${target%/*}"
+            GOARCH="${target#*/}"
+            OUT="dist/jarn-${GOOS}-${GOARCH}"
+            echo "Building ${OUT} (version=${SEMVER})..."
+            CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" go build -trimpath -ldflags "${LDFLAGS}" -o "${OUT}" ./cmd/jarn
           done
-          cp templates/AGENTS.md .agents/skills/jarn-framework-update/assets/templates/AGENTS.md
-          cp templates/ARCHITECTURE.md .agents/skills/jarn-framework-update/assets/templates/ARCHITECTURE.md
-          cp templates/docs/README.md .agents/skills/jarn-framework-update/assets/templates/docs-README.md
-          cp .agents/templates/docs/spec.md .agents/skills/jarn-framework-update/assets/templates/spec.md
-          cp .agents/templates/docs/adr.md .agents/skills/jarn-framework-update/assets/templates/adr.md
-          cp .agents/templates/docs/exp.md .agents/skills/jarn-framework-update/assets/templates/exp.md
-          cp .agents/templates/docs/brainstorm.md .agents/skills/jarn-framework-update/assets/templates/brainstorm.md
-          cp .agents/templates/docs/brainstorm-round.md .agents/skills/jarn-framework-update/assets/templates/brainstorm-round.md
-          cp .agents/templates/docs/brainstorm-synthesis.md .agents/skills/jarn-framework-update/assets/templates/brainstorm-synthesis.md
-          cp .agents/templates/docs/architecture.md .agents/skills/jarn-framework-update/assets/templates/architecture.md
-          cp .agents/templates/docs/design.md .agents/skills/jarn-framework-update/assets/templates/design.md
-          cp .agents/templates/docs/howto.md .agents/skills/jarn-framework-update/assets/templates/howto.md
-          cp .agents/templates/scratch/plan.md .agents/skills/jarn-framework-update/assets/templates/plan.md
-          cp .agents/templates/scratch/task-packet.md .agents/skills/jarn-framework-update/assets/templates/task-packet.md
-          COPYFILE_DISABLE=1 tar \
-            --exclude='.DS_Store' \
-            --exclude='*/.DS_Store' \
-            --exclude='.agents/.jarn-templates' \
-            --exclude='.agents/.jarn-version' \
-            -czf dist/jarn.tar.gz .agents templates
-          (cd dist && sha256sum jarn.tar.gz > checksums.txt)
+          (cd dist && sha256sum jarn-* > checksums.txt)
 
       - name: Extract Release Notes
         env:
@@ -89,5 +61,8 @@ jobs:
         with:
           body_path: dist/release-notes.md
           files: |
-            dist/jarn.tar.gz
+            dist/jarn-darwin-arm64
+            dist/jarn-darwin-amd64
+            dist/jarn-linux-arm64
+            dist/jarn-linux-amd64
             dist/checksums.txt

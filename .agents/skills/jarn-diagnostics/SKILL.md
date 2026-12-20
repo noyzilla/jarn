@@ -19,5 +19,5 @@ description: "Blast-radius-scoped defect investigation with expected-reason Red 
   - `interactive`: Present concise 4-part diagnosis (`Symptom`, `Empirical Root Cause`, `Blast Radius & Affected Paths`, `Minimal Surgical Fix + verify_cmd`) and pause at `Phase 3` checkpoint (`,,p` | `,,a` | `,,h` | `,,e`).
   - `autonomous`: Apply minimal surgical fix inside `write_scope` preserving surrounding code style. Child workers never run `git commit`; report `Executor Return Contract` upward.
 - **Verify (Green) & Authoritative `fix:` Commit Logbook:**
-  - Confirm reproducer and subsystem `verify_cmd` + `jarn-verify.sh` exit `0`.
+  - Confirm reproducer and subsystem `verify_cmd` + `jarn verify` exit `0`.
   - When Top-Level Orchestrator commits a spec-conforming fix, structure `fix(<scope>): <subject>` body as an engineering logbook detailing: **Symptom**, **Empirical Root Cause**, **Surgical Fix Applied**, and **Regression Test Added**.
