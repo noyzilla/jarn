@@ -9,4 +9,5 @@ On-demand glossary for `jarn`. Align identifiers, specs, and docs with canonical
 | Safety Profile | `safe` / `fast` | Production/swarm strict gates vs solo R&D/PoC fast-track | `strict`, `loose` |
 | Ownership Scope | `write_scope` | Project-relative paths/globs a subsystem or subagent may mutate | `blast_files`, `owned_dirs` |
 | Subagent Brief | `Task Packet` | Self-contained autonomous work unit in `.scratch/<task>/packets/` | `subtask_doc`, `ticket` |
+| Brainstorm Task | `Brainstorm Spec` | Self-driving multi-agent proposal (`docs/exp/YYMM-<seq>-<slug>.brainstorm.md`) | `debate_folder`, `panel_doc` |
 | Decision Lock | `Do-Not-Undo Invariant` | Explicit constraint in an active ADR preventing subagent regressions | `hard_note`, `warning` |

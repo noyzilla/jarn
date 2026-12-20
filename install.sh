@@ -298,8 +298,14 @@ sync_skills_to_dir() {
     [ -f "${TMP_DIR}/.agents/templates/scratch/task-packet.md" ] && cp "${TMP_DIR}/.agents/templates/scratch/task-packet.md" "${skills_dest}/jarn-consult/assets/task-packet.md"
     [ -f "${TMP_DIR}/.agents/templates/docs/exp.md" ] && cp "${TMP_DIR}/.agents/templates/docs/exp.md" "${skills_dest}/jarn-consult/assets/exp.md"
   fi
+  if [ -d "${skills_dest}/jarn-brainstorm" ]; then
+    mkdir -p "${skills_dest}/jarn-brainstorm/assets"
+    [ -f "${TMP_DIR}/.agents/templates/docs/brainstorm.md" ] && cp "${TMP_DIR}/.agents/templates/docs/brainstorm.md" "${skills_dest}/jarn-brainstorm/assets/brainstorm.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/brainstorm-round.md" ] && cp "${TMP_DIR}/.agents/templates/docs/brainstorm-round.md" "${skills_dest}/jarn-brainstorm/assets/brainstorm-round.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/brainstorm-synthesis.md" ] && cp "${TMP_DIR}/.agents/templates/docs/brainstorm-synthesis.md" "${skills_dest}/jarn-brainstorm/assets/brainstorm-synthesis.md"
+  fi
 
-  # Bundle VERSION + all 11 reference templates inside jarn-framework-update/assets/
+  # Bundle VERSION + all 14 reference templates inside jarn-framework-update/assets/
   update_assets="${skills_dest}/jarn-framework-update/assets"
   if [ -d "${skills_dest}/jarn-framework-update" ]; then
     mkdir -p "${update_assets}/templates"
@@ -310,6 +316,9 @@ sync_skills_to_dir() {
     [ -f "${TMP_DIR}/.agents/templates/docs/spec.md" ] && cp "${TMP_DIR}/.agents/templates/docs/spec.md" "${update_assets}/templates/spec.md"
     [ -f "${TMP_DIR}/.agents/templates/docs/adr.md" ] && cp "${TMP_DIR}/.agents/templates/docs/adr.md" "${update_assets}/templates/adr.md"
     [ -f "${TMP_DIR}/.agents/templates/docs/exp.md" ] && cp "${TMP_DIR}/.agents/templates/docs/exp.md" "${update_assets}/templates/exp.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/brainstorm.md" ] && cp "${TMP_DIR}/.agents/templates/docs/brainstorm.md" "${update_assets}/templates/brainstorm.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/brainstorm-round.md" ] && cp "${TMP_DIR}/.agents/templates/docs/brainstorm-round.md" "${update_assets}/templates/brainstorm-round.md"
+    [ -f "${TMP_DIR}/.agents/templates/docs/brainstorm-synthesis.md" ] && cp "${TMP_DIR}/.agents/templates/docs/brainstorm-synthesis.md" "${update_assets}/templates/brainstorm-synthesis.md"
     [ -f "${TMP_DIR}/.agents/templates/docs/architecture.md" ] && cp "${TMP_DIR}/.agents/templates/docs/architecture.md" "${update_assets}/templates/architecture.md"
     [ -f "${TMP_DIR}/.agents/templates/docs/design.md" ] && cp "${TMP_DIR}/.agents/templates/docs/design.md" "${update_assets}/templates/design.md"
     [ -f "${TMP_DIR}/.agents/templates/docs/howto.md" ] && cp "${TMP_DIR}/.agents/templates/docs/howto.md" "${update_assets}/templates/howto.md"

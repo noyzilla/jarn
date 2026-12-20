@@ -1,19 +1,21 @@
 ---
 name: jarn-review
-description: "Role-agnostic automated gate runner for human or AI reviewers: runs jarn-verify.sh, audits write_scope/parity/ADRs/No-Slop/TASK.md, emits APPROVE or REQUEST_CHANGES."
+description: "Role-agnostic automated gate runner for human or AI reviewers: runs jarn-verify.sh (--pre-merge before merge), audits write_scope/parity/ADRs/No-Slop/TASK.md, emits APPROVE or REQUEST_CHANGES."
 ---
 
 # Skill: jarn-review
 
 ## Use When
 - Auditing an Executor's branch or `Task Packet` output before merge (`,,m`), usable by either a human reviewer or an independent Reviewer AI.
+- For pre-code multi-agent proposal brainstorming (`docs/exp/*.brainstorm*.md`), use `jarn-brainstorm` (`,,b`) instead.
 
 ## Procedure
 - **Inspect Surface:** Run `git status --porcelain` and `git diff --stat`. Read the governing `Task Packet` (if present) and target `docs/specs/<subsystem>.md`.
 - **Run Automated Gate Script:**
   ```sh
-  sh .agents/scripts/jarn-verify.sh --mode <safe|fast> [--scope "<write_scope>"] [--check-sizes] [--cmd "<verify_cmd>"]
+  sh .agents/scripts/jarn-verify.sh --mode <safe|fast> [--pre-merge] [--scope "<write_scope>"] [--check-sizes] [--cmd "<verify_cmd>"]
   ```
+  - Pass `--pre-merge` before merging to `main` (`,,m`) so uncrystallized `docs/exp/*.md` or unclosed `*.brainstorm.*.md` files block premature merges.
   - Never run linters/tests for untouched stacks (`Targeted Verification Invariant`).
 - **Audit Parity, Quality, Accountability & ADR Locks:**
   - **Spec & Scope Parity:** Spec-altering changes update `docs/specs/<subsystem>.md` in lockstep; zero unrequested flags/shims or unapproved dependencies (`No Spec, No Code`). Spec-conforming bugfixes leave spec unchanged, add a regression test, and include a 4-part `fix:` logbook commit.

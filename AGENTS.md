@@ -17,4 +17,4 @@ agents-dependencies:
 
 ## Verify & Skills
 - **Gate**: `sh .agents/scripts/jarn-verify.sh --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"`
-- **Skills**: `jarn-{consult,spec,decisions,diagnostics,review,release,framework-update,summary}`
+- **Skills**: `jarn-{consult,brainstorm,spec,decisions,diagnostics,review,release,framework-update,summary}`
