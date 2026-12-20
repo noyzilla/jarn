@@ -13,7 +13,9 @@ import (
 	"jarn"
 	"jarn/internal/doctor"
 	"jarn/internal/syncer"
+	"jarn/internal/updater"
 	"jarn/internal/verify"
+	"jarn/internal/version"
 )
 
 // Version is injected at release build time via -ldflags "-X main.Version=X.Y.Z".
@@ -44,6 +46,7 @@ Usage:
 Commands:
   version   Print installed jarn CLI SemVer (--json supported)
   doctor    Check global Jarn installation and validate project AGENTS.md dependencies
+  update    Self-update jarn binary from GitHub Releases (SHA-256 verified) and sync bundle
   sync      Install or refresh global ~/.jarn bundle, rules, and version-stamped skills
   init      Seed clean Jarn v2 root docs into a project (zero .agents/ boilerplate)
   clean     Remove legacy repo-local .agents/ Jarn files while keeping custom files
@@ -51,6 +54,7 @@ Commands:
   help      Show top-level usage or detailed help for a specific command
 
 Common Workflows (Human & AI):
+  jarn update                                          # Upgrade jarn CLI + global bundle
   jarn doctor --check-project --json                   # Turn-1 preflight check
   jarn verify --mode safe --scope "src/**" --cmd "..." # Verify scoped edits
   jarn verify --pre-merge --check-sizes                # Pre-merge gate before main
@@ -110,6 +114,30 @@ Reference:
   Preflight Guide: %s
   CLI Spec:        %s
 `, repoURL, preflightDocPath, cliSpecPath)
+		return true
+
+	case "update":
+		fmt.Fprintf(w, `jarn update - Self-update jarn binary from GitHub Releases and sync global bundle
+
+Usage:
+  jarn update [--check] [--version <vX.Y.Z>] [--targets gemini,claude,cursor] [--no-rules] [--json]
+
+Flags:
+  --check              Check latest GitHub Release vs installed version without modifying disk
+  --version <vX.Y.Z>   Install a specific SemVer release tag instead of latest
+  --targets <list>     Comma-separated tool homes forwarded to post-update sync
+  --no-rules           Skip syncing jarn-*.md rules into ~/.gemini/config/rules
+  --json               Output structured update status as JSON
+
+Examples:
+  jarn update
+  jarn update --check
+  jarn update --check --json
+  jarn update --version v2.6.0
+
+Reference:
+  %s (%s)
+`, repoURL, cliSpecPath)
 		return true
 
 	case "sync":
@@ -240,6 +268,18 @@ func reorderFlagsFirst(args []string, valueFlags map[string]bool) []string {
 	return append(flagsPart, posPart...)
 }
 
+func parseCommaList(raw string) []string {
+	var out []string
+	if strings.TrimSpace(raw) != "" {
+		for _, t := range strings.Split(raw, ",") {
+			if trimmed := strings.TrimSpace(t); trimmed != "" {
+				out = append(out, trimmed)
+			}
+		}
+	}
+	return out
+}
+
 func main() {
 	os.Exit(run(os.Args[1:]))
 }
@@ -333,6 +373,50 @@ func run(args []string) int {
 		}
 		return 0
 
+	case "update":
+		if hasHelpFlag(rest) {
+			printCommandHelp(os.Stdout, "update")
+			return 0
+		}
+		fsFlags := flag.NewFlagSet("update", flag.ContinueOnError)
+		fsFlags.SetOutput(os.Stderr)
+		checkOnly := fsFlags.Bool("check", false, "check latest release without modifying disk")
+		targetVer := fsFlags.String("version", "", "install specific SemVer tag (e.g. v2.6.0)")
+		targetsRaw := fsFlags.String("targets", "", "comma-separated targets (gemini,claude,cursor)")
+		noRules := fsFlags.Bool("no-rules", false, "skip global rule sync")
+		asJSON := fsFlags.Bool("json", false, "output JSON")
+		if err := fsFlags.Parse(rest); err != nil {
+			return 2
+		}
+		if fsFlags.NArg() > 0 {
+			fmt.Fprintf(os.Stderr, "Error: unexpected arguments for update: %s\n", strings.Join(fsFlags.Args(), " "))
+			return 2
+		}
+		if strings.TrimSpace(*targetVer) != "" {
+			if _, err := version.Parse(*targetVer); err != nil {
+				fmt.Fprintf(os.Stderr, "Error: invalid --version %q: %v\n", *targetVer, err)
+				return 2
+			}
+		}
+		res, err := updater.Run(updater.Options{
+			CurrentVersion: resolvedVersion(),
+			TargetVersion:  strings.TrimSpace(*targetVer),
+			CheckOnly:      *checkOnly,
+			Targets:        parseCommaList(*targetsRaw),
+			NoRules:        *noRules,
+		})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			return 1
+		}
+		if *asJSON {
+			b, _ := json.MarshalIndent(res, "", "  ")
+			fmt.Println(string(b))
+		} else {
+			fmt.Println(res.Detail)
+		}
+		return 0
+
 	case "sync":
 		if hasHelpFlag(rest) {
 			printCommandHelp(os.Stdout, "sync")
@@ -359,16 +443,8 @@ func run(args []string) int {
 		if *fromLocal != "" {
 			srcFS = os.DirFS(*fromLocal)
 		}
-		var targets []string
-		if strings.TrimSpace(*targetsRaw) != "" {
-			for _, t := range strings.Split(*targetsRaw, ",") {
-				if trimmed := strings.TrimSpace(t); trimmed != "" {
-					targets = append(targets, trimmed)
-				}
-			}
-		}
 		ver := resolvedVersion()
-		synced, err := syncer.SyncGlobal(srcFS, home, ver, targets, !*noRules)
+		synced, err := syncer.SyncGlobal(srcFS, home, ver, parseCommaList(*targetsRaw), !*noRules)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 			return 1

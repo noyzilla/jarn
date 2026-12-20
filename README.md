@@ -44,6 +44,8 @@ Gemini App Tasks does not auto-read `AGENTS.md` or local disk skills on Turn 1. 
 Once `jarn` is installed on your machine, use it directly on any project:
 
 ```sh
+jarn update                          # Self-update jarn CLI from GitHub Releases + sync global bundle
+jarn update --check                  # Check whether a newer jarn release is available
 jarn init ./my-project --mode safe   # Seed clean root docs (zero .agents/ Jarn boilerplate)
 jarn clean .                         # Remove vendored Jarn files from .agents/ (keep custom files)
 jarn doctor --check-project          # Verify global install + AGENTS.md agents-dependencies
@@ -55,25 +57,26 @@ jarn version                         # Print installed CLI version
 ### Initialize a Clean Project (Via AI)
 ```text
 Initialize this project with Global Jarn (zero Jarn boilerplate in .agents/).
-1. Run: jarn init . --mode safe
-2. Read ~/.jarn/rules/jarn-*.md and ~/.jarn/skills/jarn-*/SKILL.md so the installed Jarn context is loaded.
-3. Inspect the repository manifests (e.g. package.json, go.mod, pyproject.toml) and fill in AGENTS.md (Project, Core Verification Commands, and Subsystem Ownership Registry) and docs/README.md (without writing ~/.jarn/... paths into repo docs).
+- Run: jarn init . --mode safe
+- Read ~/.jarn/rules/jarn-*.md and ~/.jarn/skills/jarn-*/SKILL.md so the installed Jarn context is loaded.
+- Inspect the repository manifests (e.g. package.json, go.mod, pyproject.toml) and fill in AGENTS.md (Project, Core Verification Commands, and Subsystem Ownership Registry) and docs/README.md (without writing ~/.jarn/... paths into repo docs).
 ```
 
 ### Migrate Local Jarn (`.agents/`) to Global (Via AI)
 ```text
 Migrate this repository from repo-local Jarn (.agents/) to Global Jarn.
-1. Run: jarn clean .
-2. Read ~/.jarn/rules/jarn-*.md, ~/.jarn/skills/jarn-*/SKILL.md, and ~/.jarn/templates/AGENTS.md.
-3. Update root AGENTS.md to declare agents-dependencies.jarn, the Preflight Guard, and `jarn verify`, while keeping existing project commands and Subsystem Registry intact.
-4. In docs/ and README.md, remove .agents/templates/* links and replace .agents/rules/* or .agents/skills/* links with logical names (jarn-core, jarn-gates, jarn-conventions, jarn-architecture, jarn-naming, jarn-consult, jarn-brainstorm, jarn-spec, jarn-review) or AGENTS.md — never write machine-local ~/.jarn/... paths into repo docs.
+- Run: jarn clean .
+- Read ~/.jarn/rules/jarn-*.md, ~/.jarn/skills/jarn-*/SKILL.md, and ~/.jarn/templates/AGENTS.md.
+- Update root AGENTS.md to declare agents-dependencies.jarn, the Preflight Guard, and `jarn verify`, while keeping existing project commands and Subsystem Registry intact.
+- In docs/ and README.md, remove .agents/templates/* links and replace .agents/rules/* or .agents/skills/* links with logical names (jarn-core, jarn-gates, jarn-conventions, jarn-architecture, jarn-naming, jarn-consult, jarn-brainstorm, jarn-spec, jarn-review) or AGENTS.md — never write machine-local ~/.jarn/... paths into repo docs.
 ```
 
-### Update `jarn` & Align Project Docs
-Re-run the machine installer from **Installation -> 1**, then run:
-```text
-Align this repository with the newly installed jarn version using jarn-framework-update. Bump agents-dependencies.jarn in AGENTS.md if needed and verify with `jarn verify --check-sizes` (never write ~/.jarn/... paths into repo docs).
+### Update `jarn` on an Installed Machine
+Run `jarn update` directly from any terminal (works across macOS, Linux, WSL2, and Windows; verifies SHA-256 and syncs `~/.jarn/` + all tool homes in one step):
+```sh
+jarn update
 ```
+Downstream projects read `$HOME/.jarn/` automatically and need no per-repo update unless you want to raise the minimum `agents-dependencies.jarn` floor in `AGENTS.md` (compare against `~/.jarn/templates/AGENTS.md` and run `jarn verify`).
 
 ## Architecture & Docs
 - [AGENTS.md](AGENTS.md) — Thin L0 entrypoint, `agents-dependencies` guard, and Subsystem Registry
