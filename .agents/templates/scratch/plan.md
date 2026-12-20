@@ -8,17 +8,17 @@ profile: safe
 
 # Swarm Plan: [Task Name]
 
-<!-- Author all .scratch/<task-slug>/ handoff files in Machine-Dense English for token efficiency and exact code-symbol alignment. -->
+<!-- Author all .scratch/<task-slug>/ handoff files in Machine-Dense English for cold-start zero-context execution (zero reliance on prior chat history). -->
 
 - **Objective**: [Concrete outcome and explicit out-of-scope boundary]
 - **Integration Branch**: `feat/[task-slug]`
-- **Touched Specs**: `docs/specs/[subsystem].md` (`updated` | `unchanged`)
-- **Target Runner**: `agy-interactive` (`agy-interactive` | `agy-swarm` | `cloud-autonomous` | `gemini-direct`)
+- **Touched Specs**: `docs/specs/[subsystem].md` (`committed` | `unchanged` — commit settled Phase 2 spec updates before spawning Git worktrees so `HEAD` holds the spec and `git status --porcelain` starts clean for `--scope` gates)
+- **Target Runner**: `agy-interactive` (`agy-interactive` | `agy-swarm` | `codex` | `claude-code` | `cloud-autonomous` | `gemini-direct`)
 
 ## Decision Context (From Consult)
-- **Settled**: [Locked architectural and implementation choices agreed during consultation]
+- **Settled**: [Locked architectural choices, exact data/interface shapes, and implementation boundaries]
 - **Rejected (Do Not Re-Propose)**: [Evaluated alternatives ruled out + 1-line rationale]
-- **Watchpoints**: [Edge cases, UI states, or runtime behaviors to verify during execution]
+- **Watchpoints**: [Edge cases, invariants, UI states, or runtime behaviors to verify during execution]
 
 ## Parallel Waves (Disjoint `write_scope` Required per Wave)
 
@@ -35,5 +35,5 @@ profile: safe
 ## Integration Verification
 ```sh
 # Cross-subsystem integration/contract command run by Orchestrator after merging waves
-sh .agents/scripts/jarn-verify.sh --mode safe --cmd "<full-verify-cmd>"
+jarn-verify --mode safe --cmd "<full-verify-cmd>"
 ```
