@@ -29,9 +29,9 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
 | File Class | Path Pattern | Hard Ceiling (chars) | Loading Tier |
 | :--- | :--- | :---: | :--- |
 | Root Entry | `AGENTS.md`, `templates/AGENTS.md` | `<= 2,500` | `L0` (Always) |
-| Core Always-On Rule | `.agents/rules/jarn-core.md` | `<= 2,500` | `L0` (Always) |
+| Core Always-On Rule | `.agents/rules/jarn-core.md` | `<= 3,000` (combined `L0 <= 5,000`) | `L0` (Always) |
 | On-Demand L2 Rules | `.agents/rules/jarn-{architecture,conventions,naming,gates}.md` | `<= 5,000` | `L2` (On-Demand) |
-| On-Demand Skills | `.agents/skills/jarn-*/SKILL.md` | `<= 5,500` | `L2` (On-Demand) |
+| On-Demand Skills | `.agents/skills/jarn-*/SKILL.md` | `<= 6,000` (`name <= 64`, `description <= 1,024`) | `L2` (On-Demand) |
 | Skill References (One-Hop) | `.agents/skills/jarn-*/references/*.md` | `<= 8,000` | `L2` Leaf (Route-Matched) |
 
 - **Invariants**:
@@ -41,7 +41,7 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
     - **How Agents Resolve `agents-dependencies` (Outside `AGENTS.md`)**:
       - Native local-disk agents (`agy`) inspect their own Turn-0 active skill catalog in memory (where `install.sh` stamps `[jarn X.Y.Z]` in `description:`).
       - Cloud-catalog agents (`Gemini App Tasks`) hold ONLY a tiny, permanent, Jarn-agnostic Cloud skill (`agents-preflight`) — never Jarn rules/skills in Cloud. `agents-preflight` instructs Gemini App to read root `AGENTS.md` first (when present) and resolve each entry in `agents-dependencies` across project `.agents/skills/<name>*` / `.agents/.<name>-version`, machine `$HOME/.<name>/VERSION` / `$HOME/.gemini/skills/<name>*`, active loaded skills, or CLI `<name> --version`, halting if missing/outdated and loading `$HOME/.<name>/{rules,skills,templates,scripts}` on demand when satisfied.
-  - **One-Hop Skill Index Routing (`references/` Canonical Name)**: When a skill approaches the `5,500`-char ceiling or has mutually exclusive execution states, keep triggers, Core Invariants, and a state-keyed Route Table in `SKILL.md` and move conditional procedures into `.agents/skills/jarn-<name>/references/*.md` (never `playbooks/`). Leaf files MUST be one-hop only (no chained cross-reference trees) and MUST NOT duplicate invariants from `SKILL.md`.
+  - **One-Hop Skill Index Routing (`references/` Canonical Name)**: When a skill approaches the `6,000`-char ceiling or has mutually exclusive execution states, keep triggers, Core Invariants, and a state-keyed Route Table in `SKILL.md` and move conditional procedures into `.agents/skills/jarn-<name>/references/*.md` (never `playbooks/`). Leaf files MUST be one-hop only (no chained cross-reference trees) and MUST NOT duplicate invariants from `SKILL.md`.
   - **English-Only & Visual Hygiene**: All `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`, and `.agents/skills/*/references/*.md` files MUST be strictly English-only (`en`), zero Thai characters (`U+0E00..U+0E7F`), zero emojis, and machine-dense.
   - **Semantic Numbering Invariant**: Agent files and project docs MUST use unnumbered bullets (`-`) and descriptive headings for reading or execution order; numbers are permitted ONLY when carrying semantic identity (`Phase 1..3`, `GATE 1..3`, `L0..L2`, `Tier 1..2`, `P1..Pn`, `r1..rN`, `Retry 1`, protocol/SemVer versions, and formal document IDs).
   - **Project-Relative Paths with OS Runtime Exception**: Internal repository references MUST use project-relative paths; host/OS paths (`/tmp`, `$HOME/.jarn/`, `~/.gemini/config/`, `/etc/hosts`) are permitted exclusively when documenting host/container runtime environments.
@@ -74,6 +74,6 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
 - **Skill-Bundled Template Resolution**: `jarn-consult`, `jarn-brainstorm`, `jarn-spec`, and `jarn-decisions` resolve templates directly from their own skill-bundled `assets/` (`assets/{plan,task-packet,exp}.md`, `assets/{brainstorm,brainstorm-round,brainstorm-synthesis}.md`, `assets/spec.md`, `assets/adr.md`), with `.agents/templates/...` as in-repo fallback.
 
 ## Acceptance & Verification
-- **Happy Path**: `sh .agents/scripts/jarn-verify.sh --check-sizes` exits `0`, confirming all `L0` (`<= 2,500`), `L2` rule (`<= 5,000`), and `L2` skill (`<= 5,500`) character budgets and English-only purity.
+- **Happy Path**: `sh .agents/scripts/jarn-verify.sh --check-sizes` exits `0`, confirming all `L0` (`<= 2,500`), `L2` rule (`<= 5,000`), and `L2` skill (`<= 6,000`) character budgets and English-only purity.
 - **Edge / Error Path**: Any Thai character, emoji, or ceiling overrun in `.agents/rules/` or `.agents/skills/` fails `jarn-verify.sh --check-sizes` with Exit `1`.
 - **Automated Command**: Run `sh .agents/scripts/jarn-verify.sh --check-sizes`; MUST exit `0`.

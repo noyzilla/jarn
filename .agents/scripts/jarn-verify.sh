@@ -174,7 +174,17 @@ check_ceiling() {
 if [ "$CHECK_SIZES" = "true" ]; then
   check_ceiling "AGENTS.md" 2500
   check_ceiling "templates/AGENTS.md" 2500
-  check_ceiling ".agents/rules/jarn-core.md" 2500
+  check_ceiling ".agents/rules/jarn-core.md" 3000
+  if [ -f "AGENTS.md" ] && [ -f ".agents/rules/jarn-core.md" ]; then
+    a_chars=$(wc -m < "AGENTS.md" | tr -d ' ')
+    c_chars=$(wc -m < ".agents/rules/jarn-core.md" | tr -d ' ')
+    l0_total=$((a_chars + c_chars))
+    if [ "$l0_total" -gt 5000 ]; then
+      fail "Size budget exceeded: L0 combined AGENTS.md + jarn-core.md (${l0_total} > 5000 chars)"
+    else
+      pass "Size budget ok: L0 combined (${l0_total}/5000 chars)"
+    fi
+  fi
   for rf in .agents/rules/jarn-*.md; do
     [ -f "$rf" ] || continue
     [ "$rf" = ".agents/rules/jarn-core.md" ] && continue
@@ -182,7 +192,25 @@ if [ "$CHECK_SIZES" = "true" ]; then
   done
   for sf in .agents/skills/jarn-*/SKILL.md; do
     [ -f "$sf" ] || continue
-    check_ceiling "$sf" 5500
+    check_ceiling "$sf" 6000
+    fm_name=$(awk 'NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} /^name:/{sub(/^name:[[:space:]]*/, ""); gsub(/^["'\'']|["'\'']$/, ""); print; exit}' "$sf")
+    fm_desc=$(awk 'NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} /^description:/{sub(/^description:[[:space:]]*/, ""); gsub(/^["'\'']|["'\'']$/, ""); print; exit}' "$sf")
+    if [ -n "$fm_name" ]; then
+      n_len=$(printf '%s' "$fm_name" | wc -m | tr -d ' ')
+      if [ "$n_len" -gt 64 ]; then
+        fail "Frontmatter name exceeded: ${sf} (${n_len} > 64 chars)"
+      else
+        pass "Frontmatter name ok: ${sf} (${n_len}/64 chars)"
+      fi
+    fi
+    if [ -n "$fm_desc" ]; then
+      d_len=$(printf '%s' "$fm_desc" | wc -m | tr -d ' ')
+      if [ "$d_len" -gt 1024 ]; then
+        fail "Frontmatter description exceeded: ${sf} (${d_len} > 1024 chars)"
+      else
+        pass "Frontmatter description ok: ${sf} (${d_len}/1024 chars)"
+      fi
+    fi
   done
   for ref in .agents/skills/jarn-*/references/*.md; do
     [ -f "$ref" ] || continue

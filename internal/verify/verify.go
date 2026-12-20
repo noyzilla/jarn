@@ -126,6 +126,51 @@ func containsThai(content []byte) bool {
 	return false
 }
 
+func resPtr(r *Result) *Result { return r }
+
+// parseFrontmatterValue extracts a single-line or quoted YAML frontmatter field value.
+func parseFrontmatterValue(content []byte, key string) (string, bool) {
+	text := string(content)
+	if !strings.HasPrefix(text, "---\n") && !strings.HasPrefix(text, "---\r\n") {
+		return "", false
+	}
+	lines := strings.Split(text, "\n")
+	prefix := key + ":"
+	for i := 1; i < len(lines); i++ {
+		line := strings.TrimRight(lines[i], "\r")
+		if strings.TrimSpace(line) == "---" {
+			break
+		}
+		if strings.HasPrefix(line, prefix) {
+			val := strings.TrimSpace(strings.TrimPrefix(line, prefix))
+			if len(val) >= 2 && ((val[0] == '"' && val[len(val)-1] == '"') || (val[0] == '\'' && val[len(val)-1] == '\'')) {
+				val = val[1 : len(val)-1]
+			}
+			return val, true
+		}
+	}
+	return "", false
+}
+
+func checkSkillFrontmatter(res *Result, rel string, content []byte) {
+	if name, ok := parseFrontmatterValue(content, "name"); ok {
+		nLen := utf8.RuneCountInString(name)
+		if nLen > 64 {
+			res.fail("frontmatter_name:"+rel, fmt.Sprintf("%d > 64 chars", nLen))
+		} else {
+			res.pass("frontmatter_name:"+rel, fmt.Sprintf("%d/64 chars", nLen))
+		}
+	}
+	if desc, ok := parseFrontmatterValue(content, "description"); ok {
+		dLen := utf8.RuneCountInString(desc)
+		if dLen > 1024 {
+			res.fail("frontmatter_desc:"+rel, fmt.Sprintf("%d > 1024 chars", dLen))
+		} else {
+			res.pass("frontmatter_desc:"+rel, fmt.Sprintf("%d/1024 chars", dLen))
+		}
+	}
+}
+
 // Run executes all Jarn verification gates against opts.RootDir.
 func Run(opts Options) Result {
 	root := opts.RootDir
@@ -265,7 +310,19 @@ func Run(opts Options) Result {
 		}
 		checkCeiling("AGENTS.md", 2500)
 		checkCeiling(filepath.Join("templates", "AGENTS.md"), 2500)
-		checkCeiling(filepath.Join(".agents", "rules", "jarn-core.md"), 2500)
+		checkCeiling(filepath.Join(".agents", "rules", "jarn-core.md"), 3000)
+
+		// ADR-0012: combined L0 ceiling (AGENTS.md + jarn-core.md <= 5000 chars)
+		agentsBytes, errA := os.ReadFile(filepath.Join(root, "AGENTS.md"))
+		coreBytes, errC := os.ReadFile(filepath.Join(root, ".agents", "rules", "jarn-core.md"))
+		if errA == nil && errC == nil {
+			combined := utf8.RuneCount(agentsBytes) + utf8.RuneCount(coreBytes)
+			if combined > 5000 {
+				res.fail("size:L0_combined", fmt.Sprintf("%d > 5000 chars (AGENTS.md + jarn-core.md)", combined))
+			} else {
+				res.pass("size:L0_combined", fmt.Sprintf("%d/5000 chars (AGENTS.md + jarn-core.md)", combined))
+			}
+		}
 
 		var purityFiles []string
 		if rules, err := filepath.Glob(filepath.Join(root, ".agents", "rules", "jarn-*.md")); err == nil {
@@ -281,7 +338,11 @@ func Run(opts Options) Result {
 		if skills, err := filepath.Glob(filepath.Join(root, ".agents", "skills", "jarn-*", "SKILL.md")); err == nil {
 			for _, sf := range skills {
 				rel, _ := filepath.Rel(root, sf)
-				checkCeiling(filepath.ToSlash(rel), 5500)
+				relSlash := filepath.ToSlash(rel)
+				checkCeiling(relSlash, 6000)
+				if b, err := os.ReadFile(sf); err == nil {
+					checkSkillFrontmatter(resPtr(&res), relSlash, b)
+				}
 				purityFiles = append(purityFiles, sf)
 			}
 		}
