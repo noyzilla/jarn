@@ -6,6 +6,14 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-20
+
+### Added
+- **Zero-Dependency Self-Updater (`jarn update`, `internal/updater`)**: Added `jarn update [--check] [--version <vX.Y.Z>] [--targets gemini,claude,cursor] [--no-rules] [--json]` using Go standard library `net/http` + `crypto/sha256` (with automatic `gh` CLI fallback) to check or download GitHub Release binaries, verify SHA-256 against `checksums.txt` fail-closed, atomically replace `os.Executable()` across macOS/Linux/Windows, and execute `<new_binary> sync` in one command.
+
+### Removed
+- **Retired `jarn-framework-update` Skill**: Removed `.agents/skills/jarn-framework-update/` (`SKILL.md` and `assets/MIGRATIONS.md`) and legacy `jarn-framework-update/assets/VERSION` staging in favor of deterministic CLI lifecycle commands (`jarn update` for machine upgrades, `jarn init` for zero-conflict project seeding, `jarn clean` for stripping legacy local `.agents/` Jarn files, and `$HOME/.jarn/templates/` for reference templates).
+
 ## [2.5.2] - 2026-12-20
 
 ### Added
