@@ -38,7 +38,7 @@ var (
 	secretRE       = regexp.MustCompile(`(^|/)\.env(\.[^/]+)?$|\.(pem|key|p12|pfx|keystore|kdbx)$|(^|/)(id_rsa|id_ed25519)([^/]*)$|(^|/)(credentials|service-account[^/]*)\.json$`)
 	secretAllowRE  = regexp.MustCompile(`\.(example|sample|template)$|\.pub$`)
 	rootPolluteRE  = regexp.MustCompile(`^(tmp|temp|scratch|repro|mock|debug)[^/]*$|\.log$`)
-	fastProfileRE  = regexp.MustCompile(`(Safety )?Profile\*\*: *` + "`fast`")
+	fastProfileRE  = regexp.MustCompile(`((Safety )?Profile|Safety)\*\*: *` + "`fast`")
 )
 
 func (r *Result) pass(name, detail string) {
