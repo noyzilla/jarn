@@ -184,10 +184,14 @@ if [ "$CHECK_SIZES" = "true" ]; then
     [ -f "$sf" ] || continue
     check_ceiling "$sf" 5500
   done
+  for ref in .agents/skills/jarn-*/references/*.md; do
+    [ -f "$ref" ] || continue
+    check_ceiling "$ref" 8000
+  done
 
   THAI_FOUND=false
   if command -v perl >/dev/null 2>&1; then
-    if perl -CSD -ne 'if (/[\x{0E00}-\x{0E7F}]/) { exit 0 } END { exit 1 }' .agents/rules/jarn-*.md .agents/skills/jarn-*/SKILL.md 2>/dev/null; then
+    if perl -CSD -ne 'if (/[\x{0E00}-\x{0E7F}]/) { exit 0 } END { exit 1 }' .agents/rules/jarn-*.md .agents/skills/jarn-*/SKILL.md .agents/skills/jarn-*/references/*.md 2>/dev/null; then
       THAI_FOUND=true
     fi
   elif LC_ALL=C grep -rn "$(printf '\340\270')" .agents/rules/ .agents/skills/ >/dev/null 2>&1; then

@@ -15,15 +15,15 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
 - **Forbidden Synonyms**: `bilingual agent file` (`.agents/` is strictly English-only), `cloud jarn skill` (Jarn lives on disk, never duplicated as a cloud framework skill), `inline check instructions in AGENTS.md` (`AGENTS.md` declares dependencies only, never lookup paths).
 
 ## Ownership Matrix & Blast Radius (Swarm Contract)
-- **`write_scope`**: `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`, `.agents/templates/docs/*.md`, `AGENTS.md`, `templates/AGENTS.md`, `docs/specs/agent-file-standards.md`
+- **`write_scope`**: `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`, `.agents/skills/*/references/*.md`, `.agents/templates/docs/*.md`, `AGENTS.md`, `templates/AGENTS.md`, `docs/specs/agent-file-standards.md`
 - **`read_only`**: `docs/adr/0002-shallow-scan-ai-rules.md`, `docs/adr/0012-swarm-native-v2-architecture.md`, `.agents/scripts/jarn-verify.sh`
 - **Inbound Callers**: All AI coding agents loading `AGENTS.md` / `.agents/` / `$HOME/.jarn/`, `install.sh` packaging, and `.agents/scripts/jarn-verify.sh --check-sizes`.
 - **Outbound Dependencies**: POSIX `wc`, `perl`/`grep`, and reference templates in `.agents/templates/docs/`.
-- **`interface_contract`**: Tiered character ceilings (`L0` vs `L2`), frontmatter `agents-dependencies` + 1-line `Preflight Guard` contract in `AGENTS.md`, `[jarn X.Y.Z]` skill description stamp, mandatory heritage rule inventory, and global-safe template/rule fallback paths
+- **`interface_contract`**: Tiered character ceilings (`L0` vs `L2` vs one-hop `references/`), frontmatter `agents-dependencies` + 1-line `Preflight Guard` contract in `AGENTS.md`, `[jarn X.Y.Z]` skill description stamp, mandatory heritage rule inventory, and global-safe template/rule fallback paths
 - **`verify_cmd`**: `sh .agents/scripts/jarn-verify.sh --check-sizes`
 
 ## Scope & Domain Rules
-- **Purpose**: Governs tiered character budgets, language/formatting hygiene, declarative `agents-dependencies` preflight guards, and the complete allocation of Jarn behavioral and engineering invariants across `always_on` (`L0`) and `on_demand` (`L2`) agent files.
+- **Purpose**: Governs tiered character budgets, language/formatting hygiene, declarative `agents-dependencies` preflight guards, and the complete allocation of Jarn behavioral and engineering invariants across `always_on` (`L0`), `on_demand` (`L2`), and one-hop skill `references/` files.
 - **Tiered Token Budgets**:
 
 | File Class | Path Pattern | Hard Ceiling (chars) | Loading Tier |
@@ -32,6 +32,7 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
 | Core Always-On Rule | `.agents/rules/jarn-core.md` | `<= 2,500` | `L0` (Always) |
 | On-Demand L2 Rules | `.agents/rules/jarn-{architecture,conventions,naming,gates}.md` | `<= 5,000` | `L2` (On-Demand) |
 | On-Demand Skills | `.agents/skills/jarn-*/SKILL.md` | `<= 5,500` | `L2` (On-Demand) |
+| Skill References (One-Hop) | `.agents/skills/jarn-*/references/*.md` | `<= 8,000` | `L2` Leaf (Route-Matched) |
 
 - **Invariants**:
   - **L0 Combined Ceiling (`ADR-0012` Lock)**: `AGENTS.md` + `.agents/rules/jarn-core.md` combined MUST stay `<= 5,000` chars (~1,200 tokens), and `jarn-core.md` MUST remain the sole rule file with `trigger: always_on`.
@@ -40,7 +41,8 @@ synapses: ["AGENTS.md", ".agents/rules/jarn-core.md", ".agents/rules/jarn-naming
     - **How Agents Resolve `agents-dependencies` (Outside `AGENTS.md`)**:
       - Native local-disk agents (`agy`) inspect their own Turn-0 active skill catalog in memory (where `install.sh` stamps `[jarn X.Y.Z]` in `description:`).
       - Cloud-catalog agents (`Gemini App Tasks`) hold ONLY a tiny, permanent, Jarn-agnostic Cloud skill (`agents-preflight`) — never Jarn rules/skills in Cloud. `agents-preflight` instructs Gemini App to read root `AGENTS.md` first (when present) and resolve each entry in `agents-dependencies` across project `.agents/skills/<name>*` / `.agents/.<name>-version`, machine `$HOME/.<name>/VERSION` / `$HOME/.gemini/skills/<name>*`, active loaded skills, or CLI `<name> --version`, halting if missing/outdated and loading `$HOME/.<name>/{rules,skills,templates,scripts}` on demand when satisfied.
-  - **English-Only & Visual Hygiene**: All `.agents/rules/*.md` and `.agents/skills/*/SKILL.md` files MUST be strictly English-only (`en`), zero Thai characters (`U+0E00..U+0E7F`), zero emojis, and machine-dense.
+  - **One-Hop Skill Index Routing (`references/` Canonical Name)**: When a skill approaches the `5,500`-char ceiling or has mutually exclusive execution states, keep triggers, Core Invariants, and a state-keyed Route Table in `SKILL.md` and move conditional procedures into `.agents/skills/jarn-<name>/references/*.md` (never `playbooks/`). Leaf files MUST be one-hop only (no chained cross-reference trees) and MUST NOT duplicate invariants from `SKILL.md`.
+  - **English-Only & Visual Hygiene**: All `.agents/rules/*.md`, `.agents/skills/*/SKILL.md`, and `.agents/skills/*/references/*.md` files MUST be strictly English-only (`en`), zero Thai characters (`U+0E00..U+0E7F`), zero emojis, and machine-dense.
   - **Semantic Numbering Invariant**: Agent files and project docs MUST use unnumbered bullets (`-`) and descriptive headings for reading or execution order; numbers are permitted ONLY when carrying semantic identity (`Phase 1..3`, `GATE 1..3`, `L0..L2`, `Tier 1..2`, `P1..Pn`, `r1..rN`, `Retry 1`, protocol/SemVer versions, and formal document IDs).
   - **Project-Relative Paths with OS Runtime Exception**: Internal repository references MUST use project-relative paths; host/OS paths (`/tmp`, `$HOME/.jarn/`, `~/.gemini/config/`, `/etc/hosts`) are permitted exclusively when documenting host/container runtime environments.
 
