@@ -6,6 +6,15 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-20
+
+### Added
+- **Multi-Agent Brainstorming & Structured Design Review (`jarn-brainstorm`, `,,b`)**: Added on-demand `jarn-brainstorm` skill and bundled templates (`brainstorm.md`, `brainstorm-round.md`, `brainstorm-synthesis.md`) implementing self-driving `docs/exp/YYMM-<seq>-<slug>.brainstorm.md` task plans, `Independent First` blind Round 1 reviews (`.brainstorm.r1-review-<agent>.md`), Round 2 cross-critiques (`.brainstorm.r2-critique-<agent>.md`), `[FACT]`/`[EVIDENCE]`/`[ASSUMPTION]`/`[OPINION]` epistemic tags, non-flattened `.brainstorm.synthesis.md`, `Owner Decision Log`, bounded `max_rounds` + Zero-Delta Stop, capability-aware orchestrator/subagent dispatch, and 3-way Spec/ADR/Archived crystallization.
+- **Explicit `docs/exp/` Intent Namespaces & Pre-Merge Crystallization Gate (`jarn-verify.sh --pre-merge`)**: Differentiated active `docs/exp/` files into `.brainstorm.md` (+ nested `.brainstorm.<step>.md` children), `.draft.md` (1:1 parked drafts), and `.handoff.md` (cross-machine Cloud packets), and added `--pre-merge` (plus `safe`-mode `main` check) in `jarn-verify.sh` to block merging uncrystallized `docs/exp/*.md` files.
+
+### Security
+- **Installer Checksum Verification & Pinned CI Actions (`install.sh`, `.github/workflows/*`, `SECURITY.md`)**: Verified SHA-256 checksums (`checksums.txt`) when downloading release `jarn.tar.gz` archives and pinned GitHub Actions workflows to immutable commit SHAs.
+
 ## [2.3.2] - 2026-12-13
 
 ### Changed
