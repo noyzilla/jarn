@@ -6,6 +6,15 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-20
+
+### Added
+- **Descriptive CLI Help & Per-Command Reference (`cmd/jarn/main.go`, `docs/specs/jarn-cli.md`)**: Upgraded `jarn -h`, `jarn --help`, `jarn help`, `jarn help <command>`, and `jarn <command> -h` with clear command descriptions, common workflow examples, exit-code contracts (`0`, `1`, `2`), and Handbook references (`docs/howto/workflow-multi-agent-cheatsheet.md`, `docs/specs/jarn-cli.md`, `~/.jarn/`).
+
+### Fixed
+- **CLI Flag Ordering & Validation (`cmd/jarn/main.go`, `internal/verify/verify.go`)**: Supported flags placed after positional directory arguments (`jarn init <dir> --mode fast`, `jarn clean -h`), returned exit `0` on `stdout` for `jarn <cmd> -h`, strictly rejected invalid `--mode` values and unexpected trailing positional arguments with exit `2`, and expanded `jarn verify` profile parsing to detect `**Safety**: \`fast\`` alongside `**Profile**:` and `**Safety Profile**:`.
+- **Gemini App `agents-preflight` Sandbox & Branch Guard (`docs/howto/agents-preflight/SKILL.md`, `README.md`)**: Hardened `agents-preflight` triggers to fire on mid-session `find_folders` / `connect_folders` and before any file-write tool, prioritized sandbox-safe `view_file` reads of `$HOME/.jarn/VERSION` and `$HOME/.jarn/rules/jarn-core.md`, and enforced switching off `main` before the first file edit under `safe` profile.
+
 ## [2.5.1] - 2026-12-20
 
 ### Fixed
