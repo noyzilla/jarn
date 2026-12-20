@@ -6,6 +6,22 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-20
+
+### Added
+- **Single-Binary Go CLI (`jarn`, ADR-0013)**: Added zero-dependency pure-Go (`CGO_ENABLED=0`, `module jarn`) CLI with embedded blueprint assets (`//go:embed all:.agents templates`) supporting `version`, `doctor`, `sync`, `init`, `clean`, `verify`, and `help`.
+- **6-Target Static Release Matrix & Native Windows Runtime**: Updated `.github/workflows/release.yml` to cross-compile `darwin/{arm64,amd64}`, `linux/{arm64,amd64}`, and `windows/{amd64,arm64}` (`.exe`) with SHA-256 `checksums.txt` injected solely from Git tags (`-ldflags "-X main.Version=${SEMVER}"`); added `cmd /C` execution on Windows in `jarn verify` and skipped POSIX `jarn-verify` shim creation on Windows.
+- **Cold-Start Handoffs & One-Hop Skill Routing**: Updated handoff templates for 100% cold-start portability across runners and split `jarn-brainstorm/SKILL.md` into one-hop `references/*.md` files.
+- **Agent Skills Frontmatter Validation & Combined L0 Gate**: Enforced `name <= 64` chars, `description <= 1,024` chars, and combined `L0` (`AGENTS.md` + `jarn-core.md`) `<= 5,000` chars in `jarn verify --check-sizes`.
+- **Gemini App CLI Preflight & Saved Info Alternative**: Added `doctor --check-project --json` support to `docs/howto/agents-preflight/SKILL.md` and a lightweight Saved Info snippet in `README.md`.
+
+### Changed
+- **Thin `install.sh` Bootstrap Downloader**: Replaced monolithic shell syncing with a concise POSIX `sh` bootstrapper that downloads the prebuilt `jarn` binary, verifies SHA-256, and delegates `sync`, `init`, and `clean` to `jarn`.
+- **Updated Tiered Character Ceilings**: Expanded `SKILL.md` and L2 rules (`jarn-*.md`) ceilings to `6,000` chars and `jarn-core.md` per-file ceiling to `3,000` chars (keeping `L0` combined `<= 5,000` chars).
+
+### Removed
+- **Retired `.agents/scripts/jarn-verify.sh` & `version.txt`**: Consolidated verification solely into `jarn verify` and release versioning solely into Git tags (`-ldflags`).
+
 ## [2.4.0] - 2026-12-20
 
 ### Added
