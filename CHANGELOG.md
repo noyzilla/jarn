@@ -6,6 +6,15 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-20
+
+### Fixed
+- **Recursive `docs/exp/` Pre-Merge Gate (`jarn verify`)**: Updated `exp_crystallization` to walk `docs/exp/` recursively and flag every file and nested artifact (ignoring only `.gitkeep` and `.DS_Store`), preventing branch-only `.handoff.md` files and transient scripts from slipping into `main`.
+
+### Changed
+- **Split Machine Installation from CLI Usage (`README.md`, `install.sh`)**: Separated machine `jarn` CLI installation and Gemini App `agents-preflight` setup from project commands (`jarn init`, `jarn clean`, `jarn doctor`, `jarn verify`), stripped project-forwarding flags from `install.sh`, and deduplicated `docs/howto/workflow-multi-agent-cheatsheet.md`.
+- **Docs & Specs Alignment**: Removed stale `jarn-verify.sh`, `jarn.tar.gz`, and legacy installer references across `ARCHITECTURE.md`, `CONTRIBUTING.md`, `TASK.md`, `templates/`, and `docs/specs/`, and documented branch-only `.handoff.md` + squash-merge hygiene in `docs/specs/transient-task-memory.md`.
+
 ## [2.5.0] - 2026-12-20
 
 ### Added
