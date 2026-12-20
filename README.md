@@ -26,6 +26,10 @@ Gemini App Tasks does not auto-read `AGENTS.md` or local disk skills on Turn 1. 
   Fetch the file docs/howto/agents-preflight/SKILL.md from GitHub repo noyzilla/jarn (main branch) and set up "agents-preflight" in Gemini Skills (update if it already exists, and ensure it is enabled). Verify the saved skill content matches the source file.
   ```
 - **Manual UI:** Open **Skills Manager** in Gemini App and upload `docs/howto/agents-preflight/SKILL.md`.
+- **Saved Info Alternative (No Cloud Skill):** Paste into Gemini App **Settings -> Saved Info / Instructions for Gemini**:
+  ```text
+  When a local project folder is connected, always check and read root AGENTS.md first before acting. If it declares agents-dependencies (e.g. jarn), verify the installed version (run `jarn doctor --check-project` if available, or check $HOME/.jarn/VERSION), stop if missing/outdated, and load rules/skills from $HOME/.jarn/ on demand.
+  ```
 
 ### Initialize a Clean Project (New Repo)
 Installs Global Jarn on your machine and scaffolds clean root docs (`AGENTS.md`, `ARCHITECTURE.md`, `docs/`, `TASK.md`, `CHANGELOG.md`) with zero `.agents/` Jarn boilerplate.

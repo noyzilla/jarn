@@ -16,13 +16,14 @@ Enforces repository-level `AGENTS.md` rules and `agents-dependencies` SemVer che
 
 1. Check whether `AGENTS.md` exists at the root of the connected folder. If `AGENTS.md` does not exist, skip this skill and proceed normally.
 2. Read root `AGENTS.md` first before doing any other work and follow its rules for the session.
-3. Inspect `agents-dependencies` in `AGENTS.md`. For each `<name>: "<semver_range>"` entry, resolve the installed version in this order:
+3. Inspect `agents-dependencies` in `AGENTS.md`. For each `<name>: "<semver_range>"` entry, resolve and verify the installed version in this order:
 
+   - CLI preflight (if `<name>` is installed on `PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"`): run `<name> doctor --check-project --json` (when supported) or `<name> version` / `<name> --version`
    - Project `.agents/skills/<name>*/SKILL.md` (`[<name> X.Y.Z]` or `version:`) or `.agents/.<name>-version`
    - Machine bundle `$HOME/.<name>/VERSION` or `$HOME/.gemini/skills/<name>*/SKILL.md`
-   - Active loaded skills in context or CLI `<name> --version` (`PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"`)
+   - Active loaded skills in context
 
-4. Compare the resolved version against `<semver_range>` (`^X.Y.Z` requires same major `X` and `>= X.Y.Z`; `~X.Y.Z` requires same `X.Y` and `>= X.Y.Z`; `X.Y.*` matches `X.Y`).
+4. If a CLI `doctor --check-project` check did not already validate the dependency, compare the resolved version against `<semver_range>` (`^X.Y.Z` requires same major `X` and `>= X.Y.Z`; `~X.Y.Z` requires same `X.Y` and `>= X.Y.Z`; `X.Y.*` matches `X.Y`).
 5. If any required dependency is missing or out of range, STOP immediately before editing, planning, or running project tasks. Report which dependency and version range `AGENTS.md` requires, state what was found on this machine, and ask the user to install or upgrade it first. Never auto-install silently.
 6. When `$HOME/.<name>/` exists for a satisfied dependency (for example `$HOME/.jarn/`), load its `rules/` (`always_on` core rule immediately, others on demand), `skills/`, `templates/`, and `scripts/` directly from `$HOME/.<name>/` whenever `.agents/` in the project does not vendor them.
 
