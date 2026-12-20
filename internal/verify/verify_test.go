@@ -46,17 +46,46 @@ func TestMatchScopePattern(t *testing.T) {
 }
 
 func TestExpPreMergeGate(t *testing.T) {
-	root := t.TempDir()
-	expDir := filepath.Join(root, "docs", "exp")
-	if err := os.MkdirAll(expDir, 0o755); err != nil {
-		t.Fatal(err)
+	t.Run("ignores gitkeep and DS_Store", func(t *testing.T) {
+		root := t.TempDir()
+		expDir := filepath.Join(root, "docs", "exp")
+		if err := os.MkdirAll(expDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range []string{".gitkeep", ".DS_Store"} {
+			if err := os.WriteFile(filepath.Join(expDir, name), []byte(""), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		res := Run(Options{RootDir: root, Mode: "safe", PreMerge: true})
+		if !res.OK {
+			t.Fatalf("expected PASS with only .gitkeep/.DS_Store, got %+v", res)
+		}
+	})
+
+	cases := []struct {
+		name string
+		rel  string
+	}{
+		{name: "handoff markdown", rel: filepath.Join("docs", "exp", "2612-01-topic.handoff.md")},
+		{name: "non-markdown script", rel: filepath.Join("docs", "exp", "repro.sh")},
+		{name: "nested helper script", rel: filepath.Join("docs", "exp", "2612-01-topic", "helper.py")},
 	}
-	if err := os.WriteFile(filepath.Join(expDir, "2612-01-topic.draft.md"), []byte("# draft\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	res := Run(Options{RootDir: root, Mode: "safe", PreMerge: true})
-	if res.OK {
-		t.Fatalf("expected FAIL for uncrystallized docs/exp/*.md")
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			full := filepath.Join(root, tc.rel)
+			if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, []byte("temp\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			res := Run(Options{RootDir: root, Mode: "safe", PreMerge: true})
+			if res.OK {
+				t.Fatalf("expected FAIL for uncrystallized %s", tc.rel)
+			}
+		})
 	}
 }
 

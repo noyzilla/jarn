@@ -255,13 +255,23 @@ func Run(opts Options) Result {
 
 	if opts.PreMerge || (mode == "safe" && branch == "main") {
 		expDir := filepath.Join(root, "docs", "exp")
-		if entries, err := os.ReadDir(expDir); err == nil {
+		if info, err := os.Stat(expDir); err == nil && info.IsDir() {
 			var openExp []string
-			for _, e := range entries {
-				if !e.IsDir() && strings.HasSuffix(e.Name(), ".md") {
-					openExp = append(openExp, filepath.ToSlash(filepath.Join("docs", "exp", e.Name())))
+			_ = filepath.WalkDir(expDir, func(path string, d os.DirEntry, walkErr error) error {
+				if walkErr != nil || d.IsDir() {
+					return nil
 				}
-			}
+				name := d.Name()
+				if name == ".gitkeep" || name == ".DS_Store" {
+					return nil
+				}
+				rel, err := filepath.Rel(root, path)
+				if err != nil {
+					rel = path
+				}
+				openExp = append(openExp, filepath.ToSlash(rel))
+				return nil
+			})
 			if len(openExp) > 0 {
 				res.fail("exp_crystallization", fmt.Sprintf("uncrystallized docs/exp/ files: %s", strings.Join(openExp, " ")))
 			} else {
