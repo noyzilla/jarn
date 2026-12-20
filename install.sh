@@ -1,10 +1,16 @@
 #!/bin/sh
-# Bootstrap downloader for the Jarn v2 single-binary Go CLI (`jarn`).
-# Pure POSIX sh — detects OS/arch, verifies SHA-256, installs `jarn`, and runs `jarn sync` (plus optional `init`/`clean`).
+# Machine bootstrap installer for the Jarn v2 single-binary Go CLI (`jarn`).
+# Pure POSIX sh — detects OS/arch, verifies SHA-256, installs `jarn`, and runs `jarn sync`.
 #
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
-#   sh install.sh [--targets gemini,claude,cursor] [--no-rules] [--init <dir>] [--mode safe|fast] [--clean [dir]] [--gh] [--from-local <dir>]
+#   sh install.sh [--targets gemini,claude,cursor] [--no-rules] [--gh] [--from-local <dir>]
+#
+# Project commands are run directly via `jarn` after installation:
+#   jarn init <dir> [--mode safe|fast]
+#   jarn clean [dir]
+#   jarn doctor --check-project
+#   jarn verify --check-sizes
 
 set -eu
 
@@ -15,35 +21,19 @@ INSTALL_DIR="${JARN_INSTALL_DIR:-${HOME}/.local/bin}"
 
 TARGETS=""
 NO_RULES=false
-INIT_DIR=""
-SAFETY_MODE="safe"
-CLEAN_LOCAL=false
-TARGET_DIR="."
 FROM_LOCAL=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    -g|--global|--rules) shift 1 ;;
     --no-rules) NO_RULES=true; shift 1 ;;
     --targets) TARGETS="${2:-}"; shift 2 ;;
-    --init) INIT_DIR="${2:-.}"; shift 2 ;;
-    --mode)
-      SAFETY_MODE="${2:-safe}"
-      if [ "$SAFETY_MODE" != "safe" ] && [ "$SAFETY_MODE" != "fast" ]; then
-        echo "Error: --mode must be 'safe' or 'fast'." >&2
-        exit 2
-      fi
-      shift 2
-      ;;
-    --clean|--clean-local) CLEAN_LOCAL=true; shift 1 ;;
     --from-local) FROM_LOCAL="${2:-}"; shift 2 ;;
     gh|--gh) METHOD="gh"; shift 1 ;;
     -h|--help)
-      echo "Usage: install.sh [--targets gemini,claude,cursor] [--no-rules] [--init <dir>] [--mode safe|fast] [--clean [dir]] [--gh] [--from-local <dir>] [dir]"
+      echo "Usage: install.sh [--targets gemini,claude,cursor] [--no-rules] [--gh] [--from-local <dir>]"
       exit 0
       ;;
-    -*) echo "Error: Unknown option '$1'" >&2; exit 2 ;;
-    *) TARGET_DIR="$1"; shift 1 ;;
+    *) echo "Error: Unknown option '$1'" >&2; exit 2 ;;
   esac
 done
 
@@ -144,11 +134,3 @@ SYNC_ARGS=""
 [ "${NO_RULES}" = "true" ] && SYNC_ARGS="${SYNC_ARGS} --no-rules"
 # shellcheck disable=SC2086
 "${BIN_PATH}" sync ${SYNC_ARGS}
-
-if [ -n "${INIT_DIR}" ]; then
-  "${BIN_PATH}" init "${INIT_DIR}" --mode "${SAFETY_MODE}"
-fi
-
-if [ "${CLEAN_LOCAL}" = "true" ]; then
-  "${BIN_PATH}" clean "${TARGET_DIR}"
-fi
