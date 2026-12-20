@@ -14,14 +14,15 @@ import (
 	"jarn/internal/verify"
 )
 
-// Version can be overridden at build time via -ldflags "-X main.Version=X.Y.Z".
-var Version = ""
+// Version is injected at release build time via -ldflags "-X main.Version=X.Y.Z".
+var Version = "dev"
 
 func resolvedVersion() string {
-	if strings.TrimSpace(Version) != "" {
-		return strings.TrimPrefix(strings.TrimSpace(Version), "v")
+	v := strings.TrimPrefix(strings.TrimSpace(Version), "v")
+	if v == "" {
+		return "dev"
 	}
-	return jarn.EmbeddedVersion()
+	return v
 }
 
 func usage() {

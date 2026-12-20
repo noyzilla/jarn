@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"unicode/utf8"
 )
@@ -370,7 +371,12 @@ func Run(opts Options) Result {
 	}
 
 	if opts.Cmd != "" {
-		cmd := exec.Command("sh", "-c", opts.Cmd)
+		var cmd *exec.Cmd
+		if runtime.GOOS == "windows" {
+			cmd = exec.Command("cmd", "/C", opts.Cmd)
+		} else {
+			cmd = exec.Command("sh", "-c", opts.Cmd)
+		}
 		cmd.Dir = root
 		out, err := cmd.CombinedOutput()
 		if err != nil {

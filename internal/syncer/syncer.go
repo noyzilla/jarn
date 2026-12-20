@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 )
 
@@ -220,21 +221,23 @@ func SyncGlobal(srcFS fs.FS, homeDir, ver string, targets []string, syncRules bo
 		}
 	}
 
-	shimPath := filepath.Join(homeDir, ".local", "bin", "jarn-verify")
-	if err := os.MkdirAll(filepath.Dir(shimPath), 0o755); err != nil {
-		return synced, err
-	}
-	if _, err := fs.Stat(srcFS, ".agents/scripts/jarn-verify.sh"); err == nil {
-		if err := copyFileFromFS(srcFS, ".agents/scripts/jarn-verify.sh", shimPath, 0o755); err != nil {
+	if runtime.GOOS != "windows" {
+		shimPath := filepath.Join(homeDir, ".local", "bin", "jarn-verify")
+		if err := os.MkdirAll(filepath.Dir(shimPath), 0o755); err != nil {
 			return synced, err
 		}
-	} else {
-		shim := []byte("#!/bin/sh\nexec jarn verify \"$@\"\n")
-		if err := os.WriteFile(shimPath, shim, 0o755); err != nil {
-			return synced, err
+		if _, err := fs.Stat(srcFS, ".agents/scripts/jarn-verify.sh"); err == nil {
+			if err := copyFileFromFS(srcFS, ".agents/scripts/jarn-verify.sh", shimPath, 0o755); err != nil {
+				return synced, err
+			}
+		} else {
+			shim := []byte("#!/bin/sh\nexec jarn verify \"$@\"\n")
+			if err := os.WriteFile(shimPath, shim, 0o755); err != nil {
+				return synced, err
+			}
 		}
+		synced = append(synced, shimPath)
 	}
-	synced = append(synced, shimPath)
 
 	return synced, nil
 }

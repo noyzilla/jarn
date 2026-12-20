@@ -33,10 +33,12 @@ jobs:
           SEMVER="${RELEASE_TAG#v}"
           mkdir -p dist
           LDFLAGS="-s -w -X main.Version=${SEMVER}"
-          for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64; do
+          for target in darwin/arm64 darwin/amd64 linux/arm64 linux/amd64 windows/amd64 windows/arm64; do
             GOOS="${target%/*}"
             GOARCH="${target#*/}"
-            OUT="dist/jarn-${GOOS}-${GOARCH}"
+            EXT=""
+            [ "${GOOS}" = "windows" ] && EXT=".exe"
+            OUT="dist/jarn-${GOOS}-${GOARCH}${EXT}"
             echo "Building ${OUT} (version=${SEMVER})..."
             CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" go build -trimpath -ldflags "${LDFLAGS}" -o "${OUT}" ./cmd/jarn
           done
@@ -65,4 +67,6 @@ jobs:
             dist/jarn-darwin-amd64
             dist/jarn-linux-arm64
             dist/jarn-linux-amd64
+            dist/jarn-windows-amd64.exe
+            dist/jarn-windows-arm64.exe
             dist/checksums.txt

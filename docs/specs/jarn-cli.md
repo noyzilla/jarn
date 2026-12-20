@@ -11,7 +11,7 @@ synapses: ["docs/adr/0013-jarn-go-cli.md", "docs/specs/agent-file-standards.md",
 - **Last Verified**: 2026-12-20
 
 ## Domain Vocabulary
-- **Canonical Terms**: `jarn` (single-binary Go CLI), `embedded bundle` (`//go:embed all:.agents templates version.txt`), `doctor` (global surface + project dependency preflight check), `verify` (Go parity port of `jarn-verify.sh`).
+- **Canonical Terms**: `jarn` (single-binary Go CLI), `embedded bundle` (`//go:embed all:.agents templates`), `doctor` (global surface + project dependency preflight check), `verify` (Go single-source verification gate).
 - **Forbidden Synonyms**: `jarn-cli repo` (lives inside `noyzilla/jarn`), `fallback alias` (one canonical command/flag per behavior).
 
 ## Ownership Matrix & Blast Radius (Swarm Contract)
@@ -25,7 +25,7 @@ synapses: ["docs/adr/0013-jarn-go-cli.md", "docs/specs/agent-file-standards.md",
 ## Scope & Wave Breakdown
 
 ### Wave 1 (Core MVP — Implemented)
-- `jarn version [--json]`: Print installed SemVer (`-ldflags` override supported; defaults to embedded `version.txt`).
+- `jarn version [--json]`: Print installed SemVer (injected via `-ldflags "-X main.Version=X.Y.Z"` at release; defaults to `"dev"` locally).
 - `jarn doctor [--check-project] [--project <dir>] [--json]`: Inspect global surfaces (`~/.jarn/VERSION`, `~/.gemini/skills`, `~/.gemini/config/rules`, `~/.claude/skills`, `~/.cursor/skills`, `~/.local/bin/jarn`) and, with `--check-project`, validate root `AGENTS.md` `agents-dependencies.jarn` SemVer compatibility.
 - `jarn sync [--targets gemini,claude,cursor] [--no-rules] [--from-local <dir>]`: Sync embedded rules, `[jarn X.Y.Z]`-stamped skills, per-skill `assets/`, `$HOME/.jarn/` bundle (+ Gemini App user mirrors when present), and install `jarn-verify` compatibility script if present.
 - `jarn init <dir> [--mode safe|fast]`: Zero-conflict seed of clean root blueprint files (`templates/`) with zero `.agents/` Jarn boilerplate and initial `git init` if missing.
