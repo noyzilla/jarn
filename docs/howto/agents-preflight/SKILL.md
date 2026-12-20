@@ -24,7 +24,7 @@ Enforces repository-level `AGENTS.md` governance, `agents-dependencies` SemVer v
    - Active loaded skills in context (`[<name> X.Y.Z]` stamp)
 
 4. Compare the resolved version against `<semver_range>` (`^X.Y.Z` requires same major `X` and `>= X.Y.Z`; `~X.Y.Z` requires same `X.Y` and `>= X.Y.Z`; `X.Y.*` matches `X.Y`).
-5. If any required dependency is missing or out of range, STOP immediately before planning, editing files, or running project tasks. Report which dependency and SemVer range `AGENTS.md` requires, state what was found on disk, and ask the user to install or upgrade it first. Never auto-install silently.
+5. If any required dependency is missing or out of range, STOP immediately before planning, editing files, or running project tasks. Report which dependency and SemVer range `AGENTS.md` requires, state what was found on disk, and ask the user to install or upgrade it first (for example `jarn update`). Never auto-install silently.
 6. When `$HOME/.<name>/` exists for a satisfied dependency (for example `$HOME/.jarn/`) and `.agents/` in the project does not vendor the framework locally, immediately read `$HOME/.<name>/rules/<name>-core.md` (for example `$HOME/.jarn/rules/jarn-core.md`) via `view_file` in the same discovery turn, and read on-demand rules, skills, and templates from `$HOME/.<name>/` when triggered.
 7. Enforce Read-Only consultation and branch isolation before modifying any file:
 

@@ -126,15 +126,6 @@ func syncSkills(srcFS fs.FS, skillsDest, ver string) error {
 		}
 	}
 
-	updateAssets := filepath.Join(skillsDest, "jarn-framework-update", "assets")
-	if _, err := os.Stat(filepath.Join(skillsDest, "jarn-framework-update")); err == nil {
-		if err := os.MkdirAll(updateAssets, 0o755); err != nil {
-			return err
-		}
-		if err := os.WriteFile(filepath.Join(updateAssets, "VERSION"), []byte(ver+"\n"), 0o644); err != nil {
-			return err
-		}
-	}
 	return nil
 }
 

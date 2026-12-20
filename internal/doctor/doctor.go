@@ -188,7 +188,7 @@ func Run(homeDir, projectDir string, checkProject bool, cliVersion string) Repor
 		ok, err := version.Satisfies(bundleVer, constraint)
 		if err != nil || !ok {
 			rep.OK = false
-			detail := fmt.Sprintf("installed %s does not satisfy %s", bundleVer, constraint)
+			detail := fmt.Sprintf("installed %s does not satisfy %s (run: jarn update)", bundleVer, constraint)
 			if err != nil {
 				detail = err.Error()
 			}

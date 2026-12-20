@@ -15,9 +15,9 @@ Jarn v2 is a **Swarm-Native, Tool-Agnostic AI Development Blueprint** designed f
 ## Core Modules
 - **Thin Root Entry (`AGENTS.md`)**: Declarative `agents-dependencies` frontmatter + 1-line Preflight Guard, Safety Profile, Subsystem Ownership Registry, and core verify commands.
 - **Layered Rules (`.agents/rules/`)**: One `always_on` core rule (`jarn-core.md`) + four `on_demand` rules (`jarn-naming.md`, `jarn-conventions.md`, `jarn-architecture.md`, `jarn-gates.md`).
-- **On-Demand Skills (`.agents/skills/`)**: Machine-dense runbooks (`jarn-consult`, `jarn-brainstorm`, `jarn-spec`, `jarn-decisions`, `jarn-diagnostics`, `jarn-review`, `jarn-release`, `jarn-framework-update`, `jarn-summary`) stamped with `[jarn X.Y.Z]` on install/release.
-- **Single-Binary Go CLI (`cmd/jarn/`, `internal/`)**: Zero-dependency `CGO_ENABLED=0` Go binary embedding `.agents/` and `templates/` via `//go:embed`, providing `version`, `doctor`, `sync`, `init`, `clean`, and `verify` (branch/mode, secret/key safety, rename-aware `write_scope`, `--pre-merge` `docs/exp/` crystallization, root/scratch hygiene, tiered size budgets, and Agent Skills frontmatter checks).
-- **Machine Bootstrap Installer (`install.sh`)**: Thin pure POSIX `sh` bootstrapper that detects OS/arch (`darwin`/`linux`, `arm64`/`amd64`), verifies SHA-256 against `checksums.txt`, installs `jarn` into `~/.local/bin/`, and invokes `jarn sync` (`--targets`, `--no-rules`, `--gh`, `--from-local`).
+- **On-Demand Skills (`.agents/skills/`)**: Machine-dense runbooks (`jarn-consult`, `jarn-brainstorm`, `jarn-spec`, `jarn-decisions`, `jarn-diagnostics`, `jarn-review`, `jarn-release`, `jarn-summary`) stamped with `[jarn X.Y.Z]` on install/release.
+- **Single-Binary Go CLI (`cmd/jarn/`, `internal/`)**: Zero-dependency `CGO_ENABLED=0` Go binary embedding `.agents/` and `templates/` via `//go:embed`, providing `version`, `doctor`, `update` (SHA-256 verified GitHub Release self-update + global `sync`), `sync`, `init`, `clean`, and `verify` (branch/mode, secret/key safety, rename-aware `write_scope`, `--pre-merge` `docs/exp/` crystallization, root/scratch hygiene, tiered size budgets, and Agent Skills frontmatter checks).
+- **Machine Bootstrap Installer (`install.sh`)**: Thin pure POSIX `sh` Day-0 bootstrapper that detects OS/arch (`darwin`/`linux`, `arm64`/`amd64`), verifies SHA-256 against `checksums.txt`, installs `jarn` into `~/.local/bin/`, and invokes `jarn sync` (`--targets`, `--no-rules`, `--gh`, `--from-local`).
 
 ## System Documentation
 See [docs/README.md](docs/README.md) for taxonomy:

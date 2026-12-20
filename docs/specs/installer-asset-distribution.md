@@ -17,9 +17,9 @@ synapses: ["CONTEXT.md", "install.sh", "docs/specs/jarn-cli.md", "README.md", ".
 ## Ownership Matrix & Blast Radius (Swarm Contract)
 - **`write_scope`**: `install.sh`, `templates/**`, `.github/workflows/*.yml`, `README.md`, `docs/specs/installer-asset-distribution.md`
 - **`read_only`**: `AGENTS.md`, `docs/specs/jarn-cli.md`, `docs/specs/agent-file-standards.md`, `docs/adr/0003-shadow-merge-architecture.md`, `docs/adr/0012-swarm-native-v2-architecture.md`, `docs/adr/0013-jarn-go-cli.md`
-- **Inbound Callers**: Developers running `install.sh` locally or via `curl | sh`, `jarn-framework-update` skill, Turn-1 `agents-dependencies` Preflight Guards checking `[jarn X.Y.Z]` / `$HOME/.jarn/VERSION`, and GitHub Actions CI/Release workflows.
+- **Inbound Callers**: Developers running `install.sh` on fresh machines (`curl | sh`) or `jarn update` on installed machines, Turn-1 `agents-dependencies` Preflight Guards checking `[jarn X.Y.Z]` / `$HOME/.jarn/VERSION`, and GitHub Actions CI/Release workflows.
 - **Outbound Dependencies**: POSIX `sh`, `curl` / `gh` CLI, `sha256sum` / `shasum`, Go toolchain (`--from-local` and CI/Release), and GitHub Releases API.
-- **`interface_contract`**: Thin `install.sh` bootstrap flags (`--targets`, `--no-rules`, `--gh`, `--from-local`), 6-target static Go release binaries (`darwin/{arm64,amd64}`, `linux/{arm64,amd64}`, `windows/{amd64,arm64}` `.exe`) + `checksums.txt`, and `jarn` CLI handoff for `sync`, `init`, `clean`, `doctor`, and `verify`
+- **`interface_contract`**: Thin `install.sh` Day-0 bootstrap flags (`--targets`, `--no-rules`, `--gh`, `--from-local`), 6-target static Go release binaries (`darwin/{arm64,amd64}`, `linux/{arm64,amd64}`, `windows/{amd64,arm64}` `.exe`) + `checksums.txt`, and `jarn` CLI handoff for `update`, `sync`, `init`, `clean`, `doctor`, and `verify`
 - **`verify_cmd`**: `sh -n install.sh`
 
 ## Scope & Domain Rules
@@ -47,6 +47,7 @@ synapses: ["CONTEXT.md", "install.sh", "docs/specs/jarn-cli.md", "README.md", ".
 - **CLI Usage (`install.sh`)**:
   - `sh install.sh [--targets gemini,claude,cursor] [--no-rules] [--gh] [--from-local <dir>]`
 - **Project & Verification Commands (`jarn` Go CLI)**:
+  - `jarn update [--check] [--version <vX.Y.Z>] [--targets gemini,claude,cursor] [--no-rules] [--json]`
   - `jarn init <dir> [--mode safe|fast]`
   - `jarn clean [dir]`
   - `jarn doctor [--check-project] [--json]`

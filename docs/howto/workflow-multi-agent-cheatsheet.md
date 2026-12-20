@@ -2,7 +2,7 @@
 title: "Multi-Agent Workflow, Hotkeys, and Migration Cheat Sheet"
 status: active
 tags: [howto, workflow, brainstorm, hotkeys, handoff, migration, v2]
-synapses: ["AGENTS.md", "README.md", ".agents/rules/jarn-core.md", ".agents/skills/jarn-consult/SKILL.md", ".agents/skills/jarn-brainstorm/SKILL.md", ".agents/skills/jarn-framework-update/SKILL.md"]
+synapses: ["AGENTS.md", "README.md", ".agents/rules/jarn-core.md", ".agents/skills/jarn-consult/SKILL.md", ".agents/skills/jarn-brainstorm/SKILL.md", "docs/specs/jarn-cli.md"]
 ---
 
 # How-to: Multi-Agent Workflow, `,,` Hotkeys & Migration Cheat Sheet

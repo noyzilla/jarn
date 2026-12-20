@@ -2,6 +2,8 @@ package main
 
 import (
 	"bytes"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,12 +23,14 @@ func TestRunVersionAndHelp(t *testing.T) {
 		{"--help"},
 		{"help", "verify"},
 		{"help", "doctor"},
+		{"help", "update"},
 		{"help", "sync"},
 		{"help", "init"},
 		{"help", "clean"},
 		{"help", "version"},
 		{"verify", "-h"},
 		{"doctor", "--help"},
+		{"update", "-h"},
 		{"sync", "-h"},
 		{"init", "-h"},
 		{"clean", "-h"},
@@ -50,7 +54,9 @@ func TestTopUsageIncludesDescriptionsAndHandbookLinks(t *testing.T) {
 	out := buf.String()
 	for _, want := range []string{
 		"Commands:",
+		"update",
 		"Common Workflows",
+		"jarn update",
 		"Exit Codes:",
 		"Handbook & Reference:",
 		repoURL,
@@ -86,5 +92,24 @@ func TestRejectInvalidModeAndUnexpectedArgs(t *testing.T) {
 	}
 	if code := run([]string{"clean", "--unknown-flag"}); code != 2 {
 		t.Fatalf("expected exit 2 for unknown clean flag, got %d", code)
+	}
+	if code := run([]string{"update", "--version", "not-semver"}); code != 2 {
+		t.Fatalf("expected exit 2 for invalid update --version, got %d", code)
+	}
+	if code := run([]string{"update", "extra-arg"}); code != 2 {
+		t.Fatalf("expected exit 2 for unexpected update positional arg, got %d", code)
+	}
+}
+
+func TestRunUpdateCheckAgainstMockAPI(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"tag_name":"v2.6.0"}`))
+	}))
+	defer srv.Close()
+
+	t.Setenv("JARN_API_URL", srv.URL)
+	if code := run([]string{"update", "--check", "--json"}); code != 0 {
+		t.Fatalf("expected exit 0 for update --check --json, got %d", code)
 	}
 }
