@@ -1,6 +1,6 @@
 ---
 agents-dependencies:
-  jarn: "^2.4.0"
+  jarn: "^2.5.0"
 ---
 
 # AGENTS.md (Jarn v2 — Swarm-Native Entrypoint)
@@ -16,4 +16,4 @@ agents-dependencies:
 
 ## Core Verification Commands
 - **Setup**: `<setup_cmd>` | **Build**: `<build_cmd>` | **Tests**: `<test_cmd>` | **Lint**: `<lint_cmd>`
-- **Gate Script**: `jarn-verify --mode safe --cmd "<test_cmd>"` (or `sh "$HOME/.jarn/scripts/jarn-verify.sh"`)
+- **Gate Script**: `jarn verify --mode safe --cmd "<test_cmd>"`

@@ -8,7 +8,7 @@ synapses: ["AGENTS.md", "README.md", ".agents/rules/jarn-core.md", ".agents/skil
 # How-to: Multi-Agent Workflow, `,,` Hotkeys & Migration Cheat Sheet
 
 - **Type**: Operational Playbook & Quick Reference [คู่มือใช้งานจริงฉบับย่อ]
-- **Target Audience**: Developers and AI Coding Agents (`Gemini App Tasks`, `Antigravity agy`, `Claude Code`, `CLI Agents`, `Cloud Runners`)
+- **Target Audience**: Developers and AI Coding Agents (`Gemini App Tasks`, `Antigravity agy`, `Codex`, `Claude Code`)
 
 ## Overview & Objective
 คู่มืออ้างอิงเร็วสำหรับระบบการทำงานข้าม Agent ของ **Jarn v2** ตั้งแต่การคุยออกแบบ Spec บนมือถือหรือคอมผ่าน **Gemini App (Task)**, การเปิดวง **Multi-Agent Brainstorming (`,,b`)** ให้หลายโมเดลมารุมตรวจและค้านข้อเสนออย่างมีโครงสร้าง, การใช้คีย์ลัด 1-ต่อ-1 (`,,`), การส่งต่องานไปยัง **Antigravity (`agy`)** หรือ **Cloud VM** ไปจนถึงการอัปเกรดโปรเจกต์
@@ -38,7 +38,7 @@ synapses: ["AGENTS.md", "README.md", ".agents/rules/jarn-core.md", ".agents/skil
 | **`,,b`** | **Brainstorm** | เปิดหรือเดินรอบวง **Multi-Agent Brainstorming** บน `docs/exp/YYMM-<seq>-<slug>.brainstorm.md` (`R1` วิเคราะห์อิสระ -> `R2` วิพากษ์ข้ามไฟล์ -> `Synthesis` -> `Owner Decision` -> สร้าง `docs/specs/`) |
 | **`,,e`** | **Explore / Git Handoff** | พักงานร่าง Spec เดี่ยวลง `docs/exp/YYMM-<seq>-<slug>.draft.md` หรือแพ็กงานข้ามเครื่องลง `.handoff.md` บน Branch แยก |
 | **`,,c`** | **Commit** | อนุมัติ Diff ปัจจุบันใน Working Tree แล้วสั่ง `git commit` ตามรูปแบบ Conventional Commits |
-| **`,,m`** | **Merge** | รันด่านตรวจ `jarn-verify --pre-merge` ครบทุกข้อ -> Merge เข้าสาขาหลักและล้าง Worktree ชั่วคราว |
+| **`,,m`** | **Merge** | รันด่านตรวจ `jarn verify --pre-merge` ครบทุกข้อ -> Merge เข้าสาขาหลักและล้าง Worktree ชั่วคราว |
 | **`,,s`** | **Status** | สแกนชื่อไฟล์ใน `packets/` และ `docs/exp/` แบบ Zero-Token แล้วสรุปสถานะงาน/วง Brainstorm คงค้าง (`jarn-summary`) |
 | **`,,t`** | **Test** | สั่งรัน `verify_cmd` ของ Subsystem ที่กำลังแตะทันที |
 | **`,,d`** | **Discard** | ยกเลิกการแก้ไขที่ยังไม่ Commit ใน Working Tree (`git restore .`) |
@@ -95,37 +95,15 @@ git clone -b <branch> <repo-url> && cd <repo>
 
 ## Installing & Upgrading Projects [การติดตั้งและอัปเกรด]
 
-Jarn v2 ใช้การ **ติดตั้งระดับเครื่องเป็นค่าเริ่มต้น (Global Default)** เพื่อไม่ให้มีไฟล์ `.agents/` ของ Jarn ปนในโปรเจคใหม่ ขณะที่ `AGENTS.md` (`agents-dependencies`) จะเป็นตัวตรวจเช็คว่าเครื่องนั้นลง Jarn ไว้แล้วหรือยัง:
+ดูขั้นตอนติดตั้ง `jarn` CLI ลงเครื่อง, ลง `agents-preflight` ใน Gemini App, และคำสั่งใช้งานกับโปรเจกต์ (`jarn init`, `jarn clean`, `jarn doctor`, `jarn sync`) ได้ที่ [README.md](../../README.md#installation) (Single Source of Truth)
 
-- **ลงบนเครื่อง Mac ครั้งเดียว (Default) + สกิลกลาง Gemini App (`agents-preflight`):**
+- **คำสั่งถอด `jarn` CLI และ Global Skills ออกจากเครื่อง:**
 ```sh
-# ซิงก์สกิล [jarn X.Y.Z], กฎ agy, ชุด $HOME/.jarn/ (สำหรับ Gemini App Tasks) และ ~/.local/bin/jarn-verify
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh
-
-# สร้างโปรเจคใหม่แบบคลีน (ได้ AGENTS.md ที่ประกาศ agents-dependencies โดยไม่มีโฟลเดอร์ .agents/ ของ Jarn)
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --init <target-project-dir> --mode safe
-
-# ย้ายโปรเจคเก่าที่เคยลง .agents/ แบบ Local ให้มาใช้แบบ Global (ลบเฉพาะไฟล์ Jarn เหลือไฟล์ custom ของโปรเจคไว้)
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- --clean .
-```
-- **หมายเหตุสำหรับ Gemini App Tasks:** ต้องติดตั้งสกิลกลาง [`agents-preflight`](agents-preflight/SKILL.md) ไว้ในบัญชี Cloud ของ Gemini App **1 ครั้ง** (เพื่อให้อ่าน `AGENTS.md` และตรวจ `$HOME/.jarn/VERSION` บนเครื่องจริงทุกครั้งที่เปิดโฟลเดอร์) โดย Copy-Paste ข้อความนี้ลงในแชท Gemini App ได้เลย (ไม่ต้อง clone repo):
-```text
-Fetch the file docs/howto/agents-preflight/SKILL.md from GitHub repo noyzilla/jarn (main branch) and set up "agents-preflight" in Gemini Skills (update if it already exists, and ensure it is enabled). Verify the saved skill content matches the source file.
-```
-
-- **ทางเลือกติดตั้งในโปรเจคหรืออัปเกรดโปรเจคเก่าจาก v1 -> v2 (โหมด `-l` / `--local`):**
-```sh
-# ดึงเวอร์ชันล่าสุดจาก GitHub Releases ลง .agents/ ของโปรเจคปัจจุบัน (เช่น ทีมหรือ Cloud VM)
-curl -fsSL https://raw.githubusercontent.com/noyzilla/jarn/main/install.sh | sh -s -- -l
-```
-
-- **คำสั่งล้าง Global Skills / Bundle (เมื่อต้องการถอดออกจากเครื่อง):**
-```sh
-rm -rf ~/.jarn ~/.local/bin/jarn-verify ~/.gemini/config/rules/jarn-* ~/.gemini/config/skills/jarn-* ~/.gemini/skills/jarn-* ~/.gemini/users/*/.jarn ~/.claude/skills/jarn-* ~/.cursor/skills/jarn-*
+rm -rf ~/.local/bin/jarn ~/.local/bin/jarn-verify ~/.jarn ~/.gemini/config/rules/jarn-* ~/.gemini/config/skills/jarn-* ~/.gemini/skills/jarn-* ~/.gemini/users/*/.jarn ~/.claude/skills/jarn-* ~/.cursor/skills/jarn-*
 ```
 
 ## Verification & Health Check
-ตรวจความสมบูรณ์ของกฎ ขนาดไฟล์ L0/L2 ด่าน `--pre-merge` ความสะอาดของ Git diff และไวยากรณ์สคริปต์ทั้งหมดด้วยคำสั่งมาตรฐาน (ต้องได้ Exit Code `0`):
+ตรวจความสมบูรณ์ของกฎ ขนาดไฟล์ L0/L2/SKILL/references และ frontmatter (`name`/`description`), ด่าน `--pre-merge`, ความสะอาดของ Git diff และไวยากรณ์สคริปต์ทั้งหมด (ต้องได้ Exit Code `0`):
 ```sh
-sh .agents/scripts/jarn-verify.sh --mode safe --pre-merge --check-sizes --cmd "sh -n install.sh .agents/scripts/jarn-verify.sh"
+jarn verify --mode safe --pre-merge --check-sizes --cmd "sh -n install.sh"
 ```

@@ -9,5 +9,5 @@ All contributors (human engineers and AI agents) adhere to the invariants and au
 ## Workflow
 - Check `Safety Profile` in `AGENTS.md` (`safe` requires an isolated branch or worktree; never edit `main` directly).
 - Read the target subsystem's `docs/specs/<subsystem>.md` and respect its `write_scope`, `Inbound Callers`, and `interface_contract`.
-- Run the subsystem's `verify_cmd` (and `sh .agents/scripts/jarn-verify.sh` or `jarn-verify`) until Exit Code `0` before merging.
+- Run the subsystem's `verify_cmd` (and `jarn verify`) until Exit Code `0` before merging.
 - Use Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `chore:`), update `docs/specs/` in lockstep for spec-altering changes, and write a 4-part root-cause logbook for `fix:` commits.
