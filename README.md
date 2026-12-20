@@ -36,7 +36,7 @@ Gemini App Tasks does not auto-read `AGENTS.md` or local disk skills on Turn 1. 
 - **Manual UI:** Open **Skills Manager** in Gemini App and upload `docs/howto/agents-preflight/SKILL.md`.
 - **Saved Info Alternative (No Cloud Skill):** Paste into Gemini App **Settings -> Saved Info / Instructions for Gemini**:
   ```text
-  When a local project folder is connected, always check and read root AGENTS.md first before acting. If it declares agents-dependencies (e.g. jarn), verify the installed version (run `jarn doctor --check-project` if available, or check $HOME/.jarn/VERSION), stop if missing/outdated, and load rules/skills from $HOME/.jarn/ on demand.
+  Whenever a local project folder is connected (or right after connecting one), read root AGENTS.md first via view_file before editing or running tasks. If it declares agents-dependencies (e.g. jarn), verify $HOME/.jarn/VERSION via view_file, stop if missing/outdated, read $HOME/.jarn/rules/jarn-core.md immediately, and in safe mode switch off `main` to an isolated branch before any file edit.
   ```
 
 ## Usage (`jarn` CLI)
