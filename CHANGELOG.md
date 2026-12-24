@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-24
+
+### Added
+- **Pre-Dispatch Picker, Fresh-Context Isolation & Model-Family Slot IDs (`jarn-brainstorm`)**: Added a clickable Pre-Dispatch Picker gate in `init-proposal.md` and `orchestrator-dispatch.md` before spawning external Bridge or in-harness multi-model subagents (bypassed when explicit reviewers are supplied), mandated blank-slate fresh-context worker prompts, standardized `<harness>/<model-family>[-<tier>]` reviewer IDs with `/` -> `--` filename slugs (`SKILL.md`, `brainstorm.md`), and added optional `model`, `effort`, and `context_isolation` fields to `brainstorm-round.md`.
+
 ## [2.6.0] - 2026-12-20
 
 ### Added
