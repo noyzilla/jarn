@@ -3,9 +3,12 @@ id: "exp-YYMM-01.r1-review-[agent]"
 parent: "docs/exp/YYMM-01-[slug].brainstorm.md"
 round: "r1"        # r1 | r2 | r3
 kind: "review"     # review (r1 blind) | critique (r2 cross-critique) | focus (r3+ scoped)
-agent: "[agent]"
-seen_reviews: []   # MUST be [] in r1; list prior-round suffixes (e.g. ["r1-review-opus", "r1-review-carbon"]) in r2+
-repro_dir: ".scratch/tmp/exp-YYMM-01/r1-review-[agent]"
+agent: "[harness/model-family-tier]" # e.g. agy/gemini-carbon-high (filename slug uses --)
+model: "[exact-model-id]"             # optional exact model version string
+effort: "[low|medium|high]"           # optional reasoning effort tier
+context_isolation: "fresh"            # fresh (no parent chat) | shared
+seen_reviews: []   # MUST be [] in r1; list prior-round suffixes (e.g. ["r1-review-agy--gemini-carbon-high"]) in r2+
+repro_dir: ".scratch/tmp/exp-YYMM-01/r1-review-[slug]"
 new_evidence: true # true if this round adds net-new [FACT] or [EVIDENCE]; false if [OPINION]-only
 ---
 
