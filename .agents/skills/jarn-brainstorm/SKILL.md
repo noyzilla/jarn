@@ -17,8 +17,11 @@ description: "Multi-agent proposal brainstorming and structured design review (,
 - **Owner Has Final Authority:** Consensus is advisory, never mandatory. Final dispositions (`ACCEPTED` | `AMENDED` | `REJECTED` | `DEFERRED`) belong to the Proposal Owner in `Owner Decision Log`.
 - **Bounded Discussion:** Enforce `brainstorm.max_rounds` (default `3`) and **Zero-Delta Stop** (`new_evidence: false`).
 
-## Slot Resolution
-- Explicit arg (`<file> ,,b opus`) -> unambiguous model-family match in unclaimed `reviewers` -> sole remaining unclaimed slot -> clickable picker.
+## Slot Resolution & File Slugs
+- Canonical reviewer ID: `<harness>/<model-family>[-<tier>]` (always include `<model-family>` so multi-model harnesses such as `agy` distinguish `gemini-*` vs `claude-*` for cross-family consensus).
+- File slug: replace `/` with `--` when constructing `docs/exp/<stem>.brainstorm.<step>-<slug>.md` (never put raw `/` in filenames).
+- Slot resolution: explicit arg (`<file> ,,b agy/claude-opus-high` or `opus`) -> unambiguous model-family match in unclaimed `reviewers` -> sole remaining unclaimed slot -> clickable picker.
+- Before spawning external Bridge or in-harness subagent reviewers, run the **Pre-Dispatch Picker** in `references/orchestrator-dispatch.md` unless the user already named explicit reviewer IDs or target harness.
 
 ## Route Table (Read ONE Matching Leaf Only)
 Files share prefix `docs/exp/<stem>.brainstorm.` (`<stem>` = `YYMM-<seq>-<slug>`). Resolve next step from `<stem>.brainstorm.md` frontmatter + `ls docs/exp/<stem>.brainstorm.*.md` (inspect filenames ONLY before confirming allowed reads):

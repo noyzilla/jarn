@@ -6,7 +6,7 @@ intent: brainstorm
 branch: "exp/YYMM-01-[slug]"
 brainstorm:
   owner: "[proposer-agent]"
-  reviewers: ["[agent-a]", "[agent-b]"]
+  reviewers: ["agy/gemini-carbon-high", "agy/claude-opus-high"] # <harness>/<model-family>[-<tier>]; filename slug replaces / with --
   rounds: ["r1", "r2"] # r1 = Independent Review, r2 = Cross-Critique; r3+ = Scoped Focus
   max_rounds: 3
   focus_next: []       # Populated only when opening a scoped r3+ round (e.g. ["P1", "P3"])
