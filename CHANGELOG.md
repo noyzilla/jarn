@@ -6,6 +6,11 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-30
+
+### Added
+- **Inline-Comment Living Draft & 2-Tier Spec Iteration (`jarn-consult`, `jarn-spec`)**: Enforced a single workspace `.md` draft (`docs/exp/YYMM-<seq>-<slug>.draft.md` or `.scratch/<task>/plan.md`, no duplicate Artifact) when consultation has `>2` open issues, with `[LOCKED]`/`[OPEN]` section status tags (or localized equivalents) and surgical delta-only chat replies (2-4 lines). Added a 2-tier `Phase 2` spec iteration rule in `jarn-spec` so minor edits (`<=2` open issues) iterate in-place with strip-before-commit hygiene while major/`>2`-open-issue rewrites stage deltas in `docs/exp/*.draft.md` until `[LOCKED]` before crystallizing into `docs/specs/<subsystem>.md`.
+
 ## [2.7.0] - 2026-12-24
 
 ### Added
